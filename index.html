@@ -105,6 +105,14 @@ button{min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:normal;l
  .right .asset-list{grid-template-columns:repeat(4,minmax(0,1fr))}
  .top-actions{gap:5px}
 }
+
+/* Icon-only controls with delayed, unclipped tooltips */
+.icon-button{width:36px!important;min-width:36px;height:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center;font-size:19px;line-height:1;white-space:nowrap;flex:0 0 36px}
+.toolgrid .icon-button{width:100%!important;min-width:0;flex:initial;height:44px;font-size:21px}
+.top-actions .icon-button{width:38px!important;min-width:38px;height:36px;font-size:18px}
+#shortcutBtn.icon-button{font-weight:900}
+#tooltipBubble{position:fixed;z-index:99999;pointer-events:none;background:#202020;color:#fffdf4;border:2px solid #202020;padding:6px 9px;font:12px/1.2 "Courier New",monospace;box-shadow:2px 2px 0 #d94b43;white-space:nowrap;opacity:0;transform:translate(-50%,4px);transition:opacity .08s,transform .08s}
+#tooltipBubble.visible{opacity:1;transform:translate(-50%,0)}
 </style></head>
 <body>
 <header><div class="brand">PIXEL<span>ME</span> <small style="font-size:10px;color:#91a0b2;font-weight:500"> / LOCAL STUDIO</small></div><div class="top-actions"><button id="newBtn">새 작업</button><button id="saveBtn" class="primary">로컬 저장</button><button id="exportBtn">프로젝트 내보내기</button><button id="importBtn">불러오기</button><button id="shortcutBtn">단축키 Ctrl+/</button><input id="fileInput" class="file" type="file" accept=".json"></div></header>
@@ -345,5 +353,43 @@ window.addEventListener('keydown',e=>{
  else if(key===',')$('prevFrame').click();else if(key==='.')$('nextFrame').click();
  else if(key===' '){e.preventDefault();$('playAnim').click()}else if(key==='escape'){stopAnimation();$('shortcutPanel').classList.add('hidden')}
 });
+
+
+/* Convert action buttons to compact icon controls. Labels remain available to assistive tech and tooltips. */
+(()=>{
+ const controls={
+  newBtn:["＋","새 작업"],saveBtn:["▣","로컬 저장"],exportBtn:["⇩","프로젝트 내보내기"],importBtn:["⇧","프로젝트 불러오기"],shortcutBtn:["?","키보드 단축키"],
+  resizeBtn:["↔","캔버스 크기 적용"],
+  addColor:["＋","색 추가"],removeColor:["－","선택한 색 삭제"],loadArtPalette:["▤","선택 아트 팔레트 불러오기"],saveArtPalette:["▣","현재 팔레트를 아트에 저장"],clearRecentColors:["×","최근 사용한 색 비우기"],
+  addLayer:["＋","레이어 추가"],deleteLayer:["×","선택 레이어 삭제"],
+  referenceLoad:["▧","레퍼런스 이미지 불러오기"],referenceToggle:["◉","레퍼런스 표시 전환"],referenceClear:["×","레퍼런스 이미지 제거"],
+  prevFrame:["◀","이전 프레임"],nextFrame:["▶","다음 프레임"],addFrame:["＋","프레임 추가"],duplicateFrame:["⧉","프레임 복제"],playAnim:["▶","애니메이션 미리보기"],clearBtn:["⌧","아트 전체 지우기"],undoBtn:["↶","실행 취소"],
+  mapResize:["↔","맵 크기 적용"],addMapLayer:["＋","맵 레이어 추가"],deleteMapLayer:["×","맵 레이어 삭제"],mapErase:["⌫","맵 타일 지우개"],mapGrid:["▦","격자 표시 전환"],createTileSet:["▦","선택한 아트로 타일셋 만들기"],autoTileToggle:["◈","오토타일 전환"],pngMap:["⇩","맵 PNG 다운로드"],
+  zoomOut:["−","축소"],zoomIn:["＋","확대"],pngArt:["⇩","아트 PNG 저장"],
+  sproutPackBtn:["🌿","Sprout Lands 샘플 240종 추가"],sampleAssetsBtn:["🌱","PIXEL ME 오리지널 샘플 24종 추가"],addArt:["＋","현재 아트를 라이브러리에 등록"],
+  closeShortcut:["×","단축키 창 닫기"]
+ };
+ for(const [id,[icon,label]] of Object.entries(controls)){
+  const b=document.getElementById(id);if(!b)continue;
+  b.classList.add("icon-button");b.textContent=icon;b.dataset.tip=label;b.setAttribute("aria-label",label);b.removeAttribute("title");
+ }
+ const toolIcons={pencil:["✎","펜"],eraser:["⌫","지우개"],fill:["▧","채우기"],picker:["⌖","스포이드"],line:["／","직선"],rect:["□","사각형"]};
+ document.querySelectorAll("#tools button[data-tool]").forEach(b=>{const [icon,label]=toolIcons[b.dataset.tool]||["•",b.dataset.tool];b.classList.add("icon-button");b.textContent=icon;b.dataset.tip=label;b.setAttribute("aria-label",label)});
+ // Dynamic layer and tile-set controls receive the same tooltip behavior.
+ const tooltip=document.createElement("div");tooltip.id="tooltipBubble";tooltip.setAttribute("role","tooltip");document.body.append(tooltip);
+ let showTimer=0,activeButton=null;
+ const hide=()=>{clearTimeout(showTimer);activeButton=null;tooltip.classList.remove("visible")};
+ const show=(b,delay=560)=>{if(!b||!b.dataset.tip)return;clearTimeout(showTimer);activeButton=b;showTimer=setTimeout(()=>{
+  if(activeButton!==b)return;tooltip.textContent=b.dataset.tip;
+  const r=b.getBoundingClientRect();const x=Math.max(tooltip.offsetWidth/2+8,Math.min(innerWidth-tooltip.offsetWidth/2-8,r.left+r.width/2));
+  let y=r.top-9;if(y<tooltip.offsetHeight+8)y=r.bottom+tooltip.offsetHeight+9;
+  tooltip.style.left=x+"px";tooltip.style.top=y+"px";tooltip.style.transform="translate(-50%,-100%)";tooltip.classList.add("visible");
+ },delay)};
+ document.addEventListener("pointerover",e=>{const b=e.target.closest("button[data-tip]");if(b&&e.pointerType!=="touch")show(b)});
+ document.addEventListener("pointerout",e=>{const b=e.target.closest("button[data-tip]");if(b&&!b.contains(e.relatedTarget))hide()});
+ document.addEventListener("focusin",e=>{const b=e.target.closest("button[data-tip]");if(b)show(b,350)});
+ document.addEventListener("focusout",e=>{if(e.target.closest("button[data-tip]"))hide()});
+ document.addEventListener("scroll",hide,true);window.addEventListener("resize",hide);
+})();
 
 </script></body></html>
