@@ -455,7 +455,8 @@ window.addEventListener('keydown',e=>{
  const toolIcons={pencil:["✏️","펜"],eraser:["🧽","지우개"],fill:["🪣","채우기"],picker:["💧","스포이드"],line:["📏","직선"],rect:["⬜","사각형"],selectErase:["✂️","영역 지우기"]};
  document.querySelectorAll("#tools button[data-tool]").forEach(b=>{const [icon,label]=toolIcons[b.dataset.tool]||["•",b.dataset.tool];b.classList.add("icon-button");b.textContent=icon;b.dataset.tip=label;b.setAttribute("aria-label",label)});
  // Dynamic layer and tile-set controls receive the same tooltip behavior.
- document.querySelectorAll(".layer-item button").forEach(b=>{if(b.textContent==="◉"||b.textContent==="○")b.textContent="👁️";else if(b.textContent==="↑")b.textContent="⬆️"});\n const tooltip=document.createElement("div");tooltip.id="tooltipBubble";tooltip.setAttribute("role","tooltip");document.body.append(tooltip);
+ document.querySelectorAll(".layer-item button").forEach(b=>{if(b.textContent==="◉"||b.textContent==="○")b.textContent="👁️";else if(b.textContent==="↑")b.textContent="⬆️"});
+ const tooltip=document.createElement("div");tooltip.id="tooltipBubble";tooltip.setAttribute("role","tooltip");document.body.append(tooltip);
  let showTimer=0,activeButton=null;
  const hide=()=>{clearTimeout(showTimer);activeButton=null;tooltip.classList.remove("visible")};
  const show=(b,delay=560)=>{if(!b||!b.dataset.tip)return;clearTimeout(showTimer);activeButton=b;showTimer=setTimeout(()=>{
