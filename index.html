@@ -17,6 +17,46 @@ main{display:grid;grid-template-columns:250px minmax(400px,1fr) 280px;gap:14px;p
 .status{color:var(--muted);font-size:12px;display:flex;justify-content:space-between}.asset-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.asset{background:#111820;border:1px solid var(--line);border-radius:8px;padding:6px;cursor:pointer;text-align:center;font-size:11px;overflow:hidden}.asset.selected{border-color:var(--accent)}.asset canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;display:block;background:#27313b;margin-bottom:5px}.asset span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.map-settings{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.6}.divider{height:1px;background:var(--line);margin:14px 0}.file{display:none}.layer-list,.tile-set-list{display:flex;flex-direction:column;gap:5px}.layer-item,.tile-set-item{display:flex;align-items:center;gap:6px;padding:7px;background:#111820;border:1px solid var(--line);border-radius:7px;font-size:12px}.layer-item.active,.tile-set-item.active{border-color:var(--accent)}.layer-item button,.tile-set-item button{padding:3px 7px;font-size:11px}.layer-item .lname{flex:1;text-align:left}.frame-strip{display:flex;gap:5px;overflow:auto;padding:4px 0}.frame-thumb{min-width:46px;width:46px;height:46px;background:#101820;border:1px solid var(--line);border-radius:6px;image-rendering:pixelated;cursor:pointer}.frame-thumb.active{border:2px solid var(--accent)}
 @media(max-width:1050px){main{grid-template-columns:220px 1fr}.right{grid-column:1/-1}.right .asset-list{grid-template-columns:repeat(6,1fr)}}
 @media(max-width:700px){header{padding:0 12px}.top-actions button{padding:7px;font-size:11px}main{display:flex;flex-direction:column;padding:8px}.left{order:2}.workspace{order:1}.right{order:3}.canvas-wrap{min-height:350px;padding:12px}.right .asset-list{grid-template-columns:repeat(4,1fr)}}
+
+/* Retro handheld-inspired light workspace */
+:root{--bg:#e8e4d2;--panel:#f8f5e8;--panel2:#fffdf4;--line:#292929;--text:#202020;--muted:#66665d;--accent:#d94b43;--pink:#e9a5b5}
+body{background-color:var(--bg);color:var(--text);font-family:"Courier New",ui-monospace,monospace;letter-spacing:-.25px}
+header{background:#f8f5e8;border-bottom:3px solid #292929;box-shadow:0 3px 0 #c9c2ad}
+.brand{font-family:"Courier New",monospace;font-size:18px;letter-spacing:1px;text-shadow:1px 1px 0 #d8d1bc}
+.brand span{color:#d94b43}
+button,input,select{font-family:"Courier New",ui-monospace,monospace}
+button{background:#fffdf4;border:2px solid #292929;border-radius:0;color:#202020;padding:7px 10px;box-shadow:2px 2px 0 #292929;transition:background .08s,color .08s,transform .08s,box-shadow .08s}
+button:hover{border-color:#292929;background:#f1d9d4;color:#a82f2a}
+button:active{transform:translate(2px,2px);box-shadow:0 0 0 #292929}
+button.active{background:#d94b43;border-color:#292929;color:#fff}
+button.primary{background:#d94b43;color:#fff;border-color:#292929;font-weight:900;box-shadow:2px 2px 0 #292929}
+button.primary:hover{background:#bd3933;color:#fff}
+main{gap:12px}
+.panel{background:var(--panel);border:3px solid #292929;border-radius:0;padding:12px;box-shadow:4px 4px 0 #c7c0ac}
+.panel h3{color:#45443d;font-size:12px;letter-spacing:1px;border-bottom:2px solid #292929;padding-bottom:7px;margin-bottom:10px}
+.tabs button{font-weight:800}
+.row label,.hint,.status{color:var(--muted)}
+input[type=number],input[type=text],select{background:#fffdf4;border:2px solid #292929;border-radius:0;color:#202020;padding:7px}
+input[type=number]:focus,input[type=text]:focus,select:focus{outline:2px solid #d94b43;outline-offset:1px}
+input[type=range]{accent-color:#d94b43}
+input[type=color]{border:2px solid #292929;background:#fffdf4}
+.toolgrid button{font-weight:700}
+.swatch{border:2px solid #292929;border-radius:0}
+.swatch.selected{outline:2px solid #d94b43;outline-offset:2px}
+.canvas-wrap{background-color:#e2dfd1;border:3px solid #292929;border-radius:0;background-image:radial-gradient(#b8b4a6 1px,transparent 1px);background-size:12px 12px;box-shadow:inset 2px 2px 0 #cbc6b6}
+#artCanvas,#mapCanvas{box-shadow:4px 4px 0 #777365;border:2px solid #292929}
+.asset{background:#fffdf4;border:2px solid #292929;border-radius:0;box-shadow:2px 2px 0 #c7c0ac}
+.asset.selected{border:2px solid #d94b43;box-shadow:2px 2px 0 #d94b43}
+.asset canvas{background:#e4e0d2;border-bottom:1px solid #292929}
+.divider{height:2px;background:#292929}
+.layer-item,.tile-set-item{background:#fffdf4;border:2px solid #292929;border-radius:0}
+.layer-item.active,.tile-set-item.active{border-color:#d94b43;background:#f8e6e1}
+.frame-thumb{background:#fffdf4;border:2px solid #292929;border-radius:0;box-shadow:2px 2px 0 #c7c0ac}
+.frame-thumb.active{border:3px solid #d94b43;box-shadow:2px 2px 0 #d94b43}
+#shortcutPanel{background:#0008!important}
+#shortcutPanel .panel{background:#f8f5e8}
+@media(max-width:700px){header{height:auto;min-height:62px;gap:8px}.brand{font-size:15px}.top-actions{flex-wrap:wrap;justify-content:flex-end}.panel{box-shadow:3px 3px 0 #c7c0ac}}
+
 </style></head>
 <body>
 <header><div class="brand">PIXEL<span>ME</span> <small style="font-size:10px;color:#91a0b2;font-weight:500"> / LOCAL STUDIO</small></div><div class="top-actions"><button id="newBtn">새 작업</button><button id="saveBtn" class="primary">로컬 저장</button><button id="exportBtn">프로젝트 내보내기</button><button id="importBtn">불러오기</button><button id="shortcutBtn">단축키 Ctrl+/</button><input id="fileInput" class="file" type="file" accept=".json"></div></header>
