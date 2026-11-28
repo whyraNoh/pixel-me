@@ -428,7 +428,7 @@ window.addEventListener('keydown',e=>{
   addColor:["＋","색 추가"],removeColor:["－","선택한 색 삭제"],loadArtPalette:["▤","선택 아트 팔레트 불러오기"],saveArtPalette:["▣","현재 팔레트를 아트에 저장"],clearRecentColors:["×","최근 사용한 색 비우기"],
   addLayer:["＋","레이어 추가"],deleteLayer:["×","선택 레이어 삭제"],
   referenceLoad:["▧","레퍼런스 이미지 불러오기"],referenceToggle:["◉","레퍼런스 표시 전환"],referenceClear:["×","레퍼런스 이미지 제거"],
-  prevFrame:["◀","이전 프레임"],nextFrame:["▶","다음 프레임"],addFrame:["＋","프레임 추가"],duplicateFrame:["⧉","프레임 복제"],playAnim:["▶","애니메이션 미리보기"],clearBtn:["⌧","아트 전체 지우기"],undoBtn:["↶","실행 취소"],
+  prevFrame:["◀","이전 프레임"],nextFrame:["▶","다음 프레임"],addFrame:["＋","프레임 추가"],duplicateFrame:["⧉","프레임 복제"],playAnim:["▶","애니메이션 미리보기"],clearBtn:["⌧","아트 전체 지우기"],undoBtn:["↶","실행 취소"],redoBtn:["↷","다시 실행"],
   mapResize:["↔","맵 크기 적용"],addMapLayer:["＋","맵 레이어 추가"],deleteMapLayer:["×","맵 레이어 삭제"],mapErase:["⌫","맵 타일 지우개"],mapGrid:["▦","격자 표시 전환"],createTileSet:["▦","선택한 아트로 타일셋 만들기"],autoTileToggle:["◈","오토타일 전환"],pngMap:["⇩","맵 PNG 다운로드"],
   zoomOut:["−","축소"],zoomIn:["＋","확대"],pngArt:["⇩","아트 PNG 저장"],
   sproutPackBtn:["🌿","Sprout Lands 샘플 240종 추가"],sampleAssetsBtn:["🌱","PIXEL ME 오리지널 샘플 24종 추가"],addArt:["＋","현재 아트를 라이브러리에 등록"],
@@ -438,7 +438,7 @@ window.addEventListener('keydown',e=>{
   const b=document.getElementById(id);if(!b)continue;
   b.classList.add("icon-button");b.textContent=icon;b.dataset.tip=label;b.setAttribute("aria-label",label);b.removeAttribute("title");
  }
- const toolIcons={pencil:["✎","펜"],eraser:["⌫","지우개"],fill:["▧","채우기"],picker:["⌖","스포이드"],line:["／","직선"],rect:["□","사각형"],selectErase:["▧","영역 지우기"]};
+ const toolIcons={pencil:["✎","펜"],eraser:["⌫","지우개"],fill:["▨","채우기"],picker:["⌖","스포이드"],line:["／","직선"],rect:["□","사각형"],selectErase:["▧","영역 지우기"]};
  document.querySelectorAll("#tools button[data-tool]").forEach(b=>{const [icon,label]=toolIcons[b.dataset.tool]||["•",b.dataset.tool];b.classList.add("icon-button");b.textContent=icon;b.dataset.tip=label;b.setAttribute("aria-label",label)});
  // Dynamic layer and tile-set controls receive the same tooltip behavior.
  const tooltip=document.createElement("div");tooltip.id="tooltipBubble";tooltip.setAttribute("role","tooltip");document.body.append(tooltip);
