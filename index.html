@@ -60,6 +60,12 @@ input[type=color]{border:2px solid #292929;background:#fffdf4}
 
 /* Compact controls and consistent sidebar alignment */
 .left .row{align-items:center}.left input[type=number],.left input[type=text]{min-width:0}.left .toolgrid button{line-height:1.15}.right .row button{line-height:1.2;min-height:38px}.right .hint{line-height:1.35;margin:4px 0 8px}.right .asset-list{min-width:0}
+
+/* Canvas dimensions: labels sit above inputs to prevent overlap in narrow sidebars */
+.canvas-settings .canvas-size-field{display:flex;flex-direction:column;gap:4px;margin:8px 0 10px;min-width:0}
+.canvas-settings .canvas-size-field label{display:block;flex:none;width:100%;font-size:12px;line-height:1.3;color:#45443d;white-space:nowrap}
+.canvas-settings .canvas-size-field input{display:block;width:100%;min-width:0;height:36px}
+.canvas-settings #resizeBtn{margin-top:2px}
 </style></head>
 <body>
 <header><div class="brand">PIXEL<span>ME</span> <small style="font-size:10px;color:#91a0b2;font-weight:500"> / LOCAL STUDIO</small></div><div class="top-actions"><button id="newBtn">새 작업</button><button id="saveBtn" class="primary">로컬 저장</button><button id="exportBtn">프로젝트 내보내기</button><button id="importBtn">불러오기</button><button id="shortcutBtn">단축키 Ctrl+/</button><input id="fileInput" class="file" type="file" accept=".json"></div></header>
@@ -67,7 +73,7 @@ input[type=color]{border:2px solid #292929;background:#fffdf4}
 <aside class="panel left">
 <div class="tabs"><button id="artTab" class="active">아트 편집</button><button id="mapTab">맵 편집</button></div>
 <div id="artControls">
-<div class="section"><h3>캔버스 설정</h3><div class="row"><label>너비 (px)</label><input id="wInput" type="number" min="8" max="128" value="32"></div><div class="row"><label>높이 (px)</label><input id="hInput" type="number" min="8" max="128" value="32"></div><button id="resizeBtn" style="width:100%">캔버스 적용</button></div>
+<div class="section canvas-settings"><h3>캔버스 설정</h3><div class="canvas-size-field"><label for="wInput">너비 (px)</label><input id="wInput" type="number" min="8" max="128" value="32"></div><div class="canvas-size-field"><label for="hInput">높이 (px)</label><input id="hInput" type="number" min="8" max="128" value="32"></div><button id="resizeBtn" style="width:100%">적용</button></div>
 <div class="section"><h3>도구</h3><div class="toolgrid" id="tools"><button data-tool="pencil" class="active">✎ 펜</button><button data-tool="eraser">⌫ 지우개</button><button data-tool="fill">▧ 채우기</button><button data-tool="picker">⌖ 스포이드</button><button data-tool="line">／ 직선</button><button data-tool="rect">□ 사각형</button></div><div class="row"><label for="pencilOnly">Pencil 우선</label><input id="pencilOnly" type="checkbox" checked style="width:18px;height:18px;accent-color:var(--accent)"></div></div>
 <div class="section"><h3>색상 팔레트</h3><div class="row"><input type="color" id="colorInput" value="#25364a"><input id="hexInput" type="text" value="#25364a" maxlength="7"></div><div id="swatches" class="swatches"></div><div class="row"><button id="addColor" style="flex:1">＋ 색 추가</button><button id="removeColor">선택 삭제</button></div><div class="row"><button id="loadArtPalette" style="flex:1">선택 아트 팔레트 불러오기</button></div><div class="row"><button id="saveArtPalette" style="flex:1">현재 팔레트를 선택 아트에 저장</button></div><div class="hint">아트를 라이브러리에서 선택한 뒤 팔레트를 불러오세요. 현재 팔레트를 선택한 아트에 덮어쓸 수도 있습니다.</div><h4 style="margin:14px 0 7px">최근 사용한 색</h4><div id="recentSwatches" class="swatches"></div><div class="row"><button id="clearRecentColors">최근 색상 비우기</button></div><div class="hint">그리기·채우기에 사용한 색이 최대 12개까지 자동 기록됩니다.</div></div>
 <div class="section"><h3>레이어</h3><div id="layerList" class="layer-list"></div><div class="row"><button id="addLayer" style="flex:1">＋ 레이어</button><button id="deleteLayer">삭제</button></div><div class="hint">배경·오브젝트·캐릭터를 독립적으로 편집합니다. 위쪽 레이어가 앞에 표시됩니다.</div></div>
