@@ -19,7 +19,7 @@ main{display:grid;grid-template-columns:250px minmax(400px,1fr) 280px;gap:14px;p
 @media(max-width:700px){header{padding:0 12px}.top-actions button{padding:7px;font-size:11px}main{display:flex;flex-direction:column;padding:8px}.left{order:2}.workspace{order:1}.right{order:3}.canvas-wrap{min-height:350px;padding:12px}.right .asset-list{grid-template-columns:repeat(4,1fr)}}
 </style></head>
 <body>
-<header><div class="brand">PIXEL<span>ME</span> <small style="font-size:10px;color:#91a0b2;font-weight:500"> / LOCAL STUDIO</small></div><div class="top-actions"><button id="newBtn">새 작업</button><button id="saveBtn" class="primary">로컬 저장</button><button id="exportBtn">프로젝트 내보내기</button><button id="importBtn">불러오기</button><button id="shortcutBtn">단축키 ⌘/</button><input id="fileInput" class="file" type="file" accept=".json"></div></header>
+<header><div class="brand">PIXEL<span>ME</span> <small style="font-size:10px;color:#91a0b2;font-weight:500"> / LOCAL STUDIO</small></div><div class="top-actions"><button id="newBtn">새 작업</button><button id="saveBtn" class="primary">로컬 저장</button><button id="exportBtn">프로젝트 내보내기</button><button id="importBtn">불러오기</button><button id="shortcutBtn">단축키 Ctrl+/</button><input id="fileInput" class="file" type="file" accept=".json"></div></header>
 <main>
 <aside class="panel left">
 <div class="tabs"><button id="artTab" class="active">아트 편집</button><button id="mapTab">맵 편집</button></div>
@@ -56,7 +56,6 @@ main{display:grid;grid-template-columns:250px minmax(400px,1fr) 280px;gap:14px;p
 <tr><td style="padding:8px;border-bottom:1px solid var(--line)">다시 실행</td><th style="text-align:right">Ctrl + Y 또는 Ctrl + Shift + Z</th></tr>
 <tr><td style="padding:8px;border-bottom:1px solid var(--line)">로컬 저장 / 프로젝트 내보내기</td><th style="text-align:right">Ctrl + S / Ctrl + Shift + S</th></tr>
 <tr><td style="padding:8px;border-bottom:1px solid var(--line)">확대 / 축소</td><th style="text-align:right">+ / −</th></tr>
-<tr><td style="padding:8px;border-bottom:1px solid var(--line)">도구 선택</td><th style="text-align:right">B / E / G / I / L / R</th></tr>
 <tr><td style="padding:8px;border-bottom:1px solid var(--line)">이전 / 다음 프레임</td><th style="text-align:right">, / .</th></tr>
 <tr><td style="padding:8px;border-bottom:1px solid var(--line)">애니메이션 재생 / 정지</td><th style="text-align:right">Space</th></tr>
 <tr><td style="padding:8px">단축키 창 열기</td><th style="text-align:right">Ctrl + /</th></tr>
