@@ -125,6 +125,40 @@ button{min-width:0;white-space:normal;word-break:keep-all;overflow-wrap:normal;l
 .side-tab-panel .hint{display:none}
 .side-tab-panel .row{margin:6px 0}
 #tooltipBubble{padding:4px 7px;font-size:11px}
+
+/* Connected tab bar: selected tab and content read as one surface */
+.side-tabs{
+ display:flex;align-items:stretch;gap:0;margin:0;padding:0 8px 0;
+ background:#dedac9;border:2px solid #292929;border-bottom:0;
+ min-height:42px;overflow:visible;
+}
+.side-tab{
+ position:relative;top:0;flex:1 1 0;width:auto!important;min-width:0;height:40px!important;
+ padding:0 4px!important;margin:0!important;border:0!important;border-right:1px solid #aaa696!important;
+ border-radius:0!important;background:transparent!important;color:#66665d!important;
+ box-shadow:none!important;font-size:18px!important;
+}
+.side-tab:last-child{border-right:0!important}
+.side-tab:hover{background:#eeeadd!important;color:#202020!important}
+.side-tab.active{
+ z-index:2;top:0;background:#f8f5e8!important;color:#202020!important;
+ border:2px solid #292929!important;border-bottom:2px solid #f8f5e8!important;
+ margin:0 -1px -2px!important;height:42px!important;
+}
+.side-tab-panel{
+ display:none;min-width:0;min-height:230px;
+ padding:12px;background:#f8f5e8;border:2px solid #292929;border-top:0;
+ box-shadow:3px 3px 0 #292929;
+}
+.side-tab-panel.active{display:block}
+.side-tab-panel>.section:first-child{margin-top:0}
+.side-tab-panel .section{margin-bottom:8px}
+.side-tab-panel h3{margin:0 0 10px;padding:0 0 7px;border-bottom:1px solid #c5c0ae;
+ color:#202020;font-size:11px;letter-spacing:.5px}
+.side-tab-panel .hint{display:none}
+.side-tab-panel .row{margin:7px 0}
+#tooltipBubble{padding:3px 6px;font-size:10px;box-shadow:1px 1px 0 #d94b43}
+
 </style></head>
 <body>
 <header><div class="brand">PIXEL<span>ME</span> <small style="font-size:10px;color:#91a0b2;font-weight:500"> / LOCAL STUDIO</small></div><div class="top-actions"><button id="newBtn">새 작업</button><button id="saveBtn" class="primary">로컬 저장</button><button id="exportBtn">프로젝트 내보내기</button><button id="importBtn">불러오기</button><button id="shortcutBtn">단축키 Ctrl+/</button><input id="fileInput" class="file" type="file" accept=".json"></div></header>
@@ -415,7 +449,7 @@ window.addEventListener('keydown',e=>{
 
 /* Sidebar tab switching */
 document.querySelectorAll(".side-tab").forEach(tab=>{
- tab.dataset.tip=tab.getAttribute("aria-label");
+ tab.dataset.tip=tab.getAttribute("aria-label");tab.setAttribute("title",tab.dataset.tip);
  tab.addEventListener("click",()=>{
   const name=tab.dataset.sideTab;
   document.querySelectorAll(".side-tab").forEach(t=>{const active=t===tab;t.classList.toggle("active",active);t.setAttribute("aria-selected",String(active))});
