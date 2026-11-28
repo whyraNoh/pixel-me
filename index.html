@@ -45,7 +45,7 @@ main{display:grid;grid-template-columns:250px minmax(400px,1fr) 280px;gap:14px;p
 <div class="status"><span id="statusText">준비됨 · 펜 도구</span><span id="coord">x: –, y: –</span></div>
 </section>
 <aside class="panel right">
-<h3>아트 라이브러리</h3><div class="row"><button id="addArt" class="primary" style="flex:1">＋ 현재 아트 등록</button></div><div id="assets" class="asset-list"></div>
+<h3>아트 라이브러리</h3><div class="row"><button id="sampleAssetsBtn" class="primary" style="width:100%">🌱 농장 샘플 에셋 불러오기</button></div><p class="hint">캐릭터·지형·작물·건물 등 24종으로 구성된 샘플 게임 에셋입니다.</p><div class="row"><button id="addArt" class="primary" style="flex:1">＋ 현재 아트 등록</button></div><div id="assets" class="asset-list"></div>
 <div class="divider"></div><h3>프로젝트</h3><div class="row"><label>등록된 아트</label><strong id="assetCount">0</strong></div><div class="row"><label>자동 저장</label><span style="color:var(--accent)">브라우저 로컬</span></div><p class="hint">작업물은 이 브라우저의 로컬 저장소에 보관됩니다. 브라우저 데이터 삭제 또는 다른 기기에서는 사라질 수 있으니 프로젝트 JSON을 별도로 백업하세요.</p>
 </aside>
 </main>
@@ -94,6 +94,48 @@ $('clearRecentColors').onclick=()=>{recentColors=[];drawRecentColors();saveLocal
 $('resizeBtn').onclick=()=>{let nw=Math.max(8,Math.min(128,+$('wInput').value||32)),nh=Math.max(8,Math.min(128,+$('hInput').value||32));layers.forEach(L=>{let p=Array(nw*nh).fill(null);for(let y=0;y<Math.min(H,nh);y++)for(let x=0;x<Math.min(W,nw);x++)p[y*nw+x]=L.pixels[y*W+x];L.pixels=p});W=nw;H=nh;pixels=layers[activeLayer].pixels;setZoom();$('canvasInfo').textContent=`${W} × ${H} px`;saveLocal()};
 $('zoomIn').onclick=()=>{zoom=Math.min(32,zoom+2);setZoom()};$('zoomOut').onclick=()=>{zoom=Math.max(4,zoom-2);setZoom()};
 $('clearBtn').onclick=()=>{snapshot();pixels.fill(null);drawArt();captureFrame();renderFrames()};function doUndo(){if(!undoStack.length)return;redoStack.push({pixels:[...pixels]});let s=undoStack.pop();pixels=s.pixels;layers[activeLayer].pixels=pixels;drawArt();captureFrame();renderFrames()}function doRedo(){if(!redoStack.length)return;undoStack.push({pixels:[...pixels]});let s=redoStack.pop();pixels=s.pixels;layers[activeLayer].pixels=pixels;drawArt();captureFrame();renderFrames()}$('undoBtn').onclick=doUndo;
+
+async function loadSampleAssets(){
+  if(assets.some(a=>a.sampleId==='sunny-farm')){alert('농장 샘플 에셋은 이미 라이브러리에 추가되어 있습니다.');return}
+  const btn=$('sampleAssetsBtn');btn.disabled=true;btn.textContent='샘플 불러오는 중…';
+  try{
+    const response=await fetch('assets/sunny-farm.svg');
+    if(!response.ok)throw new Error('sample asset fetch failed');
+    const svgText=await response.text();
+    const image=new Image();
+    const objectUrl=URL.createObjectURL(new Blob([svgText],{type:'image/svg+xml'}));
+    await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=objectUrl});
+    const sheet=document.createElement('canvas');sheet.width=192;sheet.height=128;
+    const sg=sheet.getContext('2d',{willReadFrequently:true});sg.imageSmoothingEnabled=false;sg.drawImage(image,0,0);
+    URL.revokeObjectURL(objectUrl);
+    const sampleNames=["잔디","흙","물","밭고랑","돌길","나무다리","활엽수","침엽수","덤불","꽃","묘목","사과나무","농부","닭","오리","젖소","당근","순무","호박","사과","농가","우물","울타리","안내판"];
+    const samplePalette=['#25364a','#75a95c','#8fc56d','#b98659','#d5a36e','#4d9eb6','#83d1d5','#805239','#f0c39a','#d9a65d','#4d82a0','#f3e7d0','#e28c3d','#e7a7bd','#e88f43','#d85d55'];
+    for(let n=0;n<sampleNames.length;n++){
+      const tile=document.createElement('canvas');tile.width=32;tile.height=32;
+      const tg=tile.getContext('2d',{willReadFrequently:true});tg.imageSmoothingEnabled=false;
+      tg.drawImage(sheet,(n%6)*32,Math.floor(n/6)*32,32,32,0,0,32,32);
+      const data=tg.getImageData(0,0,32,32).data,p=[];
+      for(let k=0;k<1024;k++){const a=data[k*4+3];p.push(a>12?'#'+[data[k*4],data[k*4+1],data[k*4+2]].map(v=>v.toString(16).padStart(2,'0')).join(''):null)}
+      assets.push({name:sampleNames[n],w:32,h:32,pixels:p,palette:[...samplePalette],sampleId:'sunny-farm'});
+    }
+    W=H=32;layers=[{name:'샘플 오브젝트',visible:true,pixels:[...assets[12].pixels]}];activeLayer=0;pixels=layers[0].pixels;frames=[cloneLayers()];currentFrame=0;
+    palette=['#25364a','#75a95c','#8fc56d','#b98659','#d5a36e','#4d9eb6','#83d1d5','#805239','#f0c39a','#d9a65d','#4d82a0','#f3e7d0','#e28c3d','#e7a7bd','#e88f43','#d85d55'];setColor(palette[0]);
+    mapW=16;mapH=12;mapData=Array(mapW*mapH).fill(0);mapTerrain=Array(mapW*mapH).fill(-1);
+    const put=(x,y,id)=>{mapData[y*mapW+x]=id};
+    for(let y=0;y<mapH;y++)for(let x=0;x<mapW;x++)if(y>=8&&x<5)put(x,y,2);
+    for(let x=0;x<mapW;x++)put(x,7,4);
+    for(let y=3;y<8;y++)put(7,y,4);
+    for(let y=2;y<5;y++)for(let x=2;x<5;x++)put(x,y,3);
+    [[1,1,6],[2,1,6],[12,1,7],[13,2,7],[11,5,6],[14,8,8],[10,10,9],[5,6,22],[6,6,22],[8,6,22],[9,6,22],[6,2,20],[1,6,5],[3,9,5],[12,6,21],[4,5,12],[2,3,16],[3,3,17],[4,3,18],[9,8,13],[12,9,14],[14,5,23]].forEach(([x,y,id])=>put(x,y,id));
+    selectedAsset=12;selectedAssets.clear();selectedAssets.add(12);
+    $('wInput').value=W;$('hInput').value=H;$('mapW').value=mapW;$('mapH').value=mapH;
+    setZoom();drawPalette();renderAssets();renderLayers();renderFrames();drawMap();saveLocal();
+    $('statusText').textContent='농장 샘플 에셋 24종을 불러왔습니다.';
+    btn.textContent='✓ 샘플 에셋 추가 완료';
+  }catch(err){console.error(err);alert('샘플 에셋을 불러오지 못했습니다. 페이지를 새로고침한 뒤 다시 시도하세요.');btn.disabled=false;btn.textContent='🌱 농장 샘플 에셋 불러오기'}
+}
+$('sampleAssetsBtn').onclick=loadSampleAssets;
+
 function renderAsset(a){let c=document.createElement('canvas');c.width=a.w;c.height=a.h;let g=c.getContext('2d');a.pixels.forEach((v,i)=>{if(v){g.fillStyle=v;g.fillRect(i%a.w,Math.floor(i/a.w),1,1)}});return c}
 function renderAssets(){let root=$('assets');root.innerHTML='';assets.forEach((a,i)=>{let d=document.createElement('div');d.className='asset'+(selectedAssets.has(i)||i===selectedAsset?' selected':'');let c=renderAsset(a);d.append(c);let s=document.createElement('span');s.textContent=a.name;d.append(s);d.onclick=(ev)=>{if(ev.ctrlKey||ev.metaKey){selectedAssets.has(i)?selectedAssets.delete(i):selectedAssets.add(i)}else{selectedAssets.clear();selectedAssets.add(i)}selectedAsset=i;renderAssets()};root.append(d)});$('assetCount').textContent=assets.length}
 $('addArt').onclick=()=>{let a={name:$('artName').value||'이름 없는 아트',w:W,h:H,pixels:[...pixels],palette:[...palette]};assets.push(a);selectedAsset=assets.length-1;renderAssets();saveLocal()};
