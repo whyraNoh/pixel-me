@@ -54,18 +54,31 @@ textarea { width: 100%; background: var(--board); border: 2px solid var(--furrow
 .seg button + button { border-left: 2px solid var(--furrow) }
 .seg button.on { background: var(--gold); color: var(--gold-ink); font-weight: 700 }
 .switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap }
-.brand { font-size: 24px; font-weight: 700; line-height: 1; display: flex; align-items: center; gap: 8px; white-space: nowrap }
+.brand { margin: 0; font-size: 24px; font-weight: 700; line-height: 1; display: flex; align-items: center; gap: 8px; white-space: nowrap }
 .brand canvas { image-rendering: pixelated; width: 24px; height: 24px }
 .checker { background: repeating-conic-gradient(var(--check-b) 0 25%, var(--check-a) 0 50%) 0 0 / 10px 10px }
 canvas.px { image-rendering: pixelated }
 
 /* ---------- gallery ---------- */
 .gal { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 80px }
+.masthead { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 2px solid var(--ink) }
+.topnav { display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap }
+.navlink { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); text-decoration: none; font-size: 12px; padding: 4px 2px; border-bottom: 2px solid transparent; white-space: nowrap }
+.navlink .ico { width: 18px; height: 18px; -webkit-mask-size: 18px 18px; mask-size: 18px 18px }
+.navlink:hover { color: var(--ink); border-bottom-color: var(--gold) }
+.navlink:focus-visible { outline: none; color: var(--ink); border-bottom-color: var(--gold) }
+/* the language switch: two pixel cells, the active one filled gold */
+.lang { display: inline-flex; border: 2px solid var(--ink); clip-path: var(--notch); background: var(--board) }
+.lang button { border: 0; background: transparent; color: var(--ink-soft); font: 700 12px var(--f-ui); min-width: 34px; height: 26px; cursor: pointer; padding: 0 6px }
+.lang button + button { border-left: 2px solid var(--ink) }
+.lang button.on { background: var(--gold); color: var(--gold-ink) }
+.lang button:hover:not(.on) { color: var(--ink) }
+.lang button:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--gold) }
 .galbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap }
 .crumbs { display: flex; align-items: center; gap: 6px; font-size: 12px }
 .crumbs button { all: unset; cursor: pointer; color: var(--ink-soft) }
 .crumbs button:hover { color: var(--ink) }
-.crumbs b { font-size: 24px; line-height: 1 }
+.crumbs b { font-size: 24px; line-height: 1; color: var(--ink) }
 .galbar .spacer { flex: 1 }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px 18px }
 .card { position: relative; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
@@ -88,8 +101,6 @@ canvas.px { image-rendering: pixelated }
 .selbar .btn.danger { color: #ffb4a6 }
 .selbar select { background: var(--ink); color: var(--field); border-color: color-mix(in srgb, var(--field) 35%, transparent) }
 .store-note { color: var(--ink-soft); font-size: 11px }
-.helplinks a, .helplink { color: var(--ink-soft); text-decoration-color: var(--gold); text-underline-offset: 3px; font-size: 11px }
-.helplinks a:hover, .helplink:hover { color: var(--ink) }
 
 /* ---------- editor ---------- */
 .ed { height: 100%; display: grid; gap: 8px 10px; grid-template-columns: 50px 200px minmax(0, 1fr) 250px; grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -228,8 +239,15 @@ dialog::backdrop { background: color-mix(in srgb, #19151c 55%, transparent) }
 
 <!-- ================= GALLERY ================= -->
 <div class="gal" id="gallery">
-  <div class="galbar">
+  <header class="masthead">
     <h1 class="brand"><canvas class="logo" width="12" height="12" aria-hidden="true"></canvas>pixel-me</h1>
+    <nav class="topnav" aria-label="링크">
+      <a class="navlink guidelink" href="guide/" target="_blank" rel="noopener"><span class="ico" data-i="book" aria-hidden="true"></span>사용 설명서</a>
+      <a class="navlink" href="https://github.com/whyraNoh/pixel-me" target="_blank" rel="noopener"><span class="ico" data-i="code" aria-hidden="true"></span>GitHub</a>
+      <div class="lang" role="group" aria-label="언어"><button type="button" data-lang="ko" lang="ko">한</button><button type="button" data-lang="en" lang="en">EN</button></div>
+    </nav>
+  </header>
+  <div class="galbar">
     <nav class="crumbs" id="crumbs" aria-label="위치"></nav>
     <div class="spacer"></div>
     <div class="row">
@@ -246,7 +264,6 @@ dialog::backdrop { background: color-mix(in srgb, #19151c 55%, transparent) }
   </div>
   <div class="cards" id="cards"></div>
   <p class="store-note" id="storeNote"></p>
-  <p class="store-note helplinks"><a href="guide/" target="_blank" rel="noopener">사용 설명서</a> · <a href="guide/en.html" target="_blank" rel="noopener">Guide (English)</a> · <a href="https://github.com/whyraNoh/pixel-me" target="_blank" rel="noopener">GitHub</a></p>
   <div class="selbar" id="selbar" hidden>
     <span id="selCount"></span>
     <select id="selMove" aria-label="폴더로 옮기기"></select>
@@ -279,6 +296,10 @@ dialog::backdrop { background: color-mix(in srgb, #19151c 55%, transparent) }
       <button class="btn" id="openImport">가져오기</button>
       <button class="btn" id="openPx">사진 픽셀화</button>
       <button class="btn gold" id="openExport">내보내기</button>
+    </div>
+    <div class="grp">
+      <a class="navlink guidelink" href="guide/" target="_blank" rel="noopener"><span class="ico" data-i="book" aria-hidden="true"></span>가이드</a>
+      <div class="lang" role="group" aria-label="언어"><button type="button" data-lang="ko" lang="ko">한</button><button type="button" data-lang="en" lang="en">EN</button></div>
     </div>
   </header>
 
@@ -321,7 +342,6 @@ dialog::backdrop { background: color-mix(in srgb, #19151c 55%, transparent) }
         <output id="zVal"></output>
         <button class="btn ghost" id="zIn" aria-label="확대">+</button>
         <button class="btn ghost" id="zFit">화면에 맞춤</button>
-        <a class="helplink" href="guide/" target="_blank" rel="noopener" title="사용 설명서 (새 탭)">설명서</a>
       </div>
     </div>
   </main>
@@ -614,6 +634,8 @@ const ICONS = {
   redo: ['............', '........#...', '........##..', '..#########.', '.#......##..', '#.......#...', '#...........', '#...........', '.#..........', '..#.######..'],
   eye: ['............', '............', '....####....', '..##....##..', '.#...##...#.', '#...####...#', '.#...##...#.', '..##....##..', '....####....'],
   shade: ['....####....', '..##..####..', '.#...######.', '.#..#######.', '#..#########', '#.##########', '#.##########', '#.##########', '.#.#######..', '..#.####.#..', '....####....'],
+  book: ['............', '.####..####.', '#....##....#', '#.##.##.##.#', '#....##....#', '#.##.##.##.#', '#....##....#', '#.##.##.##.#', '#....##....#', '.####..####.', '.....##.....'],
+  code: ['............', '....#..#....', '...#....#...', '..#......#..', '.#........#.', '..#......#..', '...#....#...', '....#..#....'],
   eyeoff: ['............', '..........#.', '....####.#..', '..##....#...', '.#.....#..#.', '#.....#....#', '.#...#....#.', '..##.....##.', '...#.####...', '..#.........'],
 };
 function iconURL(rows) { const c = el('canvas'); c.width = c.height = 12; const g = c.getContext('2d'); rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') g.fillRect(x, y, 1, 1); })); return `url(${c.toDataURL()})`; }
@@ -621,6 +643,110 @@ const ICON_URL = Object.fromEntries(Object.entries(ICONS).map(([k, v]) => [k, ic
 const ico = name => { const s = el('span', 'ico'); s.style.setProperty('--m', ICON_URL[name]); return s; };
 $$('.ico[data-i]').forEach(e => e.style.setProperty('--m', ICON_URL[e.dataset.i]));
 $$('.logo').forEach(c => { const g = c.getContext('2d'); const rows = ['......bg....', '.....bgg....', '..oooboooo..', '.okkkkkkkro.', 'okpkkkkkkrro', 'okpkkkkkkrro', 'okkkkkkkrrRo', 'okkkkkkkrrRo', '.okkkkkrrRo.', '..oooooooo..']; const P = { o: '#523c3c', k: '#d54a5c', r: '#b8404e', R: '#8e2f45', p: '#fbb4ac', b: '#7a5a4c', g: '#86c46e' }; rows.forEach((r, y) => [...r].forEach((ch, x) => { if (P[ch]) { g.fillStyle = P[ch]; g.fillRect(x, y + 1, 1, 1); } })); });
+
+// ===================================================================================== language
+// The UI is written in Korean; for English an observer translates every text node and title/aria-label/placeholder
+// as it is rendered: exact strings first, then patterns for text with values in it. User data (names typed in
+// inputs) is left alone; default names are created in the UI language through L().
+const LANG = (() => { let v = null; try { v = localStorage.getItem('pj.lang'); } catch (e) {} return v || ((navigator.language || '').toLowerCase().startsWith('ko') ? 'ko' : 'en'); })();
+const EN = {
+  '갤러리': 'Gallery', '갤러리로': 'Gallery', '갤러리 (폴더 밖)': 'Gallery (no folder)', '고르기': 'Select', '그만 고르기': 'Done', '새 폴더': 'New folder', '가져오기': 'Import', '전체 백업': 'Back up all', '새 프로젝트': 'New project',
+  '폴더 이름 바꾸기': 'Rename folder', '폴더 풀기': 'Unpack folder', '폴더로 옮기기': 'Move to folder', '내보내기': 'Export', '삭제': 'Delete', '비어 있어요': 'Empty', '위치': 'Location', '프로젝트': 'Project',
+  '사용 설명서': 'Guide', '사용 설명서 (새 탭)': 'Guide (new tab)', '링크': 'Links', '아래 레이어에 합치기': 'Merge into the layer below', '가이드': 'Guide', '설명서': 'Guide', '언어': 'Language',
+  '프로젝트 이름': 'Project name', '지금 에셋': 'Current asset', '에셋': 'Assets', '에셋 이름': 'Asset name', '크기 바꾸기': 'Resize', '복제': 'Duplicate', '복사': 'Copy', '붙여넣기': 'Paste', '되돌리기': 'Undo', '되돌리기 (Ctrl+Z)': 'Undo (Ctrl+Z)', '다시': 'Redo', '다시 (Ctrl+Y)': 'Redo (Ctrl+Y)',
+  '사진 픽셀화': 'Photo to pixels', '도구': 'Tools', '펜': 'Pen', '펜 B': 'Pen B', '지우개': 'Eraser', '지우개 E': 'Eraser E', '채우기': 'Fill', '채우기 G': 'Fill G', '명암 붓': 'Shade brush', '명암 붓 S': 'Shade brush S', '스포이드': 'Eyedropper', '스포이드 I': 'Eyedropper I',
+  '선': 'Line', '선 L': 'Line L', '사각형': 'Rectangle', '사각형 U': 'Rectangle U', '원': 'Ellipse', '원 O': 'Ellipse O', '영역 선택': 'Select area', '영역 선택 M': 'Select area M', '이동': 'Move', '이동 V': 'Move V', '화면 이동': 'Pan', '화면 이동 H': 'Pan H',
+  '격자': 'Grid', '배경 바꾸기': 'Background', '배경: 체크': 'Background: checker', '스프라이트': 'Sprites', '새 스프라이트': 'New sprite', '맵': 'Maps', '새 맵': 'New map', '축소': 'Zoom out', '확대': 'Zoom in', '화면에 맞춤': 'Fit', '타임라인': 'Timeline',
+  '그리는 팔레트': 'Drawing palette', '라이브러리': 'Library', '관리': 'Manage', '그리는 팔레트 고르기': 'Choose drawing palette', '넣을 색': 'Colour to add', '색 넣기': 'Add colour', '고른 색 빼기': 'Remove colour', '그리는 팔레트 추가': 'Add drawing palette', '이름': 'Name',
+  '명암 도우미': 'Shading helper', '명암 단계 만들기': 'Ramp maker', '기준 색': 'Base colour', '고른 색으로': 'Use current colour', '어둡게': 'Darker', '밝게': 'Lighter', '어두운 단계 줄이기': 'Fewer dark steps', '어두운 단계 늘리기': 'More dark steps', '밝은 단계 줄이기': 'Fewer light steps', '밝은 단계 늘리기': 'More light steps',
+  '색조 이동': 'Hue shift', '그리는 팔레트에 넣기': 'Add to drawing palette', '자동 명암': 'Auto shade', '빛 방향': 'Light from', '그림자 두께': 'Shadow width', '그림자 얇게': 'Thinner shadow', '그림자 두껍게': 'Wider shadow', '밝은 테두리': 'Lit rim', '외곽선 추가': 'Add outline', '외곽선 색': 'Outline colour',
+  '미리보기': 'Preview', '적용': 'Apply', '취소': 'Cancel', 'JSON 팔레트': 'JSON palette', '테마': 'Themes', '테마 추가': 'Add theme', '고른 글자의 색 (이 테마)': 'Colour of this character (this theme)', '고른 색의 글자': 'Character of this colour', '정리': 'Tidy', '안 쓰는 글자 지우기': 'Remove unused characters',
+  '타일': 'Tiles', '1배': '1×', '2배': '2×', '4배': '4×', '8배': '8×', '색 효과': 'Colour effects', '황금으로 보기 (외곽선 o는 그대로)': 'Show as gold (outline o stays)', 'x 글자 색': 'Colour of x', 'x 색': 'x colour',
+  '확인': 'OK', '닫기': 'Close', '첫 캔버스 크기': 'First canvas size', '가로 픽셀': 'Width in pixels', '세로 픽셀': 'Height in pixels', '픽셀': 'pixels', '폴더': 'Folder', '만들기': 'Create', '크기': 'Size', '타일 크기': 'Tile size', '타일 가로': 'Tile width', '타일 세로': 'Tile height',
+  '맵 크기': 'Map size', '가로 칸': 'Columns', '세로 칸': 'Rows', '칸': 'cells', '새 크기': 'New size', '새 크기 (칸)': 'New size (cells)', '새 크기 (픽셀)': 'New size (pixels)', '맵 크기 바꾸기': 'Resize map', '가로': 'Width', '세로': 'Height', '방법': 'Method', '자르기 · 채우기': 'Crop / pad', '늘리기 · 줄이기': 'Stretch', '늘리기': 'Stretch',
+  '기준': 'Anchor', '가운데': 'Centre', '아래 가운데': 'Bottom centre', '아래': 'Bottom', '왼쪽 위': 'Top left', 'JSON 붙여넣기': 'Paste JSON', '또는 .json · .txt · .png 파일을 여기에 놓거나 눌러서 고르기': 'Or drop a .json, .txt or .png file here, or click to choose',
+  'AI 답변, 스프라이트 JSON, 프로젝트 JSON 모두 돼요\n{"palette":{"o":"#2a1e2a"},"sprites":{"carrot":{"rows":["..o..", ...]}}}': 'AI answers, sprite JSON and project JSON all work\n{"palette":{"o":"#2a1e2a"},"sprites":{"carrot":{"rows":["..o..", ...]}}}',
+  '픽셀 크기': 'Pixel size', '원래 크기 그대로': 'Keep original size', 'PNG 배경색을 투명으로': 'Make PNG background transparent', '투명으로 만들 배경색': 'Background colour to drop', '새 프로젝트로': 'As a new project', '이 프로젝트에 추가': 'Add to this project',
+  '무엇을': 'What', '이 에셋': 'This asset', '이 스프라이트': 'This sprite', '이 맵': 'This map', '프로젝트 전체': 'Whole project', 'AI에게 부탁할 말': 'Ask the AI', 'AI 프롬프트 복사': 'Copy AI prompt', 'JSON 복사': 'Copy JSON', 'JSON 파일로 저장': 'Save JSON file', '복사한 내용': 'Copied text', 'PNG 보기': 'Show PNG', 'PNG 파일로 저장': 'Save PNG file', 'PNG 미리보기': 'PNG preview',
+  '예: 잎을 3갈래로, 몸통을 조금 더 통통하게': 'e.g. three-lobed leaf, a rounder body', '예: carrot_icon': 'e.g. carrot_icon', '예: farm_map': 'e.g. farm_map', '예: 아이템 아이콘': 'e.g. item icons', '이미지를 우클릭하거나 길게 눌러서 저장하세요.': 'Right-click or long-press the image to save it.',
+  '사진을 여기에 놓거나 눌러서 고르세요': 'Drop a photo here or click to choose', '사진과 자를 영역': 'Photo and crop area', '사진 전체': 'Whole photo', '영역 다시 잡기': 'Reset area', '다른 사진': 'Another photo', '결과 크기': 'Output size', '영역에 맞춰 크기 정하기': 'Size from the area', '크기에 맞춰 영역 고정': 'Area from the size',
+  '긴 변': 'Long side', '긴 변 픽셀': 'Long side in pixels', '픽셀이면': 'pixels gives', '추천 크기': 'Suggested sizes', '색': 'Colours', '자동으로 줄이기': 'Reduce automatically', '지금 팔레트에 맞추기': 'Match current palette', '색 개수': 'Number of colours', '배경 투명': 'Transparent background', '이 색을 투명으로': 'Make this colour transparent',
+  '투명으로 만들 색': 'Colour to drop', '사진에서 찍기': 'Pick from photo', '비슷한 정도': 'Tolerance', '픽셀화 결과': 'Pixel result', '스프라이트로 넣기': 'Add as sprite', '팔레트 라이브러리': 'Palette library', '파일 불러오기': 'Load file', '지금 그리는 팔레트 저장': 'Save current drawing palette', '불러오기': 'Load',
+  '이 프로젝트에 넣기': 'Use in this project', '.hex 복사': 'Copy .hex', '.gpl 복사': 'Copy .gpl', '.hex 파일로 저장': 'Save .hex file', '복사한 팔레트': 'Copied palette', '레이어': 'Layers', '레이어 / 프레임': 'Layer / frame', '레이어 이름': 'Layer name', '레이어 추가': 'Add layer', '레이어 복사': 'Copy layer', '레이어 복제': 'Duplicate layer', '레이어 삭제': 'Delete layer',
+  '위로': 'Move up', '아래로': 'Move down', '합치기': 'Merge down', '프레임': 'Frames', '빈 프레임 추가': 'Add empty frame', '지금 프레임 복제': 'Duplicate frame', '프레임 삭제': 'Delete frame', '처음 프레임': 'First frame', '앞 프레임': 'Previous frame', '재생': 'Play', '멈춤': 'Stop', '다음 프레임': 'Next frame', '마지막 프레임': 'Last frame',
+  '초당 프레임': 'Frames per second', '앞 프레임 비추기': 'Onion skin', '맵 레이어': 'Map layers', '다른 레이어 흐리게': 'Dim other layers', '굵기': 'Size', '가늘게': 'Thinner', '굵게': 'Thicker', '픽셀 퍼펙트': 'Pixel perfect', '알파 잠금': 'Alpha lock', '디더': 'Dither', '좌우 대칭': 'Mirror', '외곽선은 그대로': 'Keep outline',
+  '잘라내기': 'Cut', '좌우 뒤집기': 'Flip horizontal', '상하 뒤집기': 'Flip vertical', '지우기': 'Clear', '선택 해제': 'Deselect', '없음': 'none', '투명': 'transparent', '투명 (.)': 'transparent (.)', '빈 칸': 'empty',
+  '새 그리는 팔레트…': 'New drawing palette…', '지금 JSON 팔레트 복사': 'Copy of JSON palette', '빈 팔레트': 'Empty palette', '새 그리는 팔레트': 'New drawing palette', '그리는 팔레트 이름': 'Drawing palette name', '새 테마': 'New theme', '테마 이름': 'Theme name', '폴더 이름': 'Folder name', '라이브러리에 저장할 이름': 'Name in the library', '폴더 없음': 'No folder',
+  '복사했어요': 'Copied', '선택했어요. Ctrl+C로 복사하세요': 'Selected. Press Ctrl+C', '선택했어요. Ctrl+C': 'Selected. Ctrl+C', '복제했어요': 'Duplicated', '자동 명암을 넣었어요': 'Auto shade applied', '이미 들어 있는 색이에요': 'Already in the palette', '고른 색이 이 그리는 팔레트에 없어요': 'The current colour is not in this palette',
+  '글자가 다 찼어요. 정리를 눌러 주세요': 'No characters left. Press Tidy', '레이어가 하나뿐이라 지울 수 없어요': 'The only layer cannot be deleted', '프레임이 하나뿐이라 지울 수 없어요': 'The only frame cannot be deleted', '맨 아래 레이어는 아래로 합칠 수 없어요': 'The bottom layer has nothing below to merge into',
+  '스프라이트에 붙여넣어요': 'Paste this into a sprite', '맵에 붙여넣어요': 'Paste this into a map', '프로젝트를 읽지 못했어요': 'Could not read the project', '폴더는 옮길 수 없어요. 프로젝트를 골라 주세요.': 'Folders cannot be moved. Select projects.',
+  'JSON을 붙여넣거나 파일을 골라 주세요': 'Paste JSON or choose a file', '스프라이트를 찾지 못했어요. JSON에 "sprites", "rows", "frames" 중 하나가 있어야 해요.': 'No sprites found. The JSON needs "sprites", "rows" or "frames".',
+  '이미지를 읽지 못했어요. PNG나 JPG 파일인지 확인해 주세요.': 'Could not read the image. Use a PNG or JPG file.', '사진을 읽지 못했어요. jpg, png, webp 파일인지 확인해 주세요.': 'Could not read the photo. Use a jpg, png or webp file.', '색을 찾지 못했어요. 파일 형식을 확인해 주세요.': 'No colours found. Check the file format.',
+  '복사가 막혀 있어요. 스프라이트로 넣은 뒤 내보내기에서 복사해 주세요.': 'Copying is blocked here. Add it as a sprite, then copy from Export.', '브라우저 저장 공간이 가득 찼어요. 안 쓰는 프로젝트를 내보낸 뒤 지워 주세요.': 'Browser storage is full. Export and delete projects you no longer need.',
+  '체크': 'checker', '복숭아': 'peach', '마젠타': 'magenta', '흰색': 'white', '검정': 'black', '타일을 고르세요': 'Choose a tile',
+  // default names
+  '레이어 1': 'Layer 1', '바닥': 'Ground', '장식': 'Decoration', '기본': 'Default', '이 프로젝트 색': 'Project colours', '가져온 프로젝트': 'Imported project', '불러온 팔레트': 'Loaded palette', '붙여넣은 팔레트': 'Pasted palette', '나': 'me',
+  '예시': 'Examples', '과일과 애니메이션': 'Fruits and animation', '들판 타일': 'Field tiles', '몸통': 'Body', '잎과 꼭지': 'Leaf and stem', '낮': 'Day', '밤': 'Night', '노을': 'Dusk', '작물과 소품': 'Crops and props',
+};
+const P_EN = [ // patterns for text with values in it; first match wins
+  [/^(.+)을\(를\) 지웠어요\. 맵 (\d+)칸이 빈 타일\(분홍\)로 보여요$/, (n, c) => `Deleted ${n}. ${c} map cells are now empty (pink)`],
+  [/^(.+)을\(를\) 넣었어요\. 팔레트가 차서 (\d+)칸은 가까운 색으로 바꿨어요$/, (n, c) => `Added ${n}. The palette is full, so ${c} pixels use the nearest colour`],
+  [/^(.+)을\(를\) (.+)에 합쳤어요$/, (a, b) => `Merged ${a} into ${b}`],
+  [/^(.+)을\(를\) 그리는 팔레트로 넣었어요$/, n => `Added ${n} as a drawing palette`],
+  [/^(.+)을\(를\) 라이브러리에서 지웠어요$/, n => `Removed ${n} from the library`],
+  [/^(.+)을\(를\) 지웠어요$/, n => `Deleted ${n}`], [/^(.+)을\(를\) 넣었어요$/, n => `Added ${n}`],
+  [/^(.+) \((\d+)색\)을 라이브러리에 저장했어요$/, (n, c) => `Saved ${n} (${c} colours) to the library`],
+  [/^(\d+)개를 지웠어요$/, n => `Deleted ${n}`], [/^(.+) 맵을 지웠어요$/, n => `Deleted map ${n}`], [/^(.+) 레이어를 지웠어요$/, n => `Deleted layer ${n}`], [/^(.+) 테마를 지웠어요$/, n => `Deleted theme ${n}`], [/^(.+) 팔레트를 지웠어요$/, n => `Deleted palette ${n}`],
+  [/^(.+) 테마를 만들었어요$/, n => `Created theme ${n}`], [/^(.+) 타일을 만들었어요$/, n => `Created tile ${n}`], [/^(.+)를 만들었어요$/, n => `Created ${n}`],
+  [/^(.+) 폴더를 풀었어요$/, n => `Unpacked folder ${n}`], [/^프레임 (\d+)을 지웠어요$/, n => `Deleted frame ${n}`], [/^(\d+)×(\d+)로 바꿨어요$/, (w, h) => `Resized to ${w}×${h}`],
+  [/^(.+) 복사했어요$/, n => `Copied ${n}`], [/^(.+) 붙여넣었어요$/, n => `Pasted ${n}`], [/^(\d+)색을 넣었어요$/, n => `Added ${n} colours`], [/^'(.)' 색을 추가했어요$/, c => `Added colour '${c}'`],
+  [/^'(.)'는 이미 쓰는 글자라서 바꿀 수 없어요$/, c => `'${c}' is already in use`], [/^안 쓰는 색 (\d+)개를 지웠어요$/, n => `Removed ${n} unused colours`], [/^(\d+)개를 (.+)로 옮겼어요$/, (n, f) => `Moved ${n} to ${f === '갤러리' ? 'the gallery' : f}`],
+  [/^프로젝트 (\d+)개(?:, 폴더 (\d+)개)?를 지웠어요$/, (p, f) => `Deleted ${p} projects${f ? ` and ${f} folders` : ''}`], [/^백업에서 프로젝트 (\d+)개를 가져왔어요$/, n => `Imported ${n} projects from the backup`],
+  [/^스프라이트 (\d+)개(?:, 맵 (\d+)개)?를 가져왔어요$/, (s, m) => `Imported ${s} sprites${m ? ` and ${m} maps` : ''}`],
+  [/^스프라이트 (\d+)개, 맵 (\d+)개, (\d+)월 (\d+)일$/, (s, m, mo, d) => `${s} sprites, ${m} maps, ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][mo - 1]} ${d}`],
+  [/^프로젝트 (\d+)개$/, n => `${n} projects`], [/^(\d+)개 골랐어요$/, n => `${n} selected`], [/^이 브라우저에 저장 · (\d+)KB$/, n => `Saved in this browser · ${n} KB`],
+  [/^(\d+)×(\d+), (\d+)프레임, 레이어 (\d+)$/, (w, h, f, l) => `${w}×${h}, ${f} frames, ${l} layers`], [/^(\d+)×(\d+), (\d+)프레임$/, (w, h, f) => `${w}×${h}, ${f} frames`], [/^(\d+)×(\d+), 레이어 (\d+)$/, (w, h, l) => `${w}×${h}, ${l} layers`],
+  [/^(\d+)×(\d+)칸, 타일 (\d+)×(\d+)$/, (c, r, w, h) => `${c}×${r} cells, ${w}×${h} tiles`], [/^(\d+)×(\d+)칸$/, (c, r) => `${c}×${r} cells`], [/^지금 (\d+)×(\d+)칸$/, (c, r) => `now ${c}×${r} cells`], [/^지금 (\d+)×(\d+)$/, (w, h) => `now ${w}×${h}`],
+  [/^레이어 (.+)$/, n => `Layer ${EN[n] || n}`], [/^프레임 (\d+)\/(\d+)$/, (a, b) => `Frame ${a}/${b}`], [/^프레임 (\d+)$/, n => `Frame ${n}`], [/^(.+) 프레임 (\d+)(, 비어 있음)?$/, (l, f, e) => `${EN[l] || l} frame ${f}${e ? ', empty' : ''}`],
+  [/^(.+) 숨기기$/, n => `Hide ${EN[n] || n}`], [/^(.+) 보이기$/, n => `Show ${EN[n] || n}`], [/^(.+) 삭제$/, n => `Delete ${n}`], [/^프레임 (\d+) 삭제$/, n => `Delete frame ${n}`], [/^타일 (.+)$/, n => `Tile ${n}`],
+  [/^x (\d+), y (\d+), 글자 (.*)$/, (x, y, c) => `x ${x}, y ${y}, character ${c}`], [/^칸 (\d+), (\d+): (.*)$/, (x, y, c) => `cell ${x}, ${y}: ${c === '빈 칸' ? 'empty' : c}`],
+  [/^(#[0-9a-f]{6}), 글자 (.)$/, (h, c) => `${h}, character ${c}`], [/^(#[0-9a-f]{6}), 아직 글자 없음$/, h => `${h}, no character yet`], [/^기준 (#[0-9a-f]{6})$/, h => `base ${h}`], [/^(.+) 로 그리기$/, h => `Draw with ${trText(h)}`],
+  [/^빛이 (.) 쪽에서$/, a => `Light from ${a}`], [/^배경: (.+)$/, b => `Background: ${EN[b] || b}`], [/^\+ (\d+)×(\d+) 타일 만들기$/, (w, h) => `+ ${w}×${h} tile`], [/^(\d+)×(\d+)( 딱 맞음)?$/, (w, h, e) => `${w}×${h}${e ? ' exact' : ''}`],
+  [/^(\d+)×(\d+) \((\d+)개\)$/, (w, h, n) => `${w}×${h} (${n})`], [/^(.+) \((\d+)색\)$/, (n, c) => `${EN[n] || n} (${c} colours)`], [/^(\d+)색$/, n => `${n} colours`], [/^(\d+)배$/, n => `${n}×`],
+  [/^(.*) · (\d+)색( · 내 팔레트)?$/, (b, c, m) => `${EN[b] || b} · ${c} colours${m ? ' · mine' : ''}`], [/^영역 비율 ([\d.]+), 이 크기 비율 ([\d.]+)$/, (a, b) => `area ratio ${a}, this size ${b}`],
+  [/^(\d+)×(\d+), (\d+)색( \(지금 팔레트\))?\. 영역 (\d+)×(\d+)px$/, (w, h, c, p, aw, ah) => `${w}×${h}, ${c} colours${p ? ' (current palette)' : ''}. Area ${aw}×${ah}px`],
+  [/^(.+): (\d+)번째 줄이 (\d+)칸이에요 \(가장 긴 줄 (\d+)칸\)$/, (n, r, a, b) => `${n}: row ${r} has ${a} characters (longest row ${b})`], [/^(.+): (\d+)×(\d+)를 (\d+)×(\d+)로 (늘렸어요|맞췄어요)$/, (n, a, b, c, d, m) => `${n}: ${a}×${b} ${m === '늘렸어요' ? 'stretched' : 'fitted'} to ${c}×${d}`],
+  [/^(.+): 팔레트에 없는 글자 '(.)'가 있어서 마젠타로 넣었어요$/, (n, c) => `${n}: '${c}' is not in the palette, drawn magenta`], [/^(.+): 비어 있어서 건너뛰었어요$/, n => `${n}: empty, skipped`], [/^팔레트 글자가 모자라요: (.+)$/, h => `Out of palette characters: ${h}`],
+  [/^이미지 (\d+)×(\d+)가 (\d+)×(\d+)로 딱 나눠지지 않아서 남는 가장자리는 버렸어요$/, (a, b, c, d) => `The ${a}×${b} image does not divide into ${c}×${d}; the leftover edge was dropped`], [/^색이 너무 많아서 (\d+)픽셀을 가까운 색으로 바꿨어요$/, n => `Too many colours: ${n} pixels use the nearest colour`],
+  [/^JSON을 읽지 못했어요: (.*)$/, e => `Could not read the JSON: ${e}`], [/^팔레트를 읽지 못했어요: (.*)$/, e => `Could not read the palette: ${e}`],
+];
+const L = s => LANG === 'en' ? (EN[s] ?? s) : s; // default names in the UI language
+function trText(s) {
+  if (LANG !== 'en' || !s || !/[가-힣]/.test(s)) return s;
+  const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2];
+  let out = EN[core];
+  if (out == null) for (const [re, f] of P_EN) { const r = core.match(re); if (r) { out = f(...r.slice(1)); break; } }
+  return out == null ? s : m[1] + out + m[3];
+}
+function trAttrs(n) { ['title', 'aria-label', 'placeholder'].forEach(a => { const v = n.getAttribute(a); if (v) { const t = trText(v); if (t !== v) n.setAttribute(a, t); } }); }
+function trNode(n) {
+  if (n.nodeType === 3) { const t = trText(n.nodeValue); if (t !== n.nodeValue) n.nodeValue = t; return; }
+  if (n.nodeType !== 1 || n.tagName === 'SCRIPT' || n.tagName === 'STYLE') return;
+  trAttrs(n); if (n.tagName !== 'TEXTAREA') n.childNodes.forEach(trNode);
+}
+function setLang(l) { try { localStorage.setItem('pj.lang', l); } catch (e) {} if (typeof flushSave === 'function') flushSave(); location.reload(); }
+function startLang() {
+  document.documentElement.lang = LANG;
+  $$('.lang button').forEach(b => { b.classList.toggle('on', b.dataset.lang === LANG); b.setAttribute('aria-pressed', b.dataset.lang === LANG); b.onclick = () => { if (b.dataset.lang !== LANG) setLang(b.dataset.lang); }; });
+  $$('.guidelink').forEach(a => a.href = LANG === 'en' ? 'guide/en.html' : 'guide/');
+  if (LANG !== 'en') return;
+  trNode(document.body);
+  new MutationObserver(ms => ms.forEach(m => {
+    if (m.type === 'characterData') trNode(m.target);
+    else if (m.type === 'attributes') trAttrs(m.target);
+    else m.addedNodes.forEach(trNode);
+  })).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['title', 'aria-label', 'placeholder'] });
+}
 
 // ===================================================================================== storage
 const mem = {};
@@ -640,7 +766,7 @@ const DRAW_PRESETS = {
   'Pastel Farm 28': ['#523c3c', '#353c4a', '#5e4660', '#78b878', '#9cd49a', '#c6ecbc', '#5ea05e', '#86c46e', '#b6e08e', '#ebcfb0', '#cfa888', '#a07a66', '#7a5a4c', '#c8a890', '#ebd8c0', '#fbf0e2', '#6a9cc8', '#9cc8e8', '#d4ecf8', '#b8404e', '#d54a5c', '#fbb4ac', '#d99a2a', '#f2c24e', '#fde6a0', '#d494b5', '#f0b8cc', '#fbe0ea'],
   'PICO-8': ['#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8', '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'],
 };
-const defaultSwatches = pal => [{ name: '이 프로젝트 색', colors: [...new Set(Object.values(pal).map(norm))] }, ...Object.entries(DRAW_PRESETS).map(([name, colors]) => ({ name, colors: colors.slice() }))];
+const defaultSwatches = pal => [{ name: L('이 프로젝트 색'), colors: [...new Set(Object.values(pal).map(norm))] }, ...Object.entries(DRAW_PRESETS).map(([name, colors]) => ({ name, colors: colors.slice() }))];
 function syncThemes(p) { // every theme carries exactly the active theme's characters
   p = p || P; const keys = Object.keys(p.palette);
   p.themes.forEach(t => { if (t.colors === p.palette) return; keys.forEach(k => { if (!(k in t.colors)) t.colors[k] = p.palette[k]; }); Object.keys(t.colors).forEach(k => { if (!(k in p.palette)) delete t.colors[k]; }); });
@@ -652,7 +778,7 @@ function ser(P) {
     maps: P.maps.map(m => ({ name: m.name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible, cells: l.cells.slice() })) })) };
 }
 function deser(o) {
-  const themes = (o.themes && o.themes.length ? o.themes : [{ name: '기본', colors: o.palette || {} }]).map(t => ({ name: t.name, colors: { ...t.colors } }));
+  const themes = (o.themes && o.themes.length ? o.themes : [{ name: L('기본'), colors: o.palette || {} }]).map(t => ({ name: t.name, colors: { ...t.colors } }));
   const ti = clamp(o.theme || 0, 0, themes.length - 1);
   const swatches = (o.swatches && o.swatches.length ? o.swatches : defaultSwatches(themes[ti].colors)).map(s => ({ name: s.name, colors: s.colors.slice() }));
   const p = { themes, ti, palette: themes[ti].colors, swatches, si: clamp(o.si || 0, 0, swatches.length - 1), ramps: (o.ramps || []).map(r => r.map(norm)),
@@ -666,8 +792,8 @@ function addProjectToStore(name, data, folder) {
   const id = uid(); storeProject(id, data);
   store.projects.unshift({ id, name, folder: folder || null, updated: Date.now() }); saveIndex(); return id;
 }
-const newSpriteObj = (name, w, h) => ({ name, w, h, fps: 8, gold: false, tint: null, layers: [{ name: '레이어 1', visible: true, cels: [blank(w, h)] }] });
-const newMapObj = (name, tw, th, cols, rows) => ({ name, tw, th, cols, rows, layers: [{ name: '바닥', visible: true, cells: Array(cols * rows).fill(null) }, { name: '장식', visible: true, cells: Array(cols * rows).fill(null) }] });
+const newSpriteObj = (name, w, h) => ({ name, w, h, fps: 8, gold: false, tint: null, layers: [{ name: L('레이어 1'), visible: true, cels: [blank(w, h)] }] });
+const newMapObj = (name, tw, th, cols, rows) => ({ name, tw, th, cols, rows, layers: [{ name: L('바닥'), visible: true, cells: Array(cols * rows).fill(null) }, { name: L('장식'), visible: true, cells: Array(cols * rows).fill(null) }] });
 
 // ===================================================================================== project helpers
 let P = null, pid = null, A = { k: 's', i: 0 }, li = 0, fi = 0;
@@ -724,7 +850,7 @@ function thumbOf(data) {
 }
 function renderGallery() {
   const cr = $('#crumbs'); cr.textContent = '';
-  if (galFolder) { const b = el('button', null, '갤러리'); b.onclick = () => { galFolder = null; galSel = null; renderGallery(); }; const f = store.folders.find(f => f.id === galFolder); cr.append(b, el('span', 'hint', '/'), el('b', null, f ? f.name : '')); }
+  if (galFolder) { const b = el('button', null, '갤러리'); b.onclick = () => { galFolder = null; galSel = null; renderGallery(); }; const f = store.folders.find(f => f.id === galFolder); cr.append(b, el('span', 'hint', '/'), el('b', null, f ? f.name : '')); } else cr.append(el('b', null, '갤러리'));
   $('#folderTools').hidden = !galFolder; $('#gNewFolder').hidden = !!galFolder;
   const C = $('#cards'); C.textContent = '';
   const choosing = !!galSel;
@@ -811,7 +937,7 @@ function openNewProject() {
 $('#gNewProject').onclick = openNewProject;
 $('#projForm').addEventListener('submit', () => {
   const W = clamp(+$('#npW').value || 32, 1, 256), H = clamp(+$('#npH').value || 32, 1, 256);
-  const name = $('#npName').value.trim() || '새 프로젝트';
+  const name = $('#npName').value.trim() || L('새 프로젝트');
   const p = deser({ palette: { o: '#523c3c', w: '#fbf0e2', y: '#f2c24e', k: '#d54a5c', g: '#78b878', u: '#6a9cc8' } }); p.sprites.push(newSpriteObj('sprite', W, H));
   const id = addProjectToStore(name, ser(p), $('#npFolder').value || null);
   setTimeout(() => openProject(id));
@@ -997,7 +1123,7 @@ function renderOpts() {
   const grp = () => { const g = el('div', 'grp'); O.append(g); return g; };
   const toggle = (g, label, on, set, title) => { const b = el('button', 'btn sm' + (on ? ' on' : ''), label); b.type = 'button'; b.setAttribute('aria-pressed', on); if (title) b.title = title; b.onclick = () => { set(!on); renderOpts(); render(); }; g.append(b); return b; };
   if (isMap()) {
-    const g = grp(); g.append(el('span', 'hint', '타일'), el('b', null, tileSel || '없음'));
+    const g = grp(); g.append(el('span', 'hint', LANG === 'en' ? 'Tile' : '타일'), el('b', null, tileSel || '없음'));
     const g2 = grp(); const lab = el('label', 'switch'); const cb = el('input'); cb.type = 'checkbox'; cb.id = 'dimOthers'; cb.checked = !!renderOpts.dim; cb.onchange = () => { renderOpts.dim = cb.checked; render(); }; lab.append(cb, ' 다른 레이어 흐리게'); g2.append(lab);
     return;
   }
@@ -1027,7 +1153,7 @@ function renderTimeline() {
   if (isMap()) {
     const m = M(), g = grp(); g.append(el('b', null, '맵 레이어'));
     const g2 = grp();
-    btn(g2, '+', () => { push(); m.layers.splice(li + 1, 0, { name: '레이어 ' + (m.layers.length + 1), visible: true, cells: Array(m.cols * m.rows).fill(null) }); li++; commit(); }, '레이어 추가');
+    btn(g2, '+', () => { push(); m.layers.splice(li + 1, 0, { name: (LANG === 'en' ? 'Layer ' : '레이어 ') + (m.layers.length + 1), visible: true, cells: Array(m.cols * m.rows).fill(null) }); li++; commit(); }, '레이어 추가');
     btn(g2, '복사', copyLayer, '레이어 복사');
     btn(g2, '↑', () => moveLayer(1), '위로'); btn(g2, '↓', () => moveLayer(-1), '아래로');
     btn(g2, '삭제', () => { if (m.layers.length < 2) return toast('레이어가 하나뿐이라 지울 수 없어요'); const b = snap(); push(); const n = m.layers.splice(li, 1)[0].name; li = clamp(li, 0, m.layers.length - 1); commit(); toast(`${n} 레이어를 지웠어요`, b); }, '레이어 삭제', 'danger');
@@ -1047,9 +1173,9 @@ function renderTimeline() {
   btn(g3, '복제', () => { push(); sp.layers.forEach(l => l.cels.splice(fi + 1, 0, cloneG(l.cels[fi]))); fi++; commit(); }, '지금 프레임 복제');
   btn(g3, '삭제', () => { if (F < 2) return toast('프레임이 하나뿐이라 지울 수 없어요'); const b = snap(); push(); sp.layers.forEach(l => l.cels.splice(fi, 1)); const n = fi + 1; fi = clamp(fi, 0, F - 2); commit(); toast(`프레임 ${n}을 지웠어요`, b); }, '프레임 삭제', 'danger');
   const g4 = grp(); g4.append(el('span', 'hint', '레이어'));
-  btn(g4, '+', () => { push(); sp.layers.splice(li + 1, 0, { name: '레이어 ' + (sp.layers.length + 1), visible: true, cels: Array.from({ length: F }, () => blank(sp.w, sp.h)) }); li++; commit(); }, '레이어 추가');
+  btn(g4, '+', () => { push(); sp.layers.splice(li + 1, 0, { name: (LANG === 'en' ? 'Layer ' : '레이어 ') + (sp.layers.length + 1), visible: true, cels: Array.from({ length: F }, () => blank(sp.w, sp.h)) }); li++; commit(); }, '레이어 추가');
   btn(g4, '복사', copyLayer, '레이어 복사');
-  btn(g4, '복제', () => { push(); const L = sp.layers[li]; sp.layers.splice(li + 1, 0, { name: L.name + ' 복사', visible: true, cels: L.cels.map(cloneG) }); li++; commit(); }, '레이어 복제');
+  btn(g4, '복제', () => { push(); const L = sp.layers[li]; sp.layers.splice(li + 1, 0, { name: L.name + (LANG === 'en' ? ' copy' : ' 복사'), visible: true, cels: L.cels.map(cloneG) }); li++; commit(); }, '레이어 복제');
   btn(g4, '↑', () => moveLayer(1), '위로'); btn(g4, '↓', () => moveLayer(-1), '아래로');
   btn(g4, '합치기', () => { if (li === 0) return toast('맨 아래 레이어는 아래로 합칠 수 없어요'); const b = snap(); push(); const up = sp.layers[li], dn = sp.layers[li - 1]; up.cels.forEach((g, f) => g.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') dn.cels[f][y][x] = c; }))); sp.layers.splice(li, 1); li--; commit(); toast(`${up.name}을(를) ${dn.name}에 합쳤어요`, b); }, '아래 레이어에 합치기');
   btn(g4, '삭제', () => { if (sp.layers.length < 2) return toast('레이어가 하나뿐이라 지울 수 없어요'); const b = snap(); push(); const n = sp.layers.splice(li, 1)[0].name; li = clamp(li, 0, sp.layers.length - 1); commit(); toast(`${n} 레이어를 지웠어요`, b); }, '레이어 삭제', 'danger');
@@ -1391,7 +1517,7 @@ function importDoc(J, o, basePal) {
   const add = (name, s, extra) => {
     if (Array.isArray(s)) s = Array.isArray(s[0]) ? { frames: s } : { rows: s };
     const map = mapChars({ ...(J.palette || {}), ...(extra || {}), ...(s.palette || {}) }), unknown = new Set();
-    const srcLayers = Array.isArray(s.layers) && s.layers.length ? s.layers.map(l => ({ name: l.name || '레이어', visible: l.visible !== false, frames: l.frames || l.cels || [l.rows || []] })) : [{ name: '레이어 1', visible: true, frames: s.frames || [s.rows || []] }];
+    const srcLayers = Array.isArray(s.layers) && s.layers.length ? s.layers.map(l => ({ name: l.name || '레이어', visible: l.visible !== false, frames: l.frames || l.cels || [l.rows || []] })) : [{ name: L('레이어 1'), visible: true, frames: s.frames || [s.rows || []] }];
     let w0 = 0, h0 = 0;
     const conv = (rows, label) => { const g = (rows || []).map(r => [...String(r)]); const w = Math.max(0, ...g.map(r => r.length)); g.forEach((r, j) => { if (r.length !== w) probs.push(['bad', `${name}${label}: ${j + 1}번째 줄이 ${r.length}칸이에요 (가장 긴 줄 ${w}칸)`]); }); w0 = Math.max(w0, w); h0 = Math.max(h0, g.length); return g.map(r => r.map(ch => { if (ch === '.' || ch === ' ') return '.'; if (map[ch]) return map[ch]; if (ch === 'x' || ch === 'X') return ch; if (!(ch in pal)) { pal[ch] = '#ff00ff'; unknown.add(ch); } return ch; })); };
     const layers = srcLayers.map(L => ({ name: L.name, visible: L.visible, cels: L.frames.map((f, n) => conv(f, (srcLayers.length > 1 ? ' ' + L.name : '') + (L.frames.length > 1 ? ' 프레임 ' + (n + 1) : ''))) }));
@@ -1439,7 +1565,7 @@ async function importPNG(file, o, basePal) {
     if (!ch) { const nc = freeChar(pal); if (nc) { pal[nc] = hx; look[hx] = nc; ch = nc; } else { ch = Object.keys(pal).reduce((best, k) => { const q = hexRgb(pal[k]), e = (q[0] - r) ** 2 + (q[1] - g) ** 2 + (q[2] - b) ** 2; return e < best[1] ? [k, e] : best; }, ['.', Infinity])[0]; snapped++; } }
     row.push(ch); } grid.push(row); }
   const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_') || 'image', sprites = [];
-  const mk = (name, g, w, h) => ({ name, w, h, fps: 8, gold: false, tint: null, layers: [{ name: '레이어 1', visible: true, cels: [g] }] });
+  const mk = (name, g, w, h) => ({ name, w, h, fps: 8, gold: false, tint: null, layers: [{ name: L('레이어 1'), visible: true, cels: [g] }] });
   if (o.W && o.H) {
     for (let r = 0; r < Math.floor(c.height / o.H); r++) for (let cc = 0; cc < Math.floor(c.width / o.W); cc++) { const g = grid.slice(r * o.H, (r + 1) * o.H).map(row => row.slice(cc * o.W, (cc + 1) * o.W)); if (g.some(row => row.some(ch => ch !== '.'))) sprites.push(mk(`${base}_r${r}_c${cc}`, g, o.W, o.H)); }
     if (c.width % o.W || c.height % o.H) probs.push(['', `이미지 ${c.width}×${c.height}가 ${o.W}×${o.H}로 딱 나눠지지 않아서 남는 가장자리는 버렸어요`]);
@@ -1458,9 +1584,9 @@ function applyImport(res, asNew, title) {
   showProbs(res.probs); if (!res.sprites.length && !res.maps.length) return false;
   if (asNew) {
     const proj = blankProject(); mergeInto(proj, res);
-    const id = addProjectToStore(title || '가져온 프로젝트', ser(proj), galFolder);
+    const id = addProjectToStore(title || L('가져온 프로젝트'), ser(proj), galFolder);
     if (P) flushSave();
-    toast(`${title || '가져온 프로젝트'}를 만들었어요`); if (!P) renderGallery(); else openProject(id);
+    toast(`${title || L('가져온 프로젝트')}를 만들었어요`); if (!P) renderGallery(); else openProject(id);
   } else {
     const before = snap(); push(); dropFloat(); const s0 = P.sprites.length, m0 = P.maps.length; mergeInto(P, res);
     if (P.sprites.length > s0) A = { k: 's', i: s0 }; else A = { k: 'm', i: m0 };
@@ -1716,7 +1842,7 @@ $('#pxCopy').onclick = e => {
 $('#pxMake').onclick = () => {
   const before = snap(); push(); dropFloat();
   const { rows, full } = pxToRows(P.palette), r = px.result, name = uniqName(px.name, P.sprites);
-  P.sprites.push({ name, w: r.W, h: r.H, fps: 8, gold: false, tint: null, layers: [{ name: '레이어 1', visible: true, cels: [rows] }] });
+  P.sprites.push({ name, w: r.W, h: r.H, fps: 8, gold: false, tint: null, layers: [{ name: L('레이어 1'), visible: true, cels: [rows] }] });
   A = { k: 's', i: P.sprites.length - 1 }; li = 0; fi = 0; sel = null; if (!SPRITE_TOOLS.includes(tool)) setTool('pen');
   $('#dlgPx').close(); zoomFit(); commit();
   toast(full ? `${name}을(를) 넣었어요. 팔레트가 차서 ${full}칸은 가까운 색으로 바꿨어요` : `${name}을(를) 넣었어요`, before);
@@ -1849,7 +1975,7 @@ function renderLib() {
   const cur = all[libSel]; $('#libDel').disabled = !cur || cur.user == null; $('#libUse').disabled = !cur || !P;
 }
 function parsePalette(text, fname) {
-  const t = text.trim(); let name = (fname || '').replace(/\.[^.]+$/, '') || '불러온 팔레트', colors = [];
+  const t = text.trim(); let name = (fname || '').replace(/\.[^.]+$/, '') || L('불러온 팔레트'), colors = [];
   if (/^GIMP Palette/i.test(t)) { const n = t.match(/^Name:\s*(.+)$/mi); if (n) name = n[1].trim(); t.split(/\r?\n/).forEach(l => { const m = l.match(/^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})/); if (m) colors.push(rgbHex(+m[1], +m[2], +m[3])); }); }
   else if (/^JASC-PAL/i.test(t)) t.split(/\r?\n/).slice(3).forEach(l => { const m = l.match(/^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})/); if (m) colors.push(rgbHex(+m[1], +m[2], +m[3])); });
   else if (t.startsWith('{') || t.startsWith('[')) { const J = JSON.parse(t); colors = Array.isArray(J) ? J : J.colors || Object.values(J.palette || {}); if (J.name) name = J.name; }
@@ -1864,7 +1990,7 @@ async function paletteFromPNG(file) {
 }
 function addToLib(p) {
   if (!p.colors.length) return toast('색을 찾지 못했어요. 파일 형식을 확인해 주세요.');
-  userLib.unshift({ name: p.name, by: p.by || '나', colors: p.colors }); saveLib(); libSel = 0; renderLib(); toast(`${p.name} (${p.colors.length}색)을 라이브러리에 저장했어요`);
+  userLib.unshift({ name: p.name, by: p.by || L('나'), colors: p.colors }); saveLib(); libSel = 0; renderLib(); toast(`${p.name} (${p.colors.length}색)을 라이브러리에 저장했어요`);
 }
 const hexText = p => p.colors.map(c => c.slice(1)).join('\n');
 const gplText = p => `GIMP Palette\nName: ${p.name}\nColumns: 8\n#\n` + p.colors.map(c => { const [r, g, b] = hexRgb(c); return `${String(r).padStart(3)} ${String(g).padStart(3)} ${String(b).padStart(3)}\t${c.slice(1)}`; }).join('\n');
@@ -1872,7 +1998,7 @@ async function libCopy(text, btn) { const o = $('#libOut'); o.hidden = false; o.
 $('#libBtn').onclick = () => { $('#libOut').hidden = true; renderLib(); $('#dlgLib').showModal(); };
 $('#libLoad').onclick = () => $('#libFile').click();
 $('#libFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { addToLib(/\.png$/i.test(f.name) || f.type === 'image/png' ? await paletteFromPNG(f) : parsePalette(await f.text(), f.name)); } catch (err) { toast('팔레트를 읽지 못했어요: ' + err.message); } };
-$('#libPasteBtn').onclick = () => { try { addToLib(parsePalette($('#libPaste').value, '붙여넣은 팔레트')); $('#libPaste').value = ''; } catch (err) { toast('팔레트를 읽지 못했어요: ' + err.message); } };
+$('#libPasteBtn').onclick = () => { try { addToLib(parsePalette($('#libPaste').value, L('붙여넣은 팔레트'))); $('#libPaste').value = ''; } catch (err) { toast('팔레트를 읽지 못했어요: ' + err.message); } };
 $('#libSaveCur').onclick = () => { if (!P) return; const s = P.swatches[P.si]; askName('라이브러리에 저장할 이름', s.name, name => addToLib({ name, colors: s.colors.slice() })); };
 $('#libUse').onclick = () => { const p = libAll()[libSel]; if (!p || !P) return; push(); P.swatches.push({ name: uniqName(p.name, P.swatches), colors: p.colors.map(norm) }); P.si = P.swatches.length - 1; commit(); $('#dlgLib').close(); toast(`${p.name}을(를) 그리는 팔레트로 넣었어요`); };
 $('#libHex').onclick = e => libCopy(hexText(libAll()[libSel]), e.target);
@@ -1909,10 +2035,16 @@ document.addEventListener('keyup', e => { if (e.key === ' ') { spaceHeld = false
 
 // ===================================================================================== start
 function seed() { // first visit: an example folder with two projects (examples/*.json)
-  const fid = uid(); store.folders.push({ id: fid, name: '예시' });
-  [['fruits', '과일과 애니메이션'], ['field', '들판 타일']].forEach(([k, name]) => { const p = blankProject(); mergeInto(p, importDoc(SAMPLE[k], { mode: 'crop', anchor: 'center' }, {})); addProjectToStore(name, ser(p), fid); });
+  const fid = uid(); store.folders.push({ id: fid, name: L('예시') });
+  [['fruits', '과일과 애니메이션'], ['field', '들판 타일']].forEach(([k, name]) => {
+    const p = blankProject(); mergeInto(p, importDoc(SAMPLE[k], { mode: 'crop', anchor: 'center' }, {}));
+    p.sprites.forEach(s => s.layers.forEach(l => l.name = L(l.name))); p.maps.forEach(m => m.layers.forEach(l => l.name = L(l.name)));
+    p.themes.forEach(th => th.name = L(th.name)); p.swatches.forEach(s => s.name = L(s.name));
+    addProjectToStore(L(name), ser(p), fid);
+  });
 }
 try { store = JSON.parse(ls.get(IDX) || 'null') || { folders: [], projects: [] }; } catch (e) { store = { folders: [], projects: [] }; }
 if (!store.projects.length && !store.folders.length) seed();
 renderGallery();
+startLang();
 </script>

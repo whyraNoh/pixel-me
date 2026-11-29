@@ -3,16 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>pixel-me 사용 설명서</title>
-<meta name="description" content="픽셀 아트를 JSON으로 그리고, AI와 주고받고, 명암까지 도와주는 무료 웹 툴 pixel-me 사용법">
+<title>pixel-me | 무료 웹 픽셀 아트 툴, 저장은 JSON으로</title>
+<meta name="description" content="설치 없이 브라우저에서 쓰는 무료 픽셀 아트 툴. 레이어, 애니메이션, 타일맵, 명암 도우미, 팔레트 라이브러리, 사진 픽셀화. 모든 그림은 JSON으로 저장돼서 AI와 주고받고 게임에 바로 써요.">
+<meta property="og:title" content="pixel-me | 무료 웹 픽셀 아트 툴, 저장은 JSON으로">
+<meta property="og:description" content="설치 없이 브라우저에서 쓰는 무료 픽셀 아트 툴. 레이어, 애니메이션, 타일맵, 명암 도우미, 팔레트 라이브러리, 사진 픽셀화. 모든 그림은 JSON으로 저장돼서 AI와 주고받고 게임에 바로 써요.">
+<meta property="og:image" content="https://whyranoh.github.io/pixel-me/guide/img/screens/sprite.png">
+<meta property="og:url" content="https://whyranoh.github.io/pixel-me/guide/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="blog.css">
 </head>
 <body>
-<nav class="top"><a class="brand" href="../">pixel-me</a><span><a href="en.html">English</a> · <a href="https://github.com/whyraNoh/pixel-me">GitHub</a></span></nav>
+<nav class="top"><a class="brand" href="../">pixel-me</a><span class="toplinks"><a href="en.html">English</a><a href="https://github.com/whyraNoh/pixel-me">GitHub</a></span></nav>
+<div class="layout">
 <main>
 <header class="hero">
-  <h1>픽셀 아트를 JSON으로 그리는 pixel-me</h1>
-  <p class="lede">그림을 글자로 저장하는 무료 픽셀 아트 툴이에요. 직접 그리고, AI에게 글자로 주고받고, 명암은 도우미에게 맡겨요. 설치 없이 브라우저에서 바로 열려요.</p>
+  <h1 class="wordmark"><img src="img/fruits/apple.png" alt="">pixel-me</h1>
+  <p class="tagline">브라우저에서 그리는 픽셀 아트, 저장은 JSON으로</p>
+  <p class="lede">레이어와 애니메이션부터 타일맵, 명암 도우미까지 픽셀 아트에 필요한 건 다 들어 있어요. 그리고 모든 그림이 글자(JSON)로 저장돼서 AI와 주고받고, 깃으로 관리하고, 게임 코드에서 바로 읽어요. 설치도 가입도 없는 무료 툴이에요.</p>
   <div class="cta"><a class="btn gold" href="../">pixel-me 열기</a><a class="btn" href="https://github.com/whyraNoh/pixel-me">GitHub 저장소</a></div>
   <div class="shelf" aria-label="pixel-me로 만든 예시 그림">
     <figure><img src="img/fruits/leaf.png" alt="잎 16×16"><figcaption>leaf</figcaption></figure>
@@ -20,27 +27,17 @@
     <figure><div class="sprite-anim slime" role="img" aria-label="통통 튀는 슬라임 4프레임"></div><figcaption>slime ×4</figcaption></figure>
     <figure><div class="sprite-anim coin" role="img" aria-label="도는 동전 4프레임"></div><figcaption>coin ×4</figcaption></figure>
   </div>
-  <p>위 그림은 전부 pixel-me의 JSON 그대로예요. 잎 그림은 이렇게 생겼어요. 글자 하나가 픽셀 하나고, <code>.</code>은 투명이에요.</p>
-<pre><code>{"palette": {"o": "#523c3c", "g": "#86c46e", "G": "#5ea05e", "l": "#b6e08e", "b": "#7a5a4c"},
- "sprites": {"leaf": {"w": 16, "h": 16, "rows": [
-  "..............o.",
-  "..........oooogo",
-  ".......ooolgggo.",
-  "......olllggGgo.",
-  ".....olllggGgGo.",
-  ...
-  "ogo............."]}}}</code></pre>
+  <figure class="wide"><img src="img/screens/sprite.png" alt="사과 스프라이트를 편집하는 pixel-me 화면"><figcaption>레이어, 타임라인, 명암 도우미, 팔레트가 한 화면에 있어요.</figcaption></figure>
 </header>
+<details class="toc-inline"><summary>목차</summary><ol><li><a href="#s1">기능 한눈에</a></li><li><a href="#s2">3분 만에 시작하기</a></li><li><a href="#s3">갤러리와 프로젝트</a></li><li><a href="#s4">스프라이트 그리기</a></li><li><a href="#s5">복사와 붙여넣기</a></li><li><a href="#s6">명암 도우미</a></li><li><a href="#s7">팔레트: 그리는 용과 JSON용</a></li><li><a href="#s8">타일맵</a></li><li><a href="#s9">예시 세트: 농장</a></li><li><a href="#s10">사진을 픽셀로</a></li><li><a href="#s11">AI와 같이 그리기</a></li><li><a href="#s12">명령줄 도구</a></li><li><a href="#s13">형식 한눈에 보기</a></li></ol></details>
 
-<h2>왜 JSON이에요?</h2>
-<p>이미지 파일은 AI에게 보내기 무겁고, 고친 곳을 비교하기도 어려워요. 글자로 된 그림은 달라요.</p>
-<ul>
-  <li><b>AI와 주고받기 쉬워요.</b> 32×32 그림이 글자 1KB 정도예요. 같은 형식으로 답해 달라고 하면 그대로 붙여넣을 수 있어요.</li>
-  <li><b>깃으로 관리돼요.</b> 어느 줄의 어느 픽셀이 바뀌었는지 diff로 보여요.</li>
-  <li><b>게임에 바로 써요.</b> 팔레트만 바꾸면 같은 그림이 다른 색이 돼요(낮/밤, 아군/적군).</li>
-</ul>
+<h2 id="s1">기능 한눈에</h2>
+<div class="spec">
+  <section><h3>픽셀 아트 툴에 필요한 것</h3><ul><li><b>레이어와 애니메이션</b>프레임, 앞 프레임 비추기, FPS 재생, 레이어 합치기</li><li><b>픽셀 전용 도구</b>픽셀 퍼펙트 펜, 디더, 좌우 대칭, 알파 잠금, 선·사각형·원, 영역 선택과 이동</li><li><b>명암 도우미</b>색조가 도는 명암 단계, 문지르면 한 단계씩 바뀌는 명암 붓, 자동 명암과 외곽선</li><li><b>팔레트</b>그리는 팔레트 여러 개, Lospec .hex·GIMP .gpl 불러오기와 저장, 낮/밤 같은 팔레트 테마</li><li><b>타일맵</b>스프라이트가 그대로 타일, 바닥·장식 맵 레이어, 찍기·채우기·사각형</li><li><b>사진 픽셀화</b>원하는 영역만 잘라 비율 그대로, 색 개수 줄이기, 배경 투명</li><li><b>정리와 내보내기</b>폴더와 프로젝트, 프로젝트끼리 복사·붙여넣기, PNG 스프라이트 시트와 맵</li></ul></section>
+  <section class="json"><h3>JSON이라서 되는 것</h3><ul><li><b>AI와 글자로 주고받기</b>32×32 그림이 1KB 정도. 같은 형식으로 답하는 프롬프트를 한 번에 복사</li><li><b>깃으로 관리</b>어느 줄의 어느 픽셀이 바뀌었는지 diff로 보여요</li><li><b>게임에 바로</b>스프라이트·맵·팔레트가 그대로 데이터. 팔레트만 바꾸면 다른 색</li><li><b>명령줄 렌더</b>파이썬 스크립트 하나로 PNG 시트와 맵 그림</li></ul></section>
+</div>
 
-<h2>3분 만에 시작하기</h2>
+<h2 id="s2">3분 만에 시작하기</h2>
 <ol class="steps">
   <li><a href="../">pixel-me</a>를 열면 <b>예시</b> 폴더에 프로젝트 두 개가 있어요. 하나를 눌러 열어요.</li>
   <li>왼쪽 목록 아래 <b>+</b>로 새 스프라이트를 만들어요. 16×16이나 32×32를 고르면 돼요.</li>
@@ -50,11 +47,11 @@
 </ol>
 <p class="note">작업은 쓰는 브라우저에 자동으로 저장돼요. 다른 기기로 옮기거나 백업할 때는 갤러리의 <b>전체 백업</b>을 써요.</p>
 
-<h2>갤러리와 프로젝트</h2>
+<h2 id="s3">갤러리와 프로젝트</h2>
 <p>첫 화면은 그림 앱처럼 폴더와 프로젝트 카드예요. 폴더는 카드가 겹쳐 보여요. <b>고르기</b>를 누르면 여러 개를 골라서 폴더로 옮기거나, 내보내거나, 지울 수 있어요. 지운 뒤에 뜨는 <b>되돌리기</b>로 바로 살릴 수 있어요.</p>
 <figure class="wide"><img src="img/screens/folder.png" alt="예시 폴더 안의 프로젝트 카드 두 개" loading="lazy"><figcaption>예시 폴더. 프로젝트 하나에 스프라이트와 맵이 같이 들어가요.</figcaption></figure>
 
-<h2>스프라이트 그리기</h2>
+<h2 id="s4">스프라이트 그리기</h2>
 <figure class="wide"><img src="img/screens/sprite.png" alt="사과 스프라이트를 편집하는 화면. 왼쪽 도구 줄, 가운데 캔버스, 오른쪽 팔레트, 아래 타임라인" loading="lazy"><figcaption>왼쪽은 도구, 그 옆은 이 프로젝트의 스프라이트와 맵, 아래는 레이어 × 프레임 타임라인이에요. 사과는 몸통과 잎 레이어로 나뉘어 있어요.</figcaption></figure>
 <div class="wrap-table"><table>
   <tr><th>도구</th><th>키</th><th>쓰임</th></tr>
@@ -73,7 +70,7 @@
 <p>아래 타임라인은 세로가 레이어, 가로가 프레임이에요. 칸을 누르면 그 레이어의 그 프레임을 그려요. 동그라미가 채워져 있으면 그림이 있는 칸이에요. 프레임 <b>복제</b>로 다음 동작을 조금씩 고치고, <b>앞 프레임 비추기</b>로 이전 프레임을 겹쳐 보면서 그려요. <kbd>Enter</kbd>로 재생해요.</p>
 <figure class="wide"><img src="img/screens/anim.png" alt="슬라임 4프레임 애니메이션과 타임라인" loading="lazy"><figcaption>슬라임은 4프레임이에요. 앞 프레임이 옅게 비쳐요.</figcaption></figure>
 
-<h2>복사와 붙여넣기</h2>
+<h2 id="s5">복사와 붙여넣기</h2>
 <p>클립보드는 하나예요. 무엇을 복사했든 위쪽 <b>붙여넣기</b>(또는 <kbd>Ctrl</kbd>+<kbd>V</kbd>)가 알맞은 자리에 넣어요. 클립보드는 프로젝트를 옮겨 다녀도, 페이지를 새로 열어도 남아 있어서 <b>다른 프로젝트로 옮길 때</b> 쓰면 돼요.</p>
 <div class="wrap-table"><table>
   <tr><th>복사하는 것</th><th>어디서</th><th>붙여넣으면</th></tr>
@@ -85,7 +82,7 @@
 </table></div>
 <p class="note">색은 글자가 아니라 실제 색(hex)으로 옮겨요. 팔레트가 다른 프로젝트에 붙여넣어도 색이 그대로고, 그 프로젝트에 없는 색은 새 글자가 붙어요. 붙여넣기도 되돌리기로 취소돼요.</p>
 
-<h2>명암 도우미</h2>
+<h2 id="s6">명암 도우미</h2>
 <p>미술을 따로 배우지 않았다면 명암이 제일 어려워요. "그림자는 검게"가 아니라 "그림자는 파랑·보라 쪽, 밝은 곳은 노랑 쪽"으로 색을 살짝 돌리는 게 픽셀 아트의 기본인데, 도우미가 이걸 대신 계산해요.</p>
 <figure class="wide"><img src="img/screens/shade.png" alt="둥근 모양에 자동 명암을 미리보기한 화면" loading="lazy"><figcaption>단색 원에 자동 명암을 켠 모습. 왼쪽 위에서 빛이 와서 오른쪽 아래에 그림자가 지고, 외곽선이 붙었어요.</figcaption></figure>
 <h3>1. 명암 단계 만들기</h3>
@@ -96,7 +93,7 @@
 <p>빛 방향을 고르고 <b>미리보기</b>를 누르면, 빛 반대쪽 가장자리에 그림자가 지고 빛 쪽 가장자리가 밝아져요. 그림자 두께(1~3), 밝은 테두리, 외곽선 추가를 바꾸면 캔버스에서 바로 보여요. 선택 영역이 있으면 그 안만 바꿔요.</p>
 <p class="note">추천 순서: 단색으로 모양 그리기 → 자동 명암으로 기본 명암 깔기 → 명암 붓으로 손보기. 자동 명암은 가장자리를 기준으로 하니까, 둥근 입체감은 명암 붓으로 조금 더 넣어 주세요.</p>
 
-<h2>팔레트: 그리는 용과 JSON용</h2>
+<h2 id="s7">팔레트: 그리는 용과 JSON용</h2>
 <p>팔레트가 두 종류예요.</p>
 <ul>
   <li><b>그리는 팔레트</b>는 색을 고르는 판이에요. 프로젝트마다 여러 개 둘 수 있어요. 색을 누르면 JSON 팔레트에서 그 색의 글자를 찾아 쓰고, 없으면 새 글자를 만들어요.</li>
@@ -108,7 +105,7 @@
 <p>그리는 팔레트 옆 <b>라이브러리</b>는 모든 프로젝트가 같이 쓰는 팔레트 모음이에요. <a href="https://lospec.com/palette-list">Lospec</a>에서 받은 <code>.hex</code>, GIMP <code>.gpl</code>, <code>.pal</code>, Paint.NET <code>.txt</code>, <code>.json</code>, 그리고 PNG 이미지(쓰인 색을 뽑아요)를 불러올 수 있어요. <b>지금 그리는 팔레트 저장</b>으로 내 팔레트를 남기고, <code>.hex</code>나 <code>.gpl</code>로 복사해서 다른 툴에서 써요.</p>
 <figure class="wide"><img src="img/screens/lib.png" alt="팔레트 라이브러리 창. 팔레트마다 이름과 색 띠" loading="lazy"><figcaption>기본으로 Endesga 32, Sweetie 16, PICO-8, Pastel Farm 28이 들어 있어요.</figcaption></figure>
 
-<h2>타일맵</h2>
+<h2 id="s8">타일맵</h2>
 <p>맵은 <b>스프라이트를 타일로 찍어서</b> 만들어요. 타일은 따로 그리는 게 아니라, 맵의 타일 크기(예: 16×16)와 <b>크기가 같은 스프라이트</b>가 전부 타일이 돼요. 그림 속 번호를 따라가 보세요.</p>
 <figure class="wide"><div class="annot">
   <img src="img/screens/map.png" alt="맵 편집 화면. 번호 1 왼쪽 맵 목록, 2 오른쪽 타일 칸, 3 아래 맵 레이어, 4 왼쪽 도구 줄, 5 왼쪽 스프라이트 목록, 6 위쪽 맵 크기 버튼" loading="lazy">
@@ -142,7 +139,7 @@
 <p>다 그린 맵은 <b>내보내기</b>에서 PNG 한 장으로 받거나, 쓰인 타일까지 들어간 JSON으로 받아요. JSON의 맵은 칸마다 스프라이트 이름이 적힌 표라서, 게임 코드에서 그대로 읽으면 돼요.</p>
 <div class="tiles" aria-label="예시 타일"><img src="img/field/grass.png" alt="풀"><img src="img/field/soil.png" alt="흙"><img src="img/field/path.png" alt="길"><img src="img/field/water.png" alt="물"><img src="img/field/flower.png" alt="꽃 장식"></div>
 
-<h2>예시 세트: 농장</h2>
+<h2 id="s9">예시 세트: 농장</h2>
 <p>pixel-me로 만든 16×16 농장 세트예요. 타일, 작물 성장 단계, 아이템, 소품, 동물까지 한 프로젝트에 들어 있고, 이걸로 만든 맵과 낮·노을 테마도 같이 들어 있어요. MIT라서 게임에 그대로 써도 되고, 고쳐서 써도 돼요.</p>
 <figure class="art wide"><img src="img/farm/_sheet.png" alt="농장 세트 전체: 풀, 마른 밭, 젖은 밭, 길, 울타리, 밀·양배추·가지 성장 단계, 밀 다발, 양배추, 가지, 씨앗 자루, 물뿌리개, 괭이, 바구니, 나무 상자, 통, 건초 더미, 양" loading="lazy"><figcaption>윗줄: 바닥 타일과 울타리, 밀 4단계. 가운데: 양배추와 가지 4단계, 밀 다발. 아랫줄: 아이템, 소품, 양 2프레임.</figcaption></figure>
 <div class="shelf" aria-label="작물 성장과 양 애니메이션">
@@ -158,22 +155,22 @@
 </div>
 <p><b>쓰는 법:</b> <a href="../examples/farm.json" download>farm.json</a>을 받아서 갤러리의 <b>가져오기</b>에 넣고 <b>새 프로젝트로</b>를 누르면 돼요. 테마, 그리는 팔레트, 명암 단계까지 같이 들어와요. 명령줄에서는 <code>python tools/pixeljson.py render examples/farm.json</code>으로 스프라이트와 맵을 PNG로 뽑아요.</p>
 
-<h2>사진을 픽셀로</h2>
+<h2 id="s10">사진을 픽셀로</h2>
 <p><b>사진 픽셀화</b>에 사진을 넣고 노란 박스로 영역을 잡아요. 박스 안을 끌면 이동, 모서리를 끌면 크기 조절, 휠로 확대해요. 결과 크기는 <b>잡은 영역의 비율</b>을 따라가서 그림이 늘어나지 않아요. 긴 변만 정하면 되고, 비율이 딱 맞는 크기는 "딱 맞음"으로 추천해요. 색은 자동으로 줄이거나 지금 팔레트에 맞출 수 있고, 배경은 사진에서 콕 찍어서 투명하게 만들어요.</p>
 <figure class="wide"><img src="img/screens/photo.png" alt="사진 픽셀화 창. 왼쪽 사진과 영역 박스, 오른쪽 결과" loading="lazy"><figcaption>변환은 전부 페이지 안에서 해요. 사진은 어디로도 보내지 않아요.</figcaption></figure>
 
-<h2>AI와 같이 그리기</h2>
+<h2 id="s11">AI와 같이 그리기</h2>
 <p><b>내보내기 → AI 프롬프트 복사</b>를 누르면 지금 그림과 규칙이 같이 복사돼요. "AI에게 부탁할 말" 칸에 원하는 걸 적고 복사해서 AI에게 붙여넣으면, AI가 같은 형식의 JSON으로 답해요. 답은 <b>가져오기</b>에 통째로 붙여넣으면 돼요. 코드 블록(```json)도 알아서 읽어요.</p>
 <figure class="wide"><img src="img/screens/export.png" alt="내보내기 창과 복사된 AI 프롬프트" loading="lazy"><figcaption>프롬프트에는 지금 테마의 색과 합친 그림만 넣어서 짧게 유지해요.</figcaption></figure>
 <p class="note">AI는 긴 줄의 글자 수를 자주 틀려요. 32칸 줄이 자꾸 틀리면 16×16으로 먼저 받고, 가져오기에서 <b>픽셀 크기</b>를 32×32, <b>늘리기</b>로 넣으세요. 틀린 줄과 팔레트에 없는 글자는 가져올 때 목록으로 알려줘요.</p>
 
-<h2>명령줄 도구</h2>
+<h2 id="s12">명령줄 도구</h2>
 <p>브라우저 없이도 JSON을 PNG로 볼 수 있어요. 파이썬 3만 있으면 돼요.</p>
 <pre><code>python tools/pixeljson.py render examples/fruits.json --scale 8 --grid
 python tools/pixeljson.py check  answer.txt
 python tools/pixeljson.py fromimg drawing.png --cell 32x32 --key "#ff00ff"</code></pre>
 
-<h2>형식 한눈에 보기</h2>
+<h2 id="s13">형식 한눈에 보기</h2>
 <div class="wrap-table"><table>
   <tr><th>키</th><th>뜻</th></tr>
   <tr><td><code>palette</code></td><td>글자 → 색. <code>.</code>은 투명</td></tr>
@@ -184,9 +181,19 @@ python tools/pixeljson.py fromimg drawing.png --cell 32x32 --key "#ff00ff"</code
 </table></div>
 <p>자세한 표는 <a href="https://github.com/whyraNoh/pixel-me#the-format-pixel-json1">README</a>에 있어요.</p>
 </main>
+<aside class="toc" aria-label="목차"><p>목차</p><ol><li><a href="#s1">기능 한눈에</a></li><li><a href="#s2">3분 만에 시작하기</a></li><li><a href="#s3">갤러리와 프로젝트</a></li><li><a href="#s4">스프라이트 그리기</a></li><li><a href="#s5">복사와 붙여넣기</a></li><li><a href="#s6">명암 도우미</a></li><li><a href="#s7">팔레트: 그리는 용과 JSON용</a></li><li><a href="#s8">타일맵</a></li><li><a href="#s9">예시 세트: 농장</a></li><li><a href="#s10">사진을 픽셀로</a></li><li><a href="#s11">AI와 같이 그리기</a></li><li><a href="#s12">명령줄 도구</a></li><li><a href="#s13">형식 한눈에 보기</a></li></ol></aside>
+</div>
 <footer>
   <p>pixel-me는 MIT 라이선스예요. 예시 그림도 자유롭게 써도 돼요. 글꼴은 <a href="https://github.com/quiple/galmuri">갈무리11</a>(OFL), 기본 팔레트는 Endesga 32(ENDESGA), Sweetie 16(GrafxKid), PICO-8(Lexaloffle)이에요.</p>
   <p>버그나 제안은 <a href="https://github.com/whyraNoh/pixel-me/issues">GitHub 이슈</a>로 남겨 주세요.</p>
 </footer>
+<script>
+// contents: mark the section being read
+(() => {
+  const links = [...document.querySelectorAll('.toc a')], map = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { links.forEach(a => a.classList.remove('on')); map.get(e.target.id)?.classList.add('on'); } }), { rootMargin: '-10% 0px -75% 0px' });
+  document.querySelectorAll('main h2[id]').forEach(h => io.observe(h));
+})();
+</script>
 </body>
 </html>
