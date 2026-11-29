@@ -2,9 +2,9 @@
 
 **읽을 수 있고, 비교할 수 있고, AI에게 넘길 수 있는 픽셀 아트.** pixel-me는 그림을 평범한 JSON으로 저장하는 브라우저 픽셀 아트 툴이에요. 픽셀 하나가 글자 하나이고, 팔레트가 글자를 색으로 바꿔요. 직접 그려도 되고, AI에게 JSON으로 주고 JSON으로 받아도 되고, 작은 파이썬 스크립트로 미리 볼 수도 있어요.
 
-**바로 쓰기:** https://whyranoh.github.io/pixel-me/ · **사용 설명:** [한국어](https://whyranoh.github.io/pixel-me/blog/) · [English](https://whyranoh.github.io/pixel-me/blog/en.html) · [README English](README.md)
+**바로 쓰기:** https://whyranoh.github.io/pixel-me/ · **사용 설명:** [한국어](https://whyranoh.github.io/pixel-me/guide/) · [English](https://whyranoh.github.io/pixel-me/guide/en.html) · [README English](README.md)
 
-![레이어와 명암 도우미가 있는 스프라이트 편집 화면](blog/img/screens/sprite.png)
+![레이어와 명암 도우미가 있는 스프라이트 편집 화면](guide/img/screens/sprite.png)
 
 ## 할 수 있는 것
 
@@ -23,9 +23,9 @@
 
 ## 예시 그림
 
-`examples/farm.json`은 무료 16×16 농장 세트예요. 바닥 타일, 울타리, 밀·양배추·가지 성장 4단계, 아이템, 소품, 양, 그리고 낮/노을 테마가 있는 농장 맵이 들어 있어요. 새 프로젝트로 가져오거나 [설명서](https://whyranoh.github.io/pixel-me/blog/)에서 보세요. `examples/fruits.json`과 `examples/field.json`은 에디터를 처음 열 때 들어 있는 예시예요.
+`examples/farm.json`은 무료 16×16 농장 세트예요. 바닥 타일, 울타리, 밀·양배추·가지 성장 4단계, 아이템, 소품, 양, 그리고 낮/노을 테마가 있는 농장 맵이 들어 있어요. 새 프로젝트로 가져오거나 [설명서](https://whyranoh.github.io/pixel-me/guide/)에서 보세요. `examples/fruits.json`과 `examples/field.json`은 에디터를 처음 열 때 들어 있는 예시예요.
 
-![examples/farm.json의 농장 맵](blog/img/farm/farm_map.png)
+![examples/farm.json의 농장 맵](guide/img/farm/farm_map.png)
 
 ## 내 컴퓨터에서 쓰기
 

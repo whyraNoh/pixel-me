@@ -2,9 +2,9 @@
 
 **Pixel art you can read, diff and hand to an AI.** pixel-me is a browser pixel-art studio that saves every drawing as plain JSON: one character per pixel, a palette that maps characters to colours. Draw it by hand, paste it to an AI and get JSON back, or render it with a tiny Python script.
 
-**Open it:** https://whyranoh.github.io/pixel-me/ · **Guide:** [English](https://whyranoh.github.io/pixel-me/blog/en.html) · [한국어](https://whyranoh.github.io/pixel-me/blog/) · [README 한국어](README.ko.md)
+**Open it:** https://whyranoh.github.io/pixel-me/ · **Guide:** [English](https://whyranoh.github.io/pixel-me/guide/en.html) · [한국어](https://whyranoh.github.io/pixel-me/guide/) · [README 한국어](README.ko.md)
 
-![Sprite editor with layers and the shading helper](blog/img/screens/sprite.png)
+![Sprite editor with layers and the shading helper](guide/img/screens/sprite.png)
 
 ```json
 {"format": "pixel-json/1",
@@ -30,9 +30,9 @@
 
 ## Example art
 
-`examples/farm.json` is a free 16×16 farm set: ground tiles, fence, wheat, cabbage and eggplant in four growth stages, items, props, a sheep, and a farm map with day and dusk themes. Import it as a new project, or see it in the [guide](https://whyranoh.github.io/pixel-me/blog/en.html). `examples/fruits.json` and `examples/field.json` are the projects the editor opens with.
+`examples/farm.json` is a free 16×16 farm set: ground tiles, fence, wheat, cabbage and eggplant in four growth stages, items, props, a sheep, and a farm map with day and dusk themes. Import it as a new project, or see it in the [guide](https://whyranoh.github.io/pixel-me/guide/en.html). `examples/fruits.json` and `examples/field.json` are the projects the editor opens with.
 
-![The farm map from examples/farm.json](blog/img/farm/farm_map.png)
+![The farm map from examples/farm.json](guide/img/farm/farm_map.png)
 
 ## Use it locally
 
