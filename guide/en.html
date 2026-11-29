@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>pixel-me | Free browser pixel art editor that saves JSON</title>
-<meta name="description" content="A free pixel art editor in your browser, nothing to install. Layers, animation, tilemaps, a shading helper, a palette library and photo to pixels. Every drawing is saved as JSON you can trade with an AI and use in your game.">
-<meta property="og:title" content="pixel-me | Free browser pixel art editor that saves JSON">
-<meta property="og:description" content="A free pixel art editor in your browser, nothing to install. Layers, animation, tilemaps, a shading helper, a palette library and photo to pixels. Every drawing is saved as JSON you can trade with an AI and use in your game.">
+<title>pixel-me | Draw pixel art with AI, free in your browser</title>
+<meta name="description" content="A free browser pixel art editor where you trade drawings with any chat AI as text (JSON). Layers, animation, tilemaps, a volume shading helper, a palette library, photo to pixels and iPad support. No install, no sign-up.">
+<meta property="og:title" content="pixel-me | Draw pixel art with AI, free in your browser">
+<meta property="og:description" content="A free browser pixel art editor where you trade drawings with any chat AI as text (JSON). Layers, animation, tilemaps, a volume shading helper, a palette library, photo to pixels and iPad support. No install, no sign-up.">
 <meta property="og:image" content="https://whyranoh.github.io/pixel-me/guide/img/screens-en/sprite.png">
 <meta property="og:url" content="https://whyranoh.github.io/pixel-me/guide/en.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,9 +18,11 @@
 <main>
 <header class="hero">
   <h1 class="wordmark"><img src="img/fruits/apple.png" alt="">pixel-me</h1>
-  <p class="tagline">Pixel art in your browser, saved as JSON</p>
-  <p class="lede">Layers, animation, tilemaps and a shading helper: everything a pixel-art tool needs is here. And every drawing is saved as text (JSON), so you can trade it with an AI, keep it in git and read it straight from game code. Free, no install, no sign-up.</p>
+  <p class="tagline">Draw pixel art together with AI</p>
+  <p class="lede">A free browser pixel art editor that saves every drawing as text (JSON). Send your drawing to any chat AI, paste its answer straight back, and finish it with layers, animation, tilemaps and the shading helper. No install, no sign-up.</p>
   <div class="cta"><a class="btn gold" href="../">Open pixel-me</a><a class="btn" href="https://github.com/whyraNoh/pixel-me">GitHub repository</a></div>
+  <ol class="aiflow"><li><img src="img/tutorial/potion_1_sketch.png" alt=""><b>Sketch</b><span>a rough shape, or start from a blank canvas</span></li><li><span class="aiprompt" aria-hidden="true">{ "rows": [<br>&nbsp;"..oo..",<br>&nbsp;".oVVo." ] }</span><b>Copy the AI prompt</b><span>write your request, one click</span></li><li><img src="img/tutorial/potion_2_ai.png" alt=""><b>The AI answers in JSON</b><span>ChatGPT, Claude, Gemini or any chat AI</span></li><li><img src="img/tutorial/potion_3_final.png" alt=""><b>Paste and polish</b><span>finish with the shading helper and the pen</span></li></ol>
+  <p class="hint flowcap">Example art; real AI answers differ every time. Follow along in the tutorial below.</p>
   <div class="shelf" aria-label="Example art made with pixel-me">
     <figure><img src="img/fruits/leaf.png" alt="Leaf, 16×16"><figcaption>leaf</figcaption></figure>
     <figure><img src="img/fruits/apple.png" alt="Apple, 16×16, two layers"><figcaption>apple</figcaption></figure>
@@ -29,12 +31,12 @@
   </div>
   <figure class="wide"><img src="img/screens-en/sprite.png" alt="pixel-me editing the apple sprite"><figcaption>Layers, timeline, shading helper and palettes on one screen.</figcaption></figure>
 </header>
-<details class="toc-inline"><summary>Contents</summary><ol><li><a href="#s1">Features at a glance</a></li><li><a href="#s2">Start in three minutes</a></li><li><a href="#s3">Gallery and projects</a></li><li><a href="#s4">Drawing sprites</a></li><li><a href="#s5">Copy and paste</a></li><li><a href="#s6">The shading helper</a></li><li><a href="#s7">Two kinds of palette</a></li><li><a href="#s8">Tilemaps</a></li><li><a href="#s9">Example set: farm</a></li><li><a href="#s10">Photo to pixels</a></li><li><a href="#s11">Drawing with an AI</a></li><li><a href="#s12">Command-line tool</a></li></ol></details>
+<details class="toc-inline"><summary>Contents</summary><ol><li><a href="#s1">Features at a glance</a></li><li><a href="#s2">Start in three minutes</a></li><li><a href="#s3">Tutorial: pixel art with AI</a></li><li><a href="#s4">Gallery and projects</a></li><li><a href="#s5">Drawing sprites</a></li><li><a href="#s6">Copy and paste</a></li><li><a href="#s7">The shading helper</a></li><li><a href="#s8">Two kinds of palette</a></li><li><a href="#s9">Tilemaps</a></li><li><a href="#s10">Example set: farm</a></li><li><a href="#s11">Photo to pixels</a></li><li><a href="#s12">Command-line tool</a></li></ol></details>
 
 <h2 id="s1">Features at a glance</h2>
 <div class="spec">
-  <section><h3>Everything a pixel-art tool needs</h3><ul><li><b>Layers and animation</b>frames, onion skin, playback with FPS, merge down</li><li><b>iPad</b>Apple Pencil, two-finger zoom, pan and undo</li><li><b>Pixel tools</b>pixel-perfect pen, dither, mirror, alpha lock, line, rectangle, ellipse, select and move</li><li><b>Shading helper</b>hue-shifted ramps, a shade brush that steps one shade per stroke, round volume shading with outline</li><li><b>Palettes</b>several drawing palettes, load and save Lospec .hex and GIMP .gpl, palette themes such as day and night</li><li><b>Tilemaps</b>sprites are tiles, ground and decoration layers, stamp, fill and rectangle</li><li><b>Photo to pixels</b>crop the part you want at its own ratio, reduce colours, drop the background</li><li><b>Organise and export</b>folders and projects, copy and paste between projects, PNG sprite sheets and maps</li></ul></section>
-  <section class="json"><h3>What JSON adds</h3><ul><li><b>Trade with an AI as text</b>a 32×32 sprite is about 1 KB; one click copies a prompt that asks for the same format back</li><li><b>Keep it in git</b>a diff shows which pixel in which row changed</li><li><b>Ready for games</b>sprites, maps and palettes are plain data; swap the palette for new colours</li><li><b>Render from the command line</b>one Python script turns JSON into PNG sheets and map images</li></ul></section>
+  <section><h3>Everything a pixel-art tool needs</h3><ul><li><b>Layers and animation</b>frames, onion skin, playback with FPS, merge down</li><li><b>iPad</b>Apple Pencil, two-finger zoom, pan and undo</li><li><b>Pixel tools</b>pixel-perfect pen, dither, mirror, alpha lock, line, rectangle, ellipse, select and move</li><li><b>Shading helper</b>hue-shifted ramps, a shade brush that steps one shade per stroke, round volume shading with outline</li><li><b>Palettes</b>several drawing palettes, load and save Lospec .hex and GIMP .gpl, palette themes such as day and night</li><li><b>Tilemaps</b>sprites are tiles, ground and decoration layers, stamp, fill and rectangle</li><li><b>Photo to pixels</b>crop the part you want at its own ratio, reduce colours, drop the background</li><li><b>Gallery</b>folders and projects, drag to file them, a large detail view</li><li><b>Layer control</b>hide, lock, opacity, duplicate, merge, for sprites and maps alike</li><li><b>Organise and export</b>folders and projects, copy and paste between projects, PNG sprite sheets and maps</li></ul></section>
+  <section class="json"><h3>What JSON adds</h3><ul><li><b>Draw together with AI</b>send a drawing to any chat AI as text and paste the answer straight back; a 32×32 sprite is about 1 KB, and the prompt carries the rules for answering in the same format</li><li><b>Keep it in git</b>a diff shows which pixel in which row changed</li><li><b>Ready for games</b>sprites, maps and palettes are plain data; swap the palette for new colours</li><li><b>Render from the command line</b>one Python script turns JSON into PNG sheets and map images</li></ul></section>
 </div>
 
 <h2 id="s2">Start in three minutes</h2>
@@ -47,11 +49,43 @@
 </ol>
 <p class="note">Work is saved in your browser as you go. To move it to another device or keep a copy, use <b>full backup</b> (전체 백업) in the gallery.</p>
 
-<h2 id="s3">Gallery and projects</h2>
+<h2 id="s3">Tutorial: pixel art with AI</h2>
+<p>Any AI you chat with in text works: ChatGPT, Claude, Gemini and others. This is not an image generator; you trade <b>drawings written as text</b>, so you can edit the answer and keep going. As an example, let's make a 16×16 magic potion.</p>
+<ol class="mapsteps">
+  <li><b>Sketch</b>: open a project and press <b>+</b> under Sprites for a 16×16 sprite called <code>potion</code>. Fill the silhouette (bottle, neck, cork) in one colour. A blank canvas also works, but a rough shape helps the AI keep the proportions.</li>
+  <li><b>Ask</b>: open <b>Export</b> at the top right and write your request under <b>Ask the AI</b>, for example "a purple magic potion: glass bottle, cork, a glint of light, outline o". Press <b>Copy AI prompt</b>. The prompt carries the answer format (number of rows, characters per row), the palette and your current drawing.</li>
+  <li><b>Send it</b>: paste it into your chat AI. The answer usually comes in a <code>```json</code> block.</li>
+  <li><b>Import</b>: copy the whole answer, paste it into <b>Import</b> and press <b>Add to this project</b>. Surrounding text and code fences are fine; only the JSON is read. Wrong row lengths or characters missing from the palette are listed, and short rows are padded with transparency. If the size came back wrong, set <b>Pixel size</b> to 16×16 when importing.</li>
+  <li><b>Polish</b>: lay down round shading with <b>Auto shade (volume)</b>, adjust with the <b>shade brush</b>, and add a highlight pixel or two with the pen. A human pass on top of the AI's shape makes the biggest difference.</li>
+  <li><b>Keep going</b>: export the polished drawing again and ask "make the cork gold" or "a 4-frame sparkle animation, answer with frames". <b>Duplicate</b> the original first, or paste the AI's result as a new layer (layer <b>copy and paste</b>) and compare with the eye and opacity controls.</li>
+</ol>
+<figure class="wide"><img src="img/screens-en/aiexport.png" alt="The export window with a request and the copied AI prompt" loading="lazy"><figcaption>Step 2: write the request and copy the AI prompt.</figcaption></figure>
+<figure class="wide"><img src="img/screens-en/aiimport.png" alt="The import window with a pasted AI answer and the problem list" loading="lazy"><figcaption>Step 4: paste the whole answer; only the JSON is read and a row one character short is reported.</figcaption></figure>
+<div class="shelf" aria-label="Tutorial example in three stages">
+  <figure><img src="img/tutorial/potion_1_sketch.png" alt="Silhouette sketch"><figcaption>sketch</figcaption></figure>
+  <figure><img src="img/tutorial/potion_2_ai.png" alt="Example AI answer, flat colours"><figcaption>AI answer (example)</figcaption></figure>
+  <figure><img src="img/tutorial/potion_3_final.png" alt="Finished with shading and highlights"><figcaption>polished</figcaption></figure>
+</div>
+<p class="note">What helps: start small, like 16×16. Ask for one change at a time. Name colours by their palette character ("outline o"). If many rows come back wrong, ask again with "every row exactly 16 characters". For bigger art, take 16×16 and <b>stretch</b> it on import, then refine.</p>
+<h3>Prompt recipes</h3>
+<div class="wrap-table"><table>
+  <tr><th>To do</th><th>Ask</th></tr>
+  <tr><td>A new item</td><td>on a blank 16×16 sprite: "a red mushroom with three white spots, outline o"</td></tr>
+  <tr><td>Recolour</td><td>"same shape, a winter version, mostly blue and white"</td></tr>
+  <tr><td>Animation</td><td>"turn this into a 4-frame walk cycle and answer with frames"</td></tr>
+  <tr><td>Tiles</td><td>"four soil edge tiles that join this grass tile: top, bottom, left, right"</td></tr>
+  <tr><td>Detail</td><td>"keep the shape, only add highlights and texture"</td></tr>
+  <tr><td>Bigger</td><td>"redraw it at 32×32 with more detail" (import with pixel size 32×32)</td></tr>
+</table></div>
+
+<h2 id="s4">Gallery and projects</h2>
 <p>The first screen is a gallery of folders (stacked cards) and projects. <b>Select</b> (고르기) picks several to move into a folder, export or delete; a deleted item comes back with <b>undo</b> (되돌리기) on the notice that follows.</p>
 <figure class="wide"><img src="img/screens-en/folder.png" alt="Two project cards inside the example folder" loading="lazy"><figcaption>A project holds sprites and maps together.</figcaption></figure>
+<p>Clicking a project opens the <b>detail view</b>: zoom in (+/−, the wheel or two fingers), drag to look around, and step through every sprite and map along the bottom; animations play. Press <b>Edit</b> to change it.</p>
+<figure class="wide"><img src="img/screens-en/detail.png" alt="The detail view with the apple zoomed in and the sprite strip below" loading="lazy"><figcaption>The detail view: look closely, browse, then edit.</figcaption></figure>
+<p><b>Drag to organise</b>: drop a project on a folder to move it there, or on another project to put both into a new folder. Inside a folder, drop it on <b>Gallery</b> at the top to take it out. Drag with a mouse; on touch, press and hold first. A wrong move comes back with undo on the notice.</p>
 
-<h2 id="s4">Drawing sprites</h2>
+<h2 id="s5">Drawing sprites</h2>
 <figure class="wide"><img src="img/screens-en/sprite.png" alt="Editing the apple sprite: tool rail, canvas, palettes and the timeline" loading="lazy"><figcaption>Tools on the left, the project's sprites and maps next to them, the layer × frame timeline below. The apple has a body layer and a leaf layer.</figcaption></figure>
 <div class="wrap-table"><table>
   <tr><th>Tool</th><th>Key</th><th>Use</th></tr>
@@ -77,9 +111,11 @@
 </ul>
 <h3>Layers and animation</h3>
 <p>In the timeline, rows are layers and columns are frames; a filled dot means that cell has pixels. Duplicate a frame, change it a little, and turn on onion skin (앞 프레임 비추기) to see the previous frame underneath. <kbd>Enter</kbd> plays the animation.</p>
+<p>In a layer row the eye <b>hides</b> the layer and the padlock <b>locks</b> it: the pen, fill, clear and auto shade leave a locked layer alone, which protects a sketch or a finished part. The <b>opacity</b> slider above the timeline fades the current layer, handy for drawing over a sketch. Opacity is for viewing only; exported art keeps its full colours.</p>
+<figure class="wide"><img src="img/screens-en/layers.png" alt="A locked layer and a layer at 60% opacity" loading="lazy"><figcaption>The leaf layer locked, the body layer at 60% opacity.</figcaption></figure>
 <figure class="wide"><img src="img/screens-en/anim.png" alt="Four-frame slime animation and the timeline" loading="lazy"><figcaption>The slime's four frames, with the previous frame showing faintly.</figcaption></figure>
 
-<h2 id="s5">Copy and paste</h2>
+<h2 id="s6">Copy and paste</h2>
 <p>There is one clipboard. Whatever you copied, <b>paste</b> (붙여넣기) at the top, or <kbd>Ctrl</kbd>+<kbd>V</kbd>, puts it where it fits. The clipboard survives switching projects and reloading the page, so it is also how you <b>move things between projects</b>.</p>
 <div class="wrap-table"><table>
   <tr><th>Copy</th><th>Where</th><th>Pasting gives</th></tr>
@@ -91,7 +127,7 @@
 </table></div>
 <p class="note">Colours travel as real colours (hex), not characters, so pasting into a project with another palette keeps them; missing colours get new characters. Undo reverses a paste.</p>
 
-<h2 id="s6">The shading helper</h2>
+<h2 id="s7">The shading helper</h2>
 <p>Shading is the hard part if you never studied art. Pixel artists rarely shade by adding black: shadows turn toward blue-violet and lights toward yellow. The helper does that colour math for you.</p>
 <figure class="wide"><img src="img/screens-en/shade.png" alt="Auto shade previewed on a round shape" loading="lazy"><figcaption>Auto shade on a flat circle: light from the top-left, shadow on the bottom-right, an outline added.</figcaption></figure>
 <h3>1. Ramp maker</h3>
@@ -107,7 +143,7 @@
 <p>Changing the shadow steps, lit rim, reflected light or outline redraws at once. With a selection only the selection changes, and outline-coloured pixels stay as they are. Press <b>apply</b> or <b>cancel</b>; undo still works after applying.</p>
 <p class="note">A good order: draw the shape in one flat colour, lay down auto shade in volume mode, then refine with the shade brush. A highlight pixel or two and a little texture added by hand bring it to life.</p>
 
-<h2 id="s7">Two kinds of palette</h2>
+<h2 id="s8">Two kinds of palette</h2>
 <ul>
   <li>A <b>drawing palette</b> (그리는 팔레트) is a set of colours to pick from; a project can have several. Picking a colour finds its character in the JSON palette, or makes a new one.</li>
   <li>The <b>JSON palette</b> is the saved character → colour table. It can have <b>themes</b> (테마): every theme shares the characters, only the colours differ, so switching theme recolours the whole picture.</li>
@@ -118,7 +154,7 @@
 <p>The <b>library</b> (라이브러리) next to the drawing palette is shared by all projects. It loads <code>.hex</code> from <a href="https://lospec.com/palette-list">Lospec</a>, GIMP <code>.gpl</code>, <code>.pal</code>, Paint.NET <code>.txt</code>, <code>.json</code> and PNG images (their colours are collected). Save your own drawing palette into it, and copy any palette as <code>.hex</code> or <code>.gpl</code> for other tools.</p>
 <figure class="wide"><img src="img/screens-en/lib.png" alt="The palette library with a colour strip per palette" loading="lazy"><figcaption>Endesga 32, Sweetie 16, PICO-8 and Pastel Farm 28 come built in.</figcaption></figure>
 
-<h2 id="s8">Tilemaps</h2>
+<h2 id="s9">Tilemaps</h2>
 <p>A map is made by <b>stamping sprites as tiles</b>. You don't draw tiles anywhere special: every sprite whose size equals the map's tile size (say 16×16) is a tile. Follow the numbers in the picture.</p>
 <figure class="wide"><div class="annot">
   <img src="img/screens-en/map.png" alt="The map editor. 1 map list on the left, 2 tile panel on the right, 3 map layers at the bottom, 4 tool rail, 5 sprite list, 6 map size button at the top" loading="lazy">
@@ -136,6 +172,7 @@
     <ul>
       <li>The eye hides a layer, ↑ ↓ reorder, + adds one.</li>
       <li><b>Dim other layers</b> (다른 레이어 흐리게) in the option strip keeps only the current layer sharp.</li>
+      <li>Like sprite layers, map layers have <b>lock</b>, <b>opacity</b>, <b>duplicate</b>, <b>merge down</b> and <b>copy</b>.</li>
     </ul></li>
   <li><b>Stamp</b>: the tools on the left work like this on a map.
     <ul>
@@ -152,7 +189,7 @@
 <p>Export a finished map as one PNG, or as JSON that includes the tiles it uses. The map in JSON is a grid of sprite names, ready for game code to read.</p>
 <div class="tiles" aria-label="Example tiles"><img src="img/field/grass.png" alt="Grass"><img src="img/field/soil.png" alt="Soil"><img src="img/field/path.png" alt="Path"><img src="img/field/water.png" alt="Water"><img src="img/field/flower.png" alt="Flower decoration"></div>
 
-<h2 id="s9">Example set: farm</h2>
+<h2 id="s10">Example set: farm</h2>
 <p>A 16×16 farm set made with pixel-me: ground tiles, crops with growth stages, items, props and an animal in one project, plus a map built from them with a day and a dusk theme. It is MIT licensed, so use it in your game as it is or change it.</p>
 <figure class="art wide"><img src="img/farm/_sheet.png" alt="The whole farm set: grass, dry and wet soil, path, fence, wheat, cabbage and eggplant growth stages, wheat bundle, cabbage, eggplant, seed bag, watering can, hoe, basket, crate, barrel, haystack, sheep" loading="lazy"><figcaption>Top: ground tiles, fence, wheat in four stages. Middle: cabbage and eggplant stages, a wheat bundle. Bottom: items, props, a two-frame sheep.</figcaption></figure>
 <div class="shelf" aria-label="Crop growth and sheep animations">
@@ -168,14 +205,9 @@
 </div>
 <p><b>To use it:</b> download <a href="../examples/farm.json" download>farm.json</a>, open <b>import</b> (가져오기) in the gallery and choose <b>as a new project</b> (새 프로젝트로). Themes, drawing palettes and shade ramps come along. From the command line, <code>python tools/pixeljson.py render examples/farm.json</code> writes every sprite and the map as PNG.</p>
 
-<h2 id="s10">Photo to pixels</h2>
+<h2 id="s11">Photo to pixels</h2>
 <p>Drop a photo into <b>photo to pixels</b> (사진 픽셀화) and frame the part you want with the yellow box: drag inside to move, drag a corner to resize, scroll to zoom. The output size follows <b>the box's own ratio</b>, so nothing stretches: choose the long side and the tool suggests sizes that fit exactly. Colours are reduced automatically or snapped to your palette; click the photo to make its background transparent.</p>
 <figure class="wide"><img src="img/screens-en/photo.png" alt="Photo to pixels: the photo with its crop box on the left, the result on the right" loading="lazy"><figcaption>Everything runs inside the page; the photo is never uploaded.</figcaption></figure>
-
-<h2 id="s11">Drawing with an AI</h2>
-<p><b>Export → copy AI prompt</b> copies the drawing together with the rules the model must follow. Write your request in the box first, paste the prompt into your AI, and paste its answer into <b>import</b> (가져오기) as it is; code fences are fine.</p>
-<figure class="wide"><img src="img/screens-en/export.png" alt="The export window with a copied AI prompt" loading="lazy"><figcaption>The prompt carries only the active theme and the flattened picture, to keep it short.</figcaption></figure>
-<p class="note">Models often miscount long rows. If 32-character rows keep coming back wrong, ask for 16×16 and import it with <b>pixel size</b> 32×32 and <b>stretch</b>. Wrong row lengths and unknown characters are listed when you import.</p>
 
 <h2 id="s12">Command-line tool</h2>
 <pre><code>python tools/pixeljson.py render examples/fruits.json --scale 8 --grid
@@ -183,7 +215,7 @@ python tools/pixeljson.py check  answer.txt
 python tools/pixeljson.py fromimg drawing.png --cell 32x32 --key "#ff00ff"</code></pre>
 <p>Python 3 only, no packages. The full format table is in the <a href="https://github.com/whyraNoh/pixel-me#the-format-pixel-json1">README</a>.</p>
 </main>
-<aside class="toc" aria-label="Contents"><p>Contents</p><ol><li><a href="#s1">Features at a glance</a></li><li><a href="#s2">Start in three minutes</a></li><li><a href="#s3">Gallery and projects</a></li><li><a href="#s4">Drawing sprites</a></li><li><a href="#s5">Copy and paste</a></li><li><a href="#s6">The shading helper</a></li><li><a href="#s7">Two kinds of palette</a></li><li><a href="#s8">Tilemaps</a></li><li><a href="#s9">Example set: farm</a></li><li><a href="#s10">Photo to pixels</a></li><li><a href="#s11">Drawing with an AI</a></li><li><a href="#s12">Command-line tool</a></li></ol></aside>
+<aside class="toc" aria-label="Contents"><p>Contents</p><ol><li><a href="#s1">Features at a glance</a></li><li><a href="#s2">Start in three minutes</a></li><li><a href="#s3">Tutorial: pixel art with AI</a></li><li><a href="#s4">Gallery and projects</a></li><li><a href="#s5">Drawing sprites</a></li><li><a href="#s6">Copy and paste</a></li><li><a href="#s7">The shading helper</a></li><li><a href="#s8">Two kinds of palette</a></li><li><a href="#s9">Tilemaps</a></li><li><a href="#s10">Example set: farm</a></li><li><a href="#s11">Photo to pixels</a></li><li><a href="#s12">Command-line tool</a></li></ol></aside>
 </div>
 <footer>
   <p>pixel-me is MIT licensed, and so is the example art. Font: <a href="https://github.com/quiple/galmuri">Galmuri11</a> (OFL). Built-in palettes: Endesga 32 by ENDESGA, Sweetie 16 by GrafxKid, PICO-8 by Lexaloffle.</p>

@@ -101,3 +101,14 @@ h2 { scroll-margin-top: 16px }
 @media (max-width: 1100px) { .layout { grid-template-columns: minmax(0, 1fr); max-width: 760px } .toc { display: none } .toc-inline { display: block } }
 @media (max-width: 640px) { .spec { grid-template-columns: 1fr } }
 .toplinks { display: flex; gap: 20px }
+
+/* the AI flow under the hero: four steps in sequence */
+.aiflow { list-style: none; counter-reset: s; padding: 0; margin: 28px 0 6px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px }
+.aiflow li { counter-increment: s; position: relative; display: flex; flex-direction: column; gap: 4px; padding: 12px; background: var(--board); border: 2px solid var(--ink); clip-path: var(--notch) }
+.aiflow li::before { content: counter(s); position: absolute; top: 8px; right: 10px; font: 700 13px var(--f-pixel); color: var(--ink-soft) }
+.aiflow img { width: 64px; height: 64px; image-rendering: pixelated; border: 0; box-shadow: none; margin-bottom: 6px }
+.aiflow .aiprompt { height: 64px; margin-bottom: 6px; font: 10px/1.4 var(--f-code); color: var(--ink-soft); background: var(--field); padding: 6px 8px; overflow: hidden }
+.aiflow b { font-family: var(--f-pixel); font-size: 15px }
+.aiflow span { font-size: 13px; line-height: 1.45; color: var(--ink-soft) }
+.flowcap { font-size: 13px; color: var(--ink-soft); margin: 4px 0 0 }
+@media (max-width: 760px) { .aiflow { grid-template-columns: 1fr 1fr } }

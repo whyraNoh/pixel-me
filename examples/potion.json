@@ -1,0 +1,84 @@
+{
+ "format": "pixel-json/1",
+ "project": "potion tutorial",
+ "palette": {
+  "o": "#523c3c",
+  "s": "#9cc8e8",
+  "S": "#d4ecf8",
+  "v": "#8a5ac8",
+  "V": "#5e4660",
+  "e": "#b89ae8",
+  "b": "#a07a66",
+  "B": "#7a5a4c",
+  "w": "#fbf0e2",
+  "k": "#c6ecbc"
+ },
+ "sprites": {
+  "potion_1_sketch": {
+   "w": 16,
+   "h": 16,
+   "rows": [
+    "................",
+    "......vvvv......",
+    "......vvvv......",
+    ".......vv.......",
+    ".......vv.......",
+    ".......vv.......",
+    "......vvvv......",
+    ".....vvvvvv.....",
+    "....vvvvvvvv....",
+    "....vvvvvvvv....",
+    "...vvvvvvvvvv...",
+    "....vvvvvvvv....",
+    "....vvvvvvvv....",
+    ".....vvvvvv.....",
+    "......vvvv......",
+    "................"
+   ]
+  },
+  "potion_2_ai": {
+   "w": 16,
+   "h": 16,
+   "rows": [
+    "......oooo......",
+    ".....obbbbo.....",
+    ".....obbbbo.....",
+    "......osso......",
+    "......osso......",
+    "......osso......",
+    ".....osssso.....",
+    "....osssssso....",
+    "...osssssssso...",
+    "...ovvvvvvvvo...",
+    "..ovvvvvvvvvvo..",
+    "...ovvvvvvvvo...",
+    "...ovvvvvvvvo...",
+    "....ovvvvvvo....",
+    ".....ovvvvo.....",
+    "......oooo......"
+   ]
+  },
+  "potion_3_final": {
+   "w": 16,
+   "h": 16,
+   "rows": [
+    "......oooo......",
+    ".....obbBBo.....",
+    ".....obbBBo.....",
+    "......oSSo......",
+    "......oSSo......",
+    "......oSSo......",
+    ".....oSSSso.....",
+    "....oSwSssso....",
+    "...oSwSssssso...",
+    "...oewvvvvvvo...",
+    "..oevvvvvvvvVo..",
+    "...ovvvvvvkVo...",
+    "...ovvvvvkVVo...",
+    "....ovvvvVVo....",
+    ".....ovvVVo.....",
+    "......oooo......"
+   ]
+  }
+ }
+}

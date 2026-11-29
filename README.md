@@ -15,8 +15,9 @@
 
 ## What it does
 
-- **Gallery** with folders and projects, like a drawing app. Everything is kept in your browser; export a full backup to move it.
-- **Sprites** with layers and animation frames: pen (size, pixel-perfect, alpha lock, dither), eraser, fill, eyedropper, line, rectangle, ellipse, selection with move and flip, mirror drawing, onion skin, playback with FPS.
+- **Draw with AI**: copy a prompt with your drawing as JSON, paste any chat AI's answer straight back. See the [tutorial](https://whyranoh.github.io/pixel-me/guide/en.html#s3).
+- **Gallery** with folders and projects, like a drawing app: drag artworks onto folders or onto each other, and open any artwork in a zoomable detail view. Everything is kept in your browser; export a full backup to move it.
+- **Sprites** with layers and animation frames: pen (size, pixel-perfect, alpha lock, dither), eraser, fill, eyedropper, line, rectangle, ellipse, selection with move and flip, mirror drawing, onion skin, playback with FPS, layer lock and opacity (for sprites and maps).
 - **Shading helper** for people who are not sure how to shade:
   - *ramp maker*: one base colour becomes darker and lighter steps, with shadows turning toward blue-violet and lights toward yellow,
   - *shade brush*: rub a painted area to step it one shade darker or lighter, following your ramps,

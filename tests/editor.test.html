@@ -171,12 +171,12 @@ setTimeout(async () => {
     const bc = ensureChar('#d54a5c'), BC = CEL(); for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if ((x - 11.5) ** 2 + (y - 11.5) ** 2 <= 81) BC[y][x] = bc;
     document.querySelector('[data-seg="asMode"] [data-v="volume"]').click(); await wait(10);
     lightDir = [-1, -1]; shadowW = 2; $('#asHi').checked = true; $('#asRim').checked = false; $('#asOut').checked = false; asStart();
-    const V = CEL(), vl = (x, y) => lum(P.palette[V[y][x]]);
-    ok('volume: centre keeps the base colour', V[11][11] === bc);
+    const VC = CEL(), vl = (x, y) => lum(P.palette[VC[y][x]]);
+    ok('volume: centre keeps the base colour', VC[11][11] === bc);
     ok('volume: top-left lit, bottom-right shaded', vl(6, 6) > lum('#d54a5c') && vl(17, 17) < lum('#d54a5c'));
-    ok('volume: two shadow steps deep', new Set(V.flat().filter(c => c !== '.' && lum(P.palette[c]) < lum('#d54a5c'))).size === 2);
+    ok('volume: two shadow steps deep', new Set(VC.flat().filter(c => c !== '.' && lum(P.palette[c]) < lum('#d54a5c'))).size === 2);
     $('#asRim').checked = true; asRun(); const VR = CEL();
-    ok('volume: reflected light brightens the shadow edge', lum(P.palette[VR[18][18]]) >= lum(P.palette[V[18][18]]));
+    ok('volume: reflected light brightens the shadow edge', lum(P.palette[VR[18][18]]) >= lum(P.palette[VC[18][18]]));
     document.querySelector('[data-seg="asMode"] [data-v="edge"]').click(); await wait(10);
     ok('edge mode hides reflected light', $('#asRimL').hidden && CEL()[11][11] === bc);
     asCancel(); ok('cancel restores the flat disc', CEL()[6][6] === bc && CEL()[17][17] === bc);
@@ -197,6 +197,47 @@ setTimeout(async () => {
     pe('pointerdown', 31, 20, 20); pe('pointerup', 31, 20, 20);
     ok('single finger still draws after a gesture', hist.length === nh);
     ok('tool name in the option strip', $('#opts .toolname').textContent === '펜');
+    // ---- layer lock and opacity (sprite and map), map layer duplicate and merge
+    li = 0; S().layers[li].locked = true; const lockedBefore = JSON.stringify(CEL()), nhL = hist.length;
+    pe('pointerdown', 41, 30, 30); pe('pointermove', 41, 60, 60); pe('pointerup', 41, 60, 60);
+    ok('locked layer refuses the pen', JSON.stringify(CEL()) === lockedBefore && hist.length === nhL);
+    sel = { x: 0, y: 0, w: 4, h: 4 }; clearSel(); ok('locked layer refuses clear', JSON.stringify(CEL()) === lockedBefore); sel = null;
+    S().layers[li].locked = false; S().layers[li].opacity = 40; commit();
+    const exL = JSON.parse(exportJSONText());
+    ok('lock and opacity saved and exported', JSON.stringify(ser(P)).includes('"opacity":40') && Object.values(exL.sprites).some(s => (s.layers || []).some(l => l.opacity === 40)));
+    selectAsset('s', 0); ok('opacity slider in the timeline', !!document.querySelector('.tlbar input[type=range]'));
+    openProject(fieldId); await wait(20); selectAsset('m', 0); li = 0; const nml = M().layers.length;
+    $$('.tlbar .btn').find(b => b.title === '레이어 복제').click(); ok('map layer duplicated', M().layers.length === nml + 1 && li === 1);
+    M().layers[1].cells[0] = null; M().layers[1].cells[5] = 'flower';
+    $$('.tlbar .btn').find(b => b.title === '아래 레이어에 합치기').click(); ok('map layer merged down', M().layers.length === nml && M().layers[0].cells[5] === 'flower' && M().layers[0].cells[0] !== null);
+    li = 0; M().layers[0].locked = true; const mBefore = M().layers[0].cells.join(); const mr = cv.getBoundingClientRect();
+    cv.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 51, pointerType: 'mouse', button: 0, clientX: mr.left + 5, clientY: mr.top + 5, bubbles: true })); endDrag();
+    ok('locked map layer refuses stamping', M().layers[0].cells.join() === mBefore);
+    ok('map layer row has a lock button', [...document.querySelectorAll('.lname .eye')].length === M().layers.length * 2);
+    M().layers[0].locked = false; commit();
+    // ---- gallery: detail view, drag and drop
+    closeProject(); galFolder = null; renderGallery();
+    openDetail(fruitsId); await wait(20);
+    ok('detail view lists every sprite and map', $('#dlgView').open && document.querySelectorAll('#vStrip .vthumb').length === V.proj.sprites.length + V.proj.maps.length);
+    const vz = V.z; $('#vIn').click(); ok('detail view zooms', V.z > vz); vSelect(2); ok('animated sprite plays in detail view', !!V.timer);
+    $('#vEdit').click(); await wait(20); ok('edit opens the editor', !$('#editor').hidden && pid === fruitsId && !$('#dlgView').open);
+    closeProject(); galFolder = null; renderGallery(); await wait(10);
+    const rootCards = () => [...document.querySelectorAll('#cards .card[data-project]')];
+    const dragCard = (fromEl, toEl) => { const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect(); const ev = (type, x, y, target) => target.dispatchEvent(new PointerEvent(type, { pointerId: 61, pointerType: 'mouse', button: 0, clientX: x, clientY: y, bubbles: true, cancelable: true }));
+      ev('pointerdown', a.left + 20, a.top + 20, fromEl); ev('pointermove', a.left + 40, a.top + 40, document); const ty = b.top + Math.min(40, b.height / 2); ev('pointermove', b.left + b.width / 2, ty, document); ev('pointerup', b.left + b.width / 2, ty, document); };
+    store.projects.slice(0, 2).forEach(p => p.folder = null); saveIndex(); renderGallery(); await wait(10);
+    let rc = rootCards(); const nf = store.folders.length;
+    if (rc.length >= 2) { const [c1, c2] = rc; const id1 = c1.dataset.project, id2 = c2.dataset.project; dragCard(c1, c2); await wait(10);
+      ok('artwork onto artwork makes a folder', store.folders.length === nf + 1 && store.projects.find(p => p.id === id1).folder === store.projects.find(p => p.id === id2).folder && !!store.projects.find(p => p.id === id1).folder);
+      $('#toastUndo').click(); await wait(10); ok('undo the new folder', store.folders.length === nf); }
+    else ok('artwork onto artwork makes a folder (needs two loose artworks)', false);
+    rc = rootCards(); const folderCard = document.querySelector('#cards .card[data-folder]'); const mv = rc[0].dataset.project;
+    dragCard(rc[0], folderCard); await wait(10); ok('artwork onto folder moves it', store.projects.find(p => p.id === mv).folder === folderCard.dataset.folder);
+    galFolder = folderCard.dataset.folder; renderGallery(); await wait(10);
+    const inCard = [...document.querySelectorAll('#cards .card[data-project]')].find(c => c.dataset.project === mv); dragCard(inCard, document.querySelector('#crumbs button'));
+    ok('artwork onto "갤러리" moves it out', !store.projects.find(p => p.id === mv).folder);
+    galFolder = null; renderGallery();
+    const anyCard = rootCards()[0]; suppressClick = false; anyCard.click(); await wait(10); ok('clicking an artwork opens the detail view', $('#dlgView').open); $('#dlgView').close();
   } catch (e) { R.push('ERROR ' + e.message + '\n' + e.stack); }
   const pre = document.createElement('pre'); pre.id = 'TEST'; pre.textContent = R.join('\n'); document.body.append(pre);
 }, 400);

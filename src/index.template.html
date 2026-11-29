@@ -101,6 +101,22 @@ canvas.px { image-rendering: pixelated }
 .selbar .btn.danger { color: #ffb4a6 }
 .selbar select { background: var(--ink); color: var(--field); border-color: color-mix(in srgb, var(--field) 35%, transparent) }
 .store-note { color: var(--ink-soft); font-size: 11px }
+.card { -webkit-touch-callout: none; user-select: none }
+.card.dragging { opacity: .35 }
+.card.droptarget .pic, .crumbs button.droptarget { box-shadow: 0 0 0 4px var(--gold) }
+.dragghost { position: fixed; z-index: 50; pointer-events: none; opacity: .9; transform: rotate(-3deg); box-shadow: 6px 6px 0 var(--shadow) }
+dialog.viewer { width: min(1400px, calc(100vw - 24px)); height: calc(100vh - 24px); max-height: none; overflow: hidden }
+.vwrap { display: flex; flex-direction: column; height: 100% }
+.vhead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 2px solid var(--furrow) }
+.vhead h3 { font-size: 20px; margin: 0 }
+.vhead .spacer { flex: 1 }
+.vstage { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab }
+#vCv { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated }
+.vstrip { display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px; border-top: 2px solid var(--furrow) }
+.vthumb { flex: none; width: 76px; display: grid; justify-items: center; gap: 4px; padding: 4px; border: 2px solid var(--furrow); background: var(--board); cursor: pointer; clip-path: var(--notch); font-size: 11px }
+.vthumb.on { border-color: var(--gold); background: var(--gold-wash) }
+.vthumb canvas { image-rendering: pixelated; max-width: 56px; max-height: 56px }
+.vthumb span { max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 
 /* ---------- editor ---------- */
 .ed { height: 100%; display: grid; gap: 8px 10px; grid-template-columns: 50px 200px minmax(0, 1fr) 250px; grid-template-rows: auto auto minmax(0, 1fr) auto;
@@ -594,6 +610,14 @@ dialog::backdrop { background: color-mix(in srgb, #19151c 55%, transparent) }
   <textarea id="libOut" rows="4" readonly aria-label="복사한 팔레트" hidden></textarea>
 </div></dialog>
 
+<dialog id="dlgView" class="viewer"><div class="vwrap">
+  <header class="vhead"><h3 id="vTitle"></h3><span class="hint" id="vInfo"></span><div class="spacer"></div>
+    <button class="btn ghost" type="button" id="vOut" aria-label="축소">−</button><output id="vZoom"></output><button class="btn ghost" type="button" id="vIn" aria-label="확대">+</button><button class="btn ghost" type="button" id="vFit">화면에 맞춤</button>
+    <button class="btn gold" type="button" id="vEdit">편집하기</button><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="vstage checker" id="vStage"><canvas id="vCv"></canvas></div>
+  <div class="vstrip" id="vStrip"></div>
+</div></dialog>
+
 <div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button class="btn" id="toastUndo">되돌리기</button></div>
 
 <script>
@@ -650,6 +674,8 @@ const ICONS = {
   shade: ['....####....', '..##..####..', '.#...######.', '.#..#######.', '#..#########', '#.##########', '#.##########', '#.##########', '.#.#######..', '..#.####.#..', '....####....'],
   book: ['............', '.####..####.', '#....##....#', '#.##.##.##.#', '#....##....#', '#.##.##.##.#', '#....##....#', '#.##.##.##.#', '#....##....#', '.####..####.', '.....##.....'],
   code: ['............', '....#..#....', '...#....#...', '..#......#..', '.#........#.', '..#......#..', '...#....#...', '....#..#....'],
+  lock: ['....####....', '...#....#...', '...#....#...', '..########..', '..#......#..', '..#..##..#..', '..#..##..#..', '..#......#..', '..########..'],
+  unlock: ['....####....', '...#....#...', '...#........', '..########..', '..#......#..', '..#..##..#..', '..#..##..#..', '..#......#..', '..########..'],
   eyeoff: ['............', '..........#.', '....####.#..', '..##....#...', '.#.....#..#.', '#.....#....#', '.#...#....#.', '..##.....##.', '...#.####...', '..#.........'],
 };
 function iconURL(rows) { const c = el('canvas'); c.width = c.height = 12; const g = c.getContext('2d'); rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') g.fillRect(x, y, 1, 1); })); return `url(${c.toDataURL()})`; }
@@ -673,7 +699,7 @@ const EN = {
   '격자': 'Grid', '배경 바꾸기': 'Background', '배경: 체크': 'Background: checker', '스프라이트': 'Sprites', '새 스프라이트': 'New sprite', '맵': 'Maps', '새 맵': 'New map', '축소': 'Zoom out', '확대': 'Zoom in', '화면에 맞춤': 'Fit', '타임라인': 'Timeline',
   '그리는 팔레트': 'Drawing palette', '라이브러리': 'Library', '관리': 'Manage', '그리는 팔레트 고르기': 'Choose drawing palette', '넣을 색': 'Colour to add', '색 넣기': 'Add colour', '고른 색 빼기': 'Remove colour', '그리는 팔레트 추가': 'Add drawing palette', '이름': 'Name',
   '명암 도우미': 'Shading helper', '명암 단계 만들기': 'Ramp maker', '기준 색': 'Base colour', '고른 색으로': 'Use current colour', '어둡게': 'Darker', '밝게': 'Lighter', '어두운 단계 줄이기': 'Fewer dark steps', '어두운 단계 늘리기': 'More dark steps', '밝은 단계 줄이기': 'Fewer light steps', '밝은 단계 늘리기': 'More light steps',
-  '색조 이동': 'Hue shift', '그리는 팔레트에 넣기': 'Add to drawing palette', '자동 명암': 'Auto shade', '빛 방향': 'Light from', '그림자 두께': 'Shadow width', '그림자 단계': 'Shadow steps', '입체': 'Volume', '가장자리': 'Edge', '반사광': 'Reflected light', '그림자 얇게': 'Thinner shadow', '그림자 두껍게': 'Wider shadow', '밝은 테두리': 'Lit rim', '외곽선 추가': 'Add outline', '외곽선 색': 'Outline colour',
+  '색조 이동': 'Hue shift', '그리는 팔레트에 넣기': 'Add to drawing palette', '자동 명암': 'Auto shade', '빛 방향': 'Light from', '그림자 두께': 'Shadow width', '잠긴 레이어예요': 'This layer is locked', '투명도': 'Opacity', '레이어 투명도': 'Layer opacity', '편집하기': 'Edit', '그림자 단계': 'Shadow steps', '입체': 'Volume', '가장자리': 'Edge', '반사광': 'Reflected light', '그림자 얇게': 'Thinner shadow', '그림자 두껍게': 'Wider shadow', '밝은 테두리': 'Lit rim', '외곽선 추가': 'Add outline', '외곽선 색': 'Outline colour',
   '미리보기': 'Preview', '적용': 'Apply', '취소': 'Cancel', 'JSON 팔레트': 'JSON palette', '테마': 'Themes', '테마 추가': 'Add theme', '고른 글자의 색 (이 테마)': 'Colour of this character (this theme)', '고른 색의 글자': 'Character of this colour', '정리': 'Tidy', '안 쓰는 글자 지우기': 'Remove unused characters',
   '타일': 'Tiles', '1배': '1×', '2배': '2×', '4배': '4×', '8배': '8×', '색 효과': 'Colour effects', '황금으로 보기 (외곽선 o는 그대로)': 'Show as gold (outline o stays)', 'x 글자 색': 'Colour of x', 'x 색': 'x colour',
   '확인': 'OK', '닫기': 'Close', '첫 캔버스 크기': 'First canvas size', '가로 픽셀': 'Width in pixels', '세로 픽셀': 'Height in pixels', '픽셀': 'pixels', '폴더': 'Folder', '만들기': 'Create', '크기': 'Size', '타일 크기': 'Tile size', '타일 가로': 'Tile width', '타일 세로': 'Tile height',
@@ -703,6 +729,8 @@ const EN = {
   '예시': 'Examples', '과일과 애니메이션': 'Fruits and animation', '들판 타일': 'Field tiles', '몸통': 'Body', '잎과 꼭지': 'Leaf and stem', '낮': 'Day', '밤': 'Night', '노을': 'Dusk', '작물과 소품': 'Crops and props',
 };
 const P_EN = [ // patterns for text with values in it; first match wins
+  [/^(.+)을\(를\) (.+)로 옮겼어요$/, (a, b) => `Moved ${a} to ${b === '갤러리' ? 'the gallery' : b}`], [/^(.+)와 (.+)로 새 폴더를 만들었어요$/, (a, b) => `New folder with ${a} and ${b}`],
+  [/^(.+) 잠그기$/, n => `Lock ${EN[n] || n}`], [/^(.+) 잠금 풀기$/, n => `Unlock ${EN[n] || n}`],
   [/^(.+)을\(를\) 지웠어요\. 맵 (\d+)칸이 빈 타일\(분홍\)로 보여요$/, (n, c) => `Deleted ${n}. ${c} map cells are now empty (pink)`],
   [/^(.+)을\(를\) 넣었어요\. 팔레트가 차서 (\d+)칸은 가까운 색으로 바꿨어요$/, (n, c) => `Added ${n}. The palette is full, so ${c} pixels use the nearest colour`],
   [/^(.+)을\(를\) (.+)에 합쳤어요$/, (a, b) => `Merged ${a} into ${b}`],
@@ -788,16 +816,16 @@ function syncThemes(p) { // every theme carries exactly the active theme's chara
 const blankProject = () => deser({ palette: {} });
 function ser(P) {
   syncThemes(P);
-  return { palette: { ...P.palette }, themes: P.themes.map(t => ({ name: t.name, colors: { ...t.colors } })), theme: P.ti, swatches: P.swatches.map(s => ({ name: s.name, colors: s.colors.slice() })), si: P.si, ramps: P.ramps.map(r => r.slice()), sprites: P.sprites.map(s => ({ name: s.name, w: s.w, h: s.h, fps: s.fps, gold: !!s.gold, tint: s.tint || null, layers: s.layers.map(l => ({ name: l.name, visible: l.visible, cels: l.cels.map(g => g.map(r => r.join(''))) })) })),
-    maps: P.maps.map(m => ({ name: m.name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible, cells: l.cells.slice() })) })) };
+  return { palette: { ...P.palette }, themes: P.themes.map(t => ({ name: t.name, colors: { ...t.colors } })), theme: P.ti, swatches: P.swatches.map(s => ({ name: s.name, colors: s.colors.slice() })), si: P.si, ramps: P.ramps.map(r => r.slice()), sprites: P.sprites.map(s => ({ name: s.name, w: s.w, h: s.h, fps: s.fps, gold: !!s.gold, tint: s.tint || null, layers: s.layers.map(l => ({ name: l.name, visible: l.visible, locked: !!l.locked, opacity: l.opacity ?? 100, cels: l.cels.map(g => g.map(r => r.join(''))) })) })),
+    maps: P.maps.map(m => ({ name: m.name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible, locked: !!l.locked, opacity: l.opacity ?? 100, cells: l.cells.slice() })) })) };
 }
 function deser(o) {
   const themes = (o.themes && o.themes.length ? o.themes : [{ name: L('기본'), colors: o.palette || {} }]).map(t => ({ name: t.name, colors: { ...t.colors } }));
   const ti = clamp(o.theme || 0, 0, themes.length - 1);
   const swatches = (o.swatches && o.swatches.length ? o.swatches : defaultSwatches(themes[ti].colors)).map(s => ({ name: s.name, colors: s.colors.slice() }));
   const p = { themes, ti, palette: themes[ti].colors, swatches, si: clamp(o.si || 0, 0, swatches.length - 1), ramps: (o.ramps || []).map(r => r.map(norm)),
-    sprites: (o.sprites || []).map(s => ({ name: s.name, w: s.w, h: s.h, fps: s.fps || 8, gold: !!s.gold, tint: s.tint || null, layers: s.layers.map(l => ({ name: l.name, visible: l.visible !== false, cels: l.cels.map(rows => fit(rows.map(r => [...r]), s.w, s.h, 'crop', 'topleft')) })) })),
-    maps: (o.maps || []).map(m => ({ name: m.name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible !== false, cells: l.cells.slice() })) })) };
+    sprites: (o.sprites || []).map(s => ({ name: s.name, w: s.w, h: s.h, fps: s.fps || 8, gold: !!s.gold, tint: s.tint || null, layers: s.layers.map(l => ({ name: l.name, visible: l.visible !== false, locked: !!l.locked, opacity: l.opacity ?? 100, cels: l.cels.map(rows => fit(rows.map(r => [...r]), s.w, s.h, 'crop', 'topleft')) })) })),
+    maps: (o.maps || []).map(m => ({ name: m.name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible !== false, locked: !!l.locked, opacity: l.opacity ?? 100, cells: l.cells.slice() })) })) };
   syncThemes(p); return p;
 }
 const loadProject = id => { try { return JSON.parse(ls.get(PK(id))); } catch (e) { return null; } };
@@ -871,6 +899,7 @@ function renderGallery() {
   if (!galFolder) store.folders.forEach(f => {
     const inside = store.projects.filter(p => p.folder === f.id);
     const card = el('button', 'card folder' + (galSel?.has('f:' + f.id) ? ' sel' : '')); card.type = 'button';
+    card.dataset.folder = f.id;
     const st = el('div', 'stack'), pic = el('div', 'pic');
     if (inside[0]) { const d = loadProject(inside[0].id); if (d) pic.append(thumbOf(d)); }
     st.append(pic); card.append(st, el('span', 'nm', f.name), el('span', 'meta', `프로젝트 ${inside.length}개`));
@@ -886,7 +915,9 @@ function renderGallery() {
     const date = new Date(p.updated);
     card.append(pic, el('span', 'nm', p.name), el('span', 'meta', `스프라이트 ${(d.sprites || []).length}개, 맵 ${(d.maps || []).length}개, ${date.getMonth() + 1}월 ${date.getDate()}일`));
     if (choosing) card.append(el('span', 'tick'));
-    card.onclick = () => { if (choosing) { toggleSel('p:' + p.id); return; } openProject(p.id); };
+    card.dataset.project = p.id;
+    card.addEventListener('pointerdown', e => gdDown(e, p.id, card));
+    card.onclick = () => { if (suppressClick) return; if (choosing) { toggleSel('p:' + p.id); return; } openDetail(p.id); };
     C.append(card);
   });
   if (!choosing) { const n = el('button', 'card new'); n.type = 'button'; const pic = el('div', 'pic', '+'); n.append(pic, el('span', 'nm', '새 프로젝트')); n.onclick = openNewProject; C.append(n); }
@@ -1016,7 +1047,7 @@ function renderSprite() {
   if ($('#onion')?.checked && fi > 0) drawGrid(cx, sp, flatten(sp, fi - 1), z, 0, 0, .3);
   sp.layers.forEach((l, i) => {
     if (!l.visible) return;
-    drawGrid(cx, sp, l.cels[fi], z);
+    drawGrid(cx, sp, l.cels[fi], z, 0, 0, (l.opacity ?? 100) / 100);
     if (i === li && float) float.g.forEach((r, y) => r.forEach((ch, x) => { const c = colOf(ch, sp); if (c) { cx.fillStyle = c; cx.fillRect((float.x + x) * z, (float.y + y) * z, z, z); } }));
   });
   if (preview) { cx.globalAlpha = .75; cx.fillStyle = colOf(preview.ch, sp) || '#808080'; preview.cells.forEach(([x, y]) => cx.fillRect(x * z, y * z, z, z)); cx.globalAlpha = 1; }
@@ -1034,7 +1065,7 @@ function renderMap() {
   cx.imageSmoothingEnabled = false;
   const cs = getComputedStyle(document.documentElement), a = cs.getPropertyValue('--check-a').trim(), b = cs.getPropertyValue('--check-b').trim();
   for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) { cx.fillStyle = (x + y) % 2 ? b : a; cx.fillRect(x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); }
-  m.layers.forEach((l, i) => { if (!l.visible) return; cx.globalAlpha = i === li || !$('#dimOthers')?.checked ? 1 : .45; l.cells.forEach((n, k) => { if (!n) return; const t = tileImg(n), x = k % m.cols, y = Math.floor(k / m.cols); if (t) cx.drawImage(t, x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); else { cx.fillStyle = '#ff00ff'; cx.fillRect(x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); } }); cx.globalAlpha = 1; });
+  m.layers.forEach((l, i) => { if (!l.visible) return; cx.globalAlpha = (i === li || !$('#dimOthers')?.checked ? 1 : .45) * (l.opacity ?? 100) / 100; l.cells.forEach((n, k) => { if (!n) return; const t = tileImg(n), x = k % m.cols, y = Math.floor(k / m.cols); if (t) cx.drawImage(t, x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); else { cx.fillStyle = '#ff00ff'; cx.fillRect(x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); } }); cx.globalAlpha = 1; });
   if (preview) { const t = preview.tile ? tileImg(preview.tile) : null; cx.globalAlpha = .6; preview.cells.forEach(([x, y]) => { if (t) cx.drawImage(t, x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); else { cx.fillStyle = 'rgba(184,64,47,.6)'; cx.fillRect(x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); } }); cx.globalAlpha = 1; }
   if (showGrid) { for (let x = 1; x < m.cols; x++) { cx.fillStyle = 'rgba(42,30,42,.3)'; cx.fillRect(x * m.tw * z, 0, 1, PH * z); } for (let y = 1; y < m.rows; y++) { cx.fillStyle = 'rgba(42,30,42,.3)'; cx.fillRect(0, y * m.th * z, PW * z, 1); } }
   if (hover && tool !== 'hand') { cx.strokeStyle = '#e0a82a'; cx.lineWidth = 2; cx.strokeRect(hover[0] * m.tw * z + 1, hover[1] * m.th * z + 1, m.tw * z - 2, m.th * z - 2); }
@@ -1170,9 +1201,13 @@ function renderTimeline() {
     const g2 = grp();
     btn(g2, '+', () => { push(); m.layers.splice(li + 1, 0, { name: (LANG === 'en' ? 'Layer ' : '레이어 ') + (m.layers.length + 1), visible: true, cells: Array(m.cols * m.rows).fill(null) }); li++; commit(); }, '레이어 추가');
     btn(g2, '복사', copyLayer, '레이어 복사');
+    btn(g2, '복제', () => { push(); const L_ = m.layers[li]; m.layers.splice(li + 1, 0, { name: L_.name + (LANG === 'en' ? ' copy' : ' 복사'), visible: true, locked: false, opacity: L_.opacity ?? 100, cells: L_.cells.slice() }); li++; commit(); }, '레이어 복제');
+    btn(g2, '합치기', () => { if (li === 0) return toast('맨 아래 레이어는 아래로 합칠 수 없어요'); const b = snap(); push(); const up = m.layers[li], dn = m.layers[li - 1]; up.cells.forEach((c, k) => { if (c) dn.cells[k] = c; }); m.layers.splice(li, 1); li--; commit(); toast(`${up.name}을(를) ${dn.name}에 합쳤어요`, b); }, '아래 레이어에 합치기');
+  { const curL = m.layers[li], go = grp(); go.append(el('span', 'hint', '투명도')); const op = el('input'); op.type = 'range'; op.min = 0; op.max = 100; op.step = 5; op.value = curL.opacity ?? 100; op.setAttribute('aria-label', '레이어 투명도'); op.style.width = '90px'; const ov = el('output', null, (curL.opacity ?? 100) + '%'); let opEdit = false;
+    op.oninput = () => { if (!opEdit) { push(); opEdit = true; } curL.opacity = +op.value; ov.textContent = op.value + '%'; render(); }; op.onchange = () => { opEdit = false; save(); }; go.append(op, ov); }
     btn(g2, '↑', () => moveLayer(1), '위로'); btn(g2, '↓', () => moveLayer(-1), '아래로');
     btn(g2, '삭제', () => { if (m.layers.length < 2) return toast('레이어가 하나뿐이라 지울 수 없어요'); const b = snap(); push(); const n = m.layers.splice(li, 1)[0].name; li = clamp(li, 0, m.layers.length - 1); commit(); toast(`${n} 레이어를 지웠어요`, b); }, '레이어 삭제', 'danger');
-    grid.style.gridTemplateColumns = 'minmax(160px, 1fr)';
+    grid.style.gridTemplateColumns = 'minmax(200px, 1fr)';
     [...m.layers.keys()].reverse().forEach(i => grid.append(layerRow(m.layers[i], i)));
     T.append(bar, grid); return;
   }
@@ -1194,7 +1229,9 @@ function renderTimeline() {
   btn(g4, '↑', () => moveLayer(1), '위로'); btn(g4, '↓', () => moveLayer(-1), '아래로');
   btn(g4, '합치기', () => { if (li === 0) return toast('맨 아래 레이어는 아래로 합칠 수 없어요'); const b = snap(); push(); const up = sp.layers[li], dn = sp.layers[li - 1]; up.cels.forEach((g, f) => g.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') dn.cels[f][y][x] = c; }))); sp.layers.splice(li, 1); li--; commit(); toast(`${up.name}을(를) ${dn.name}에 합쳤어요`, b); }, '아래 레이어에 합치기');
   btn(g4, '삭제', () => { if (sp.layers.length < 2) return toast('레이어가 하나뿐이라 지울 수 없어요'); const b = snap(); push(); const n = sp.layers.splice(li, 1)[0].name; li = clamp(li, 0, sp.layers.length - 1); commit(); toast(`${n} 레이어를 지웠어요`, b); }, '레이어 삭제', 'danger');
-  grid.style.gridTemplateColumns = `minmax(150px, 190px) repeat(${F}, 30px)`;
+  { const curL = sp.layers[li], go = grp(); go.append(el('span', 'hint', '투명도')); const op = el('input'); op.type = 'range'; op.min = 0; op.max = 100; op.step = 5; op.value = curL.opacity ?? 100; op.setAttribute('aria-label', '레이어 투명도'); op.style.width = '90px'; const ov = el('output', null, (curL.opacity ?? 100) + '%'); let opEdit = false;
+    op.oninput = () => { if (!opEdit) { push(); opEdit = true; } curL.opacity = +op.value; ov.textContent = op.value + '%'; render(); }; op.onchange = () => { opEdit = false; save(); }; go.append(op, ov); }
+  grid.style.gridTemplateColumns = `minmax(180px, 220px) repeat(${F}, 30px)`;
   const corner = el('div', 'tlh corner', '레이어 / 프레임'); grid.append(corner);
   for (let f = 0; f < F; f++) { const h = el('button', 'tlh' + (f === fi ? ' on' : ''), String(f + 1)); h.type = 'button'; h.setAttribute('aria-label', `프레임 ${f + 1}`); h.onclick = () => { fi = f; refresh(); }; grid.append(h); }
   [...sp.layers.keys()].reverse().forEach(i => {
@@ -1212,11 +1249,13 @@ function layerRow(L, i) {
   const row = el('div', 'lname' + (i === li ? ' on' : ''));
   const eye = el('button', 'eye' + (L.visible ? '' : ' off')); eye.type = 'button'; eye.setAttribute('aria-label', L.visible ? `${L.name} 숨기기` : `${L.name} 보이기`); eye.append(ico(L.visible ? 'eye' : 'eyeoff'));
   eye.onclick = () => { push(); L.visible = !L.visible; commit(); };
+  const lk = el('button', 'eye' + (L.locked ? '' : ' off')); lk.type = 'button'; lk.setAttribute('aria-label', L.locked ? `${L.name} 잠금 풀기` : `${L.name} 잠그기`); lk.append(ico(L.locked ? 'lock' : 'unlock'));
+  lk.onclick = () => { push(); L.locked = !L.locked; commit(); };
   const nm = el('input'); nm.type = 'text'; nm.value = L.name; nm.setAttribute('aria-label', '레이어 이름'); nm.spellcheck = false;
   nm.onfocus = () => { if (li !== i) { li = i; dropFloat(); renderTimeline(); render(); } };
   nm.onchange = () => { push(); L.name = nm.value.trim() || L.name; save(); renderTimeline(); };
   row.onclick = e => { if (e.target === row) { li = i; refresh(); } };
-  row.append(eye, nm); return row;
+  row.append(eye, lk, nm); return row;
 }
 function moveLayer(d) { const ls_ = isMap() ? M().layers : S().layers, j = li + d; if (j < 0 || j >= ls_.length) return; push(); [ls_[li], ls_[j]] = [ls_[j], ls_[li]]; li = j; commit(); }
 let pvFrame = 0;
@@ -1288,8 +1327,9 @@ function flood(g, [x, y], ch, W, H, test) {
 }
 function lift() { const c = CEL(), sp = S(), r = sel || { x: 0, y: 0, w: sp.w, h: sp.h }; const g = []; for (let y = 0; y < r.h; y++) { const row = []; for (let x = 0; x < r.w; x++) { const X = r.x + x, Y = r.y + y; const inb = X >= 0 && Y >= 0 && X < sp.w && Y < sp.h; row.push(inb ? c[Y][X] : '.'); if (inb) c[Y][X] = '.'; } g.push(row); } float = { g, x: r.x, y: r.y }; }
 function dropFloat() { if (!float || !P || isMap()) { float = null; return; } const c = CEL(), sp = S(); float.g.forEach((r, y) => r.forEach((ch, x) => { const X = float.x + x, Y = float.y + y; if (ch !== '.' && X >= 0 && Y >= 0 && X < sp.w && Y < sp.h) c[Y][X] = ch; })); if (sel) { sel.x = float.x; sel.y = float.y; } float = null; }
-function flipSel(h) { push(); lift(); float.g = h ? float.g.map(r => r.slice().reverse()) : float.g.slice().reverse(); dropFloat(); commit(); }
-function clearSel() { push(); const c = CEL(), sp = S(), r = sel || { x: 0, y: 0, w: sp.w, h: sp.h }; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (x >= 0 && y >= 0 && x < sp.w && y < sp.h) c[y][x] = '.'; commit(); }
+const lockedNow = () => { const L_ = isMap() ? M().layers[li] : S().layers[li]; if (L_ && L_.locked) { toast('잠긴 레이어예요'); return true; } return false; };
+function flipSel(h) { if (lockedNow()) return; push(); lift(); float.g = h ? float.g.map(r => r.slice().reverse()) : float.g.slice().reverse(); dropFloat(); commit(); }
+function clearSel() { if (lockedNow()) return; push(); const c = CEL(), sp = S(), r = sel || { x: 0, y: 0, w: sp.w, h: sp.h }; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (x >= 0 && y >= 0 && x < sp.w && y < sp.h) c[y][x] = '.'; commit(); }
 
 // ===================================================================================== pointer
 let drag = null, spaceHeld = false;
@@ -1347,6 +1387,7 @@ cv.addEventListener('pointerdown', e => {
   if (t === 'picker') { color = flatten(S(), fi)[p[1]][p[0]]; setTool('pen'); refresh(); return; }
   capture(e);
   if (t === 'select') { drag = { mode: 'select', start: p }; sel = { x: p[0], y: p[1], w: 1, h: 1 }; render(); return; }
+  if (lockedNow()) return;
   push();
   if (t === 'move') { if (!float) lift(); drag = { mode: 'move', start: p, fx: float.x, fy: float.y }; render(); return; }
   if (t === 'fill') { const sp = S(); flood(CEL(), p, ch, sp.w, sp.h, inSel); if (mirror) flood(CEL(), [sp.w - 1 - p[0], p[1]], ch, sp.w, sp.h, inSel); commit(); return; }
@@ -1398,6 +1439,7 @@ $('#well').addEventListener('wheel', e => {
 function mapDown(e, t, erase) {
   const p = cellOf(e); if (!p) return; const m = M(), L = m.layers[li];
   if (t === 'picker') { let n = L.cells[p[1] * m.cols + p[0]]; if (!n) for (let i = m.layers.length - 1; i >= 0; i--) { if (m.layers[i].visible && m.layers[i].cells[p[1] * m.cols + p[0]]) { n = m.layers[i].cells[p[1] * m.cols + p[0]]; break; } } if (n) { tileSel = n; setTool('pen'); refresh(); } return; }
+  if (lockedNow()) return;
   if (!erase && !mapTiles().some(s => s.name === tileSel)) { // no tile picked: take the first one, or point at the tile panel
     const first = mapTiles()[0];
     if (!first) { const sec = $('#tileSec'); sec.classList.remove('nudge'); void sec.offsetWidth; sec.classList.add('nudge'); $('#tileMake').focus(); return; }
@@ -1537,7 +1579,7 @@ function copyLayer() {
   else { const sp = S(), L = sp.layers[li]; setClip({ kind: 'slayer', layer: { name: L.name, cels: L.cels.map(toHex) } }, `${sp.name} / ${L.name}`); }
 }
 function copyPixels(cut) {
-  if (isMap()) return;
+  if (isMap() || (cut && lockedNow())) return;
   dropFloat(); const sp = S(), c = CEL(), r = sel || { x: 0, y: 0, w: sp.w, h: sp.h };
   const g = []; for (let y = r.y; y < r.y + r.h; y++) g.push(c[y].slice(r.x, r.x + r.w));
   setClip({ kind: 'pixels', x: r.x, y: r.y, g: toHex(g) }, `${r.w}×${r.h}`);
@@ -1548,6 +1590,7 @@ function paste() {
   asCancel(); stopPlay(); dropFloat();
   const fits = { sprite: true, map: true, slayer: !isMap(), pixels: !isMap(), mlayer: isMap() }[clip.kind];
   if (!fits) return toast(isMap() ? '스프라이트에 붙여넣어요' : '맵에 붙여넣어요');
+  if (clip.kind === 'pixels' && lockedNow()) return;
   const cache = new Map(), before = snap(); push();
   if (clip.kind === 'sprite') { const s = spriteFromClip(clip.sprite, cache); s.name = uniqName(s.name, P.sprites); P.sprites.push(s); A = { k: 's', i: P.sprites.length - 1 }; li = 0; fi = 0; sel = null; if (!SPRITE_TOOLS.includes(tool)) setTool('pen'); zoomFit(); }
   if (clip.kind === 'map') { const ren = addTiles(clip.tiles, cache), m = JSON.parse(JSON.stringify(clip.map)); m.layers.forEach(l => l.cells = l.cells.map(c => c && (ren[c] || c))); m.name = uniqName(m.name, P.maps); P.maps.push(m); A = { k: 'm', i: P.maps.length - 1 }; li = 0; if (!MAP_TOOLS.includes(tool)) setTool('pen'); zoomFit(); }
@@ -1574,10 +1617,10 @@ function importDoc(J, o, basePal) {
   const add = (name, s, extra) => {
     if (Array.isArray(s)) s = Array.isArray(s[0]) ? { frames: s } : { rows: s };
     const map = mapChars({ ...(J.palette || {}), ...(extra || {}), ...(s.palette || {}) }), unknown = new Set();
-    const srcLayers = Array.isArray(s.layers) && s.layers.length ? s.layers.map(l => ({ name: l.name || '레이어', visible: l.visible !== false, frames: l.frames || l.cels || [l.rows || []] })) : [{ name: L('레이어 1'), visible: true, frames: s.frames || [s.rows || []] }];
+    const srcLayers = Array.isArray(s.layers) && s.layers.length ? s.layers.map(l => ({ name: l.name || '레이어', visible: l.visible !== false, locked: !!l.locked, opacity: l.opacity ?? 100, frames: l.frames || l.cels || [l.rows || []] })) : [{ name: L('레이어 1'), visible: true, frames: s.frames || [s.rows || []] }];
     let w0 = 0, h0 = 0;
     const conv = (rows, label) => { const g = (rows || []).map(r => [...String(r)]); const w = Math.max(0, ...g.map(r => r.length)); g.forEach((r, j) => { if (r.length !== w) probs.push(['bad', `${name}${label}: ${j + 1}번째 줄이 ${r.length}칸이에요 (가장 긴 줄 ${w}칸)`]); }); w0 = Math.max(w0, w); h0 = Math.max(h0, g.length); return g.map(r => r.map(ch => { if (ch === '.' || ch === ' ') return '.'; if (map[ch]) return map[ch]; if (ch === 'x' || ch === 'X') return ch; if (!(ch in pal)) { pal[ch] = '#ff00ff'; unknown.add(ch); } return ch; })); };
-    const layers = srcLayers.map(L => ({ name: L.name, visible: L.visible, cels: L.frames.map((f, n) => conv(f, (srcLayers.length > 1 ? ' ' + L.name : '') + (L.frames.length > 1 ? ' 프레임 ' + (n + 1) : ''))) }));
+    const layers = srcLayers.map(L => ({ name: L.name, visible: L.visible, locked: !!L.locked, opacity: L.opacity ?? 100, cels: L.frames.map((f, n) => conv(f, (srcLayers.length > 1 ? ' ' + L.name : '') + (L.frames.length > 1 ? ' 프레임 ' + (n + 1) : ''))) }));
     unknown.forEach(ch => probs.push(['bad', `${name}: 팔레트에 없는 글자 '${ch}'가 있어서 마젠타로 넣었어요`]));
     const W = o.W || s.w || w0, H = o.H || s.h || h0;
     if (!W || !H) { probs.push(['bad', name + ': 비어 있어서 건너뛰었어요']); return; }
@@ -1589,7 +1632,7 @@ function importDoc(J, o, basePal) {
   if (J.rows || J.frames) add(J.name || 'sprite', J);
   if (J.sprites && !Array.isArray(J.sprites)) for (const [k, s] of Object.entries(J.sprites)) add(k, s);
   const g = J.growth_stages; if (g && g.crops) for (const [k, fr] of Object.entries(g.crops)) add('grow_' + k, { frames: fr }, J.growth_extra_palette);
-  const maps = Object.entries(J.tilemaps || {}).map(([name, m]) => ({ name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: (m.layers || []).map(l => ({ name: l.name || '레이어', visible: l.visible !== false, cells: (l.data || []).flat().map(v => v || null).concat(Array(m.cols * m.rows).fill(null)).slice(0, m.cols * m.rows) })) }));
+  const maps = Object.entries(J.tilemaps || {}).map(([name, m]) => ({ name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: (m.layers || []).map(l => ({ name: l.name || '레이어', visible: l.visible !== false, locked: !!l.locked, opacity: l.opacity ?? 100, cells: (l.data || []).flat().map(v => v || null).concat(Array(m.cols * m.rows).fill(null)).slice(0, m.cols * m.rows) })) }));
   if (!sprites.length && !maps.length) probs.push(['bad', '스프라이트를 찾지 못했어요. JSON에 "sprites", "rows", "frames" 중 하나가 있어야 해요.']);
   return { pal, sprites, maps, probs, themes: J.themes, theme: J.theme, draw: J.drawPalettes, ramps: Array.isArray(J.ramps) ? J.ramps : [] };
 }
@@ -1687,11 +1730,11 @@ function spriteEntry(sp, withLayers) {
   const e = { w: sp.w, h: sp.h };
   if (F > 1) { e.frames = flat; e.fps = sp.fps; } else e.rows = flat[0];
   if (sp.gold) e.gold = true; if (sp.tint) e.tint = sp.tint;
-  if (withLayers && (sp.layers.length > 1 || sp.layers[0].name !== '레이어 1')) e.layers = sp.layers.map(l => ({ name: l.name, visible: l.visible, frames: l.cels.map(g => g.map(r => r.join(''))) }));
+  if (withLayers && (sp.layers.length > 1 || sp.layers[0].name !== L('레이어 1') || sp.layers.some(l => l.locked || (l.opacity ?? 100) !== 100))) e.layers = sp.layers.map(l => ({ name: l.name, visible: l.visible, ...(l.locked ? { locked: true } : {}), ...((l.opacity ?? 100) !== 100 ? { opacity: l.opacity } : {}), frames: l.cels.map(g => g.map(r => r.join(''))) }));
   return e;
 }
 function usedPalette(proj, sprites) { const used = new Set(); sprites.forEach(sp => sp.layers.forEach(l => l.cels.forEach(g => g.forEach(r => r.forEach(c => used.add(c)))))); const out = {}; Object.keys(proj.palette).forEach(k => { if (used.has(k)) out[k] = proj.palette[k]; }); return out; }
-function mapEntry(m) { return { tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible, data: [...Array(m.rows).keys()].map(y => l.cells.slice(y * m.cols, (y + 1) * m.cols)) })) }; }
+function mapEntry(m) { return { tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible, ...(l.locked ? { locked: true } : {}), ...((l.opacity ?? 100) !== 100 ? { opacity: l.opacity } : {}), data: [...Array(m.rows).keys()].map(y => l.cells.slice(y * m.cols, (y + 1) * m.cols)) })) }; }
 function withThemes(J, proj, draw) { // palette = active theme; themes only when there is more than one
   if (proj.themes.length > 1) { J.theme = proj.themes[proj.ti].name; J.themes = Object.fromEntries(proj.themes.map(t => [t.name, Object.fromEntries(Object.keys(J.palette).map(k => [k, t.colors[k]]))])); }
   if (draw) { J.drawPalettes = Object.fromEntries(proj.swatches.map(s => [s.name, s.colors.slice()])); if (proj.ramps.length) J.ramps = proj.ramps.map(r => r.slice()); }
@@ -2028,7 +2071,7 @@ function asRun() {
   (seg('asMode') === 'edge' ? autoShade : volumeShade)(CEL(), S().w, S().h, { lx: lightDir[0], ly: lightDir[1], w: shadowW, hi: $('#asHi').checked, rim: $('#asRim').checked, outline: outCh, keep: outCh || charOfHex(outHex), area: sel });
   ver++; render(); renderPreview(); renderSide();
 }
-function asStart() { if (isMap()) return; dropFloat(); shadeSess = { base: snap(), sel }; $('#asStart').hidden = true; $('#asApply').hidden = $('#asCancel').hidden = false; asRun(); }
+function asStart() { if (isMap() || lockedNow()) return; dropFloat(); shadeSess = { base: snap(), sel }; $('#asStart').hidden = true; $('#asApply').hidden = $('#asCancel').hidden = false; asRun(); }
 function asEnd() { shadeSess = null; $('#asStart').hidden = false; $('#asApply').hidden = $('#asCancel').hidden = true; }
 function asApply() { if (!shadeSess) return; const b = shadeSess.base, s = shadeSess.sel; hist.push(b); redoStack = []; asEnd(); sel = s; commit(); toast('자동 명암을 넣었어요', b); }
 function asCancel() { if (!shadeSess) return; const s = shadeSess; asEnd(); restore(s.base); sel = s.sel; if (P) refresh(); }
@@ -2092,6 +2135,104 @@ $('#libHex').onclick = e => libCopy(hexText(libAll()[libSel]), e.target);
 $('#libGpl').onclick = e => libCopy(gplText(libAll()[libSel]), e.target);
 $('#libDl').onclick = () => { const p = libAll()[libSel]; download(p.name + '.hex', hexText(p), 'text/plain'); };
 $('#libDel').onclick = () => { const p = libAll()[libSel]; if (!p || p.user == null) return; const before = JSON.stringify(userLib); userLib.splice(p.user, 1); saveLib(); renderLib(); toast(`${p.name}을(를) 라이브러리에서 지웠어요`, () => { userLib = JSON.parse(before); saveLib(); renderLib(); }); };
+
+// ---- gallery: drag an artwork onto a folder (move), onto another artwork (new folder), onto "갤러리" (out of the folder)
+let gd = null, suppressClick = false;
+function gdDown(e, id, card) {
+  if (galSel || e.button !== 0) return;
+  gd = { id, el: card, pid: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType !== 'mouse', started: false };
+  if (gd.touch) { const g = gd; g.timer = setTimeout(() => { if (gd === g) gdStart(); }, 380); } // touch: press and hold first
+}
+function gdStart() {
+  const pic = gd.el.querySelector('.pic'), r = pic.getBoundingClientRect(), gh = pic.cloneNode(true);
+  gh.classList.add('dragghost'); gh.style.width = r.width + 'px'; gh.style.height = r.height + 'px';
+  document.body.append(gh); Object.assign(gd, { started: true, ghost: gh, dx: gd.x - r.left, dy: gd.y - r.top }); gd.el.classList.add('dragging'); gdMove(gd.x, gd.y);
+}
+function gdTarget(x, y) {
+  gd.ghost.hidden = true; const t = document.elementFromPoint(x, y); gd.ghost.hidden = false;
+  if (!t) return null;
+  const crumb = t.closest('#crumbs button'); if (crumb) return { kind: 'root', el: crumb };
+  const c = t.closest('.card'); if (!c || c === gd.el) return null;
+  if (c.dataset.folder) return { kind: 'folder', id: c.dataset.folder, el: c };
+  if (c.dataset.project && !galFolder) return { kind: 'stack', id: c.dataset.project, el: c };
+  return null;
+}
+function gdMove(x, y) {
+  gd.ghost.style.left = (x - gd.dx) + 'px'; gd.ghost.style.top = (y - gd.dy) + 'px';
+  const tg = gdTarget(x, y); $$('.droptarget').forEach(e => e.classList.remove('droptarget')); if (tg) tg.el.classList.add('droptarget'); gd.target = tg;
+}
+function gdEnd(drop) {
+  const d = gd; gd = null; if (!d) return; clearTimeout(d.timer); if (!d.started) return;
+  suppressClick = true; setTimeout(() => { suppressClick = false; });
+  d.ghost.remove(); d.el.classList.remove('dragging'); $$('.droptarget').forEach(e => e.classList.remove('droptarget'));
+  if (drop && d.target) gdDrop(d.id, d.target);
+}
+document.addEventListener('pointermove', e => {
+  if (!gd || e.pointerId !== gd.pid) return;
+  if (!gd.started) { const dist = Math.hypot(e.clientX - gd.x, e.clientY - gd.y); if (gd.touch) { if (dist > 10) { clearTimeout(gd.timer); gd = null; } return; } if (dist < 6) return; gdStart(); }
+  e.preventDefault(); gdMove(e.clientX, e.clientY);
+});
+document.addEventListener('pointerup', e => { if (gd && e.pointerId === gd.pid) gdEnd(true); });
+document.addEventListener('pointercancel', e => { if (gd && e.pointerId === gd.pid) gdEnd(false); });
+function gdDrop(id, tg) {
+  const before = JSON.stringify(store), p = store.projects.find(p => p.id === id); if (!p) return;
+  let msg;
+  if (tg.kind === 'root') { if (!p.folder) return; p.folder = null; msg = `${p.name}을(를) 갤러리로 옮겼어요`; }
+  else if (tg.kind === 'folder') { if (p.folder === tg.id) return; p.folder = tg.id; msg = `${p.name}을(를) ${store.folders.find(f => f.id === tg.id).name}로 옮겼어요`; }
+  else { const q = store.projects.find(x => x.id === tg.id); let name = L('새 폴더'), i = 2; while (store.folders.some(f => f.name === name)) name = L('새 폴더') + ' ' + i++; const f = { id: uid(), name }; store.folders.push(f); p.folder = q.folder = f.id; msg = `${q.name}와 ${p.name}로 새 폴더를 만들었어요`; }
+  saveIndex(); renderGallery(); toast(msg, () => { store = JSON.parse(before); saveIndex(); renderGallery(); });
+}
+
+// ---- detail view: an artwork large, zoom and pan, every sprite and map, animations playing
+const V = { id: null, proj: null, items: [], i: 0, z: 1, ox: 0, oy: 0, frame: 0, timer: 0, img: null, pts: new Map(), pinch: null };
+const vCv = $('#vCv'), vStage = $('#vStage');
+function openDetail(id) {
+  const d = loadProject(id); if (!d) return toast('프로젝트를 읽지 못했어요');
+  V.id = id; V.proj = deser(d); V.items = [...V.proj.sprites.map(a => ({ k: 's', a })), ...V.proj.maps.map(a => ({ k: 'm', a }))];
+  $('#vTitle').textContent = store.projects.find(p => p.id === id)?.name || '';
+  $('#dlgView').showModal(); vStripRender(); vSelect(0);
+}
+function vImg(f) { const it = V.items[V.i]; if (!it) return null; return it.k === 's' ? spriteCanvas(it.a, f % nFrames(it.a), 0, V.proj.palette) : mapCanvas(it.a, 1, V.proj); }
+function vStripRender() {
+  const S_ = $('#vStrip'); S_.textContent = '';
+  V.items.forEach((it, k) => {
+    const b = el('button', 'vthumb'); b.type = 'button'; b.title = it.a.name;
+    b.append(it.k === 's' ? spriteCanvas(it.a, 0, 56, V.proj.palette) : mapCanvas(it.a, 1, V.proj), el('span', null, it.a.name));
+    b.onclick = () => vSelect(k); S_.append(b);
+  });
+}
+function vSelect(i) {
+  clearInterval(V.timer); V.i = i; V.frame = 0; const it = V.items[i];
+  $$('#vStrip .vthumb').forEach((b, k) => b.classList.toggle('on', k === i));
+  if (!it) { V.img = null; vDraw(); return; }
+  V.img = vImg(0); vFit();
+  $('#vInfo').textContent = it.k === 's' ? `${it.a.w}×${it.a.h}${nFrames(it.a) > 1 ? ', ' + nFrames(it.a) + '프레임' : ''}${it.a.layers.length > 1 ? ', 레이어 ' + it.a.layers.length : ''}` : `${it.a.cols}×${it.a.rows}칸, 타일 ${it.a.tw}×${it.a.th}`;
+  if (it.k === 's' && nFrames(it.a) > 1) V.timer = setInterval(() => { V.frame++; V.img = vImg(V.frame); vDraw(); }, 1000 / (it.a.fps || 8));
+}
+function vSize() { const r = vStage.getBoundingClientRect(), d = DPR(); vCv.width = Math.max(1, Math.round(r.width * d)); vCv.height = Math.max(1, Math.round(r.height * d)); return r; }
+function vFit() { const r = vSize(); if (!V.img) return; V.z = Math.max(1, Math.floor(Math.min(r.width * .9 / V.img.width, r.height * .9 / V.img.height))); V.ox = (r.width - V.img.width * V.z) / 2; V.oy = (r.height - V.img.height * V.z) / 2; vDraw(); }
+function vDraw() {
+  const g = vCv.getContext('2d'), d = DPR(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, vCv.width, vCv.height);
+  if (V.img) { g.imageSmoothingEnabled = false; g.drawImage(V.img, V.ox * d, V.oy * d, V.img.width * V.z * d, V.img.height * V.z * d); }
+  $('#vZoom').textContent = V.z + '배';
+}
+function vZoomAt(nz, px, py) { nz = clamp(Math.round(nz), 1, 96); if (nz === V.z) return; V.ox = px - (px - V.ox) * nz / V.z; V.oy = py - (py - V.oy) * nz / V.z; V.z = nz; vDraw(); }
+const vCenter = () => { const r = vStage.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+$('#vIn').onclick = () => vZoomAt(V.z * 1.5 + 1, ...vCenter());
+$('#vOut').onclick = () => vZoomAt(V.z / 1.5, ...vCenter());
+$('#vFit').onclick = vFit;
+$('#vEdit').onclick = () => { const id = V.id; $('#dlgView').close(); openProject(id); };
+$('#dlgView').addEventListener('close', () => { clearInterval(V.timer); V.pts.clear(); V.pinch = null; });
+$('#dlgView').addEventListener('keydown', e => { if (e.key === 'ArrowRight') vSelect((V.i + 1) % V.items.length); if (e.key === 'ArrowLeft') vSelect((V.i - 1 + V.items.length) % V.items.length); });
+vStage.addEventListener('wheel', e => { e.preventDefault(); const r = vStage.getBoundingClientRect(); vZoomAt(e.deltaY < 0 ? V.z * 1.25 + 1 : V.z / 1.25, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+vStage.addEventListener('pointerdown', e => { try { vStage.setPointerCapture(e.pointerId); } catch (err) {} V.pts.set(e.pointerId, [e.clientX, e.clientY]); if (V.pts.size === 2) { const [a, b] = [...V.pts.values()]; V.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: V.z }; } });
+vStage.addEventListener('pointermove', e => {
+  const prev = V.pts.get(e.pointerId); if (!prev) return; V.pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (V.pts.size === 1) { V.ox += e.clientX - prev[0]; V.oy += e.clientY - prev[1]; vDraw(); return; }
+  if (V.pinch) { const [a, b] = [...V.pts.values()], r = vStage.getBoundingClientRect(); vZoomAt(V.pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / V.pinch.d, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); }
+});
+['pointerup', 'pointercancel'].forEach(t_ => vStage.addEventListener(t_, e => { V.pts.delete(e.pointerId); if (V.pts.size < 2) V.pinch = null; }));
+window.addEventListener('resize', () => { if ($('#dlgView').open) vFit(); });
 
 // ===================================================================================== keyboard
 document.addEventListener('keydown', e => {
