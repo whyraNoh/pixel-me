@@ -760,6 +760,8 @@ const P_EN = [ // patterns for text with values in it; first match wins
   [/^(.+): (\d+)번째 줄이 (\d+)칸이에요 \(가장 긴 줄 (\d+)칸\)$/, (n, r, a, b) => `${n}: row ${r} has ${a} characters (longest row ${b})`], [/^(.+): (\d+)×(\d+)를 (\d+)×(\d+)로 (늘렸어요|맞췄어요)$/, (n, a, b, c, d, m) => `${n}: ${a}×${b} ${m === '늘렸어요' ? 'stretched' : 'fitted'} to ${c}×${d}`],
   [/^(.+): 팔레트에 없는 글자 '(.)'가 있어서 마젠타로 넣었어요$/, (n, c) => `${n}: '${c}' is not in the palette, drawn magenta`], [/^(.+): 비어 있어서 건너뛰었어요$/, n => `${n}: empty, skipped`], [/^팔레트 글자가 모자라요: (.+)$/, h => `Out of palette characters: ${h}`],
   [/^이미지 (\d+)×(\d+)가 (\d+)×(\d+)로 딱 나눠지지 않아서 남는 가장자리는 버렸어요$/, (a, b, c, d) => `The ${a}×${b} image does not divide into ${c}×${d}; the leftover edge was dropped`], [/^색이 너무 많아서 (\d+)픽셀을 가까운 색으로 바꿨어요$/, n => `Too many colours: ${n} pixels use the nearest colour`],
+  [/^(.+): 팔레트에 없는 글자 '(.)'는 이 프로젝트의 '.' 색으로 넣었어요$/, (n, c) => `${n}: '${c}' is not in its palette; this project's '${c}' colour was used`],
+  [/^팔레트 '(.)': 색이 아니에요 \((.*)\)$/, (c, v) => `Palette '${c}': not a colour (${v})`],
   [/^JSON을 읽지 못했어요: (.*)$/, e => `Could not read the JSON: ${e}`], [/^팔레트를 읽지 못했어요: (.*)$/, e => `Could not read the palette: ${e}`],
 ];
 const L = s => LANG === 'en' ? (EN[s] ?? s) : s; // default names in the UI language
@@ -1609,19 +1611,37 @@ function pxHover(e) { // cursor says what a drag will do: resize at a corner, mo
   pxCv.style.cursor = near(X, Y) || near(X2, Y2) ? 'nwse-resize' : near(X2, Y) || near(X, Y2) ? 'nesw-resize' : p[0] > X && p[0] < X2 && p[1] > Y && p[1] < Y2 ? 'move' : 'grab';
 }
 // ===================================================================================== import
-function parseText(t) { const m = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) t = m[1]; return JSON.parse(t.slice(Math.max(0, t.indexOf('{')))); }
+// AI answers are often not strict JSON: a code fence, a sentence before or after, /* comments */, trailing commas
+function looseJSON(s) {
+  let out = '', i = 0, inStr = false;
+  while (i < s.length) {
+    const c = s[i];
+    if (inStr) { out += c; if (c === '\\') { out += s[i + 1] ?? ''; i += 2; continue; } if (c === '"') inStr = false; i++; continue; }
+    if (c === '"') { inStr = true; out += c; i++; continue; }
+    if (c === '/' && s[i + 1] === '*') { const e = s.indexOf('*/', i + 2); i = e < 0 ? s.length : e + 2; continue; }
+    if (c === '/' && s[i + 1] === '/') { const e = s.indexOf('\n', i); i = e < 0 ? s.length : e; continue; }
+    out += c; i++;
+  }
+  return out.replace(/,(\s*[}\]])/g, '$1');
+}
+function parseText(t) {
+  const m = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) t = m[1];
+  const a = t.indexOf('{'), b = t.lastIndexOf('}'); t = a >= 0 && b > a ? t.slice(a, b + 1) : t;
+  try { return JSON.parse(t); } catch (e) { try { return JSON.parse(looseJSON(t)); } catch (e2) { throw e; } }
+}
 // any accepted JSON -> { pal, sprites, maps, probs } merged against basePal (clashing colours get new characters)
 function importDoc(J, o, basePal) {
   const probs = [], pal = { ...(basePal || {}) }, sprites = [];
-  const mapChars = own => { const map = {}; for (const [ch, hex] of Object.entries(own)) { if (ch.length !== 1 || ch === '.') continue; const hx = norm(hex); if (!(ch in pal)) { pal[ch] = hx; map[ch] = ch; } else if (pal[ch] === hx) map[ch] = ch; else { const same = Object.keys(pal).find(k => pal[k] === hx), nc = same || freeChar(pal); if (!nc) { probs.push(['bad', '팔레트 글자가 모자라요: ' + hx]); continue; } if (!same) pal[nc] = hx; map[ch] = nc; } } return map; };
+  const mapChars = own => { const map = {}; for (const [ch, hex] of Object.entries(own)) { if (ch.length !== 1 || ch === '.') continue; if (!/^#?([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(hex).trim())) { if (/transparent|none|clear|empty/i.test(String(hex))) map[ch] = '.'; else probs.push(['bad', `팔레트 '${ch}': 색이 아니에요 (${hex})`]); continue; } const hx = norm(hex); if (!(ch in pal)) { pal[ch] = hx; map[ch] = ch; } else if (pal[ch] === hx) map[ch] = ch; else { const same = Object.keys(pal).find(k => pal[k] === hx), nc = same || freeChar(pal); if (!nc) { probs.push(['bad', '팔레트 글자가 모자라요: ' + hx]); continue; } if (!same) pal[nc] = hx; map[ch] = nc; } } return map; };
   const add = (name, s, extra) => {
     if (Array.isArray(s)) s = Array.isArray(s[0]) ? { frames: s } : { rows: s };
-    const map = mapChars({ ...(J.palette || {}), ...(extra || {}), ...(s.palette || {}) }), unknown = new Set();
+    const map = mapChars({ ...(J.palette || {}), ...(extra || {}), ...(s.palette || {}) }), unknown = new Set(), borrowed = new Set();
     const srcLayers = Array.isArray(s.layers) && s.layers.length ? s.layers.map(l => ({ name: l.name || '레이어', visible: l.visible !== false, locked: !!l.locked, opacity: l.opacity ?? 100, frames: l.frames || l.cels || [l.rows || []] })) : [{ name: L('레이어 1'), visible: true, frames: s.frames || [s.rows || []] }];
     let w0 = 0, h0 = 0;
-    const conv = (rows, label) => { const g = (rows || []).map(r => [...String(r)]); const w = Math.max(0, ...g.map(r => r.length)); g.forEach((r, j) => { if (r.length !== w) probs.push(['bad', `${name}${label}: ${j + 1}번째 줄이 ${r.length}칸이에요 (가장 긴 줄 ${w}칸)`]); }); w0 = Math.max(w0, w); h0 = Math.max(h0, g.length); return g.map(r => r.map(ch => { if (ch === '.' || ch === ' ') return '.'; if (map[ch]) return map[ch]; if (ch === 'x' || ch === 'X') return ch; if (!(ch in pal)) { pal[ch] = '#ff00ff'; unknown.add(ch); } return ch; })); };
+    const conv = (rows, label) => { const g = (rows || []).map(r => [...String(r)]); const w = Math.max(0, ...g.map(r => r.length)); g.forEach((r, j) => { if (r.length !== w) probs.push(['bad', `${name}${label}: ${j + 1}번째 줄이 ${r.length}칸이에요 (가장 긴 줄 ${w}칸)`]); }); w0 = Math.max(w0, w); h0 = Math.max(h0, g.length); return g.map(r => r.map(ch => { if (ch === '.' || ch === ' ') return '.'; if (map[ch]) return map[ch]; if (ch === 'x' || ch === 'X') return ch; if (!(ch in pal)) { pal[ch] = '#ff00ff'; unknown.add(ch); } else borrowed.add(ch); return ch; })); };
     const layers = srcLayers.map(L => ({ name: L.name, visible: L.visible, locked: !!L.locked, opacity: L.opacity ?? 100, cels: L.frames.map((f, n) => conv(f, (srcLayers.length > 1 ? ' ' + L.name : '') + (L.frames.length > 1 ? ' 프레임 ' + (n + 1) : ''))) }));
     unknown.forEach(ch => probs.push(['bad', `${name}: 팔레트에 없는 글자 '${ch}'가 있어서 마젠타로 넣었어요`]));
+    borrowed.forEach(ch => probs.push(['bad', `${name}: 팔레트에 없는 글자 '${ch}'는 이 프로젝트의 '${ch}' 색으로 넣었어요`]));
     const W = o.W || s.w || w0, H = o.H || s.h || h0;
     if (!W || !H) { probs.push(['bad', name + ': 비어 있어서 건너뛰었어요']); return; }
     if (o.W && o.H && (w0 !== W || h0 !== H)) probs.push(['', `${name}: ${w0}×${h0}를 ${W}×${H}로 ${o.mode === 'scale' ? '늘렸어요' : '맞췄어요'}`]);

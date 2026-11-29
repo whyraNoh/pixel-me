@@ -94,11 +94,41 @@ def load_json(path):
     text = open(path, encoding='utf-8-sig').read()
     m = re.search(r'```(?:json)?\s*(.*?)```', text, re.S)  # pasted AI answer with a code fence
     if m: text = m.group(1)
-    return json.loads(text[max(0, text.find('{')):])
+    a, b = text.find('{'), text.rfind('}')
+    if a >= 0 and b > a: text = text[a:b + 1]
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return json.loads(loose_json(text))
+
+
+def loose_json(s):
+    """AI answers are often not strict JSON: drop /* */ and // comments outside strings, and trailing commas."""
+    out, i, in_str = [], 0, False
+    while i < len(s):
+        c = s[i]
+        if in_str:
+            out.append(c)
+            if c == '\\':
+                out.append(s[i + 1:i + 2]); i += 2; continue
+            if c == '"': in_str = False
+            i += 1; continue
+        if c == '"':
+            in_str = True; out.append(c); i += 1; continue
+        if s.startswith('/*', i):
+            e = s.find('*/', i + 2); i = len(s) if e < 0 else e + 2; continue
+        if s.startswith('//', i):
+            e = s.find('\n', i); i = len(s) if e < 0 else e; continue
+        out.append(c); i += 1
+    return re.sub(r',(\s*[}\]])', r'\1', ''.join(out))
 
 def normalize(J):
     """-> (palette, sprites) where sprites = {name: {'frames': [[rows]], 'palette', 'tint', 'gold', 'ramp'}}."""
-    pal = dict(J.get('palette') or {})
+    pal = {}
+    for k, v in (J.get('palette') or {}).items():  # "transparent"/"none" makes that character see-through; other non-colours are dropped
+        if k == '.': continue
+        if re.fullmatch(r'#?([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})', str(v).strip()): pal[k] = v
+        elif re.search(r'transparent|none|clear|empty', str(v), re.I): pal[k] = '#00000000'
     ramp = J.get('gold_ramp') or J.get('gold_ramp_dark_to_light') or DEFAULT_GOLD
     out = {}
     def add(name, s, extra_pal=None):

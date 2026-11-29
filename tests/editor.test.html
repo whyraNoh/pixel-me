@@ -4,6 +4,13 @@ setTimeout(async () => {
   const wait = ms => new Promise(r => setTimeout(r, ms));
   try {
     ok('seeded: 1 folder, 2 projects', store.folders.length === 1 && store.projects.length === 2);
+    // loose AI answers: text around it, /* */ and // comments, trailing commas, "transparent" in the palette
+    const loose = 'Sure! Here it is:\n```json\n{ "palette": { ".": "transparent", "o": "#3a1a1a", /* outline */ "y": "#e7ba6a", // fur\n "q": "none" },\n "sprites": { "dog": { "w": 4, "h": 2, "rows": [ "oyyo", "qyyq", ], }, /* more later */ }\n}\n```\nHope that helps.';
+    const LJ = parseText(loose), LR = importDoc(LJ, { mode: 'crop', anchor: 'center' }, {});
+    ok('loose AI JSON parses (comments, trailing commas, text around)', LJ.sprites.dog.rows.length === 2 && LR.sprites.length === 1);
+    ok('"transparent"/"none" palette values become transparent', LR.sprites[0].layers[0].cels[0][1][0] === '.' && !LR.probs.some(p => p[0] === 'bad'));
+    let strictFail = false; try { JSON.parse('{"a": 1, /* x */ "b": 2,}'); } catch (e) { strictFail = true; }
+    ok('(strict JSON.parse would have failed)', strictFail);
     ok('folder card shown', document.querySelectorAll('#cards .card.folder').length === 1);
     document.querySelector('#cards .card.folder').click();
     ok('inside folder: 2 project cards', document.querySelectorAll('#cards .card:not(.new):not(.folder)').length === 2);
