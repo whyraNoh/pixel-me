@@ -1,0 +1,1860 @@
+<meta charset="utf-8">
+<title>pixel-me</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap">
+<style>
+@font-face { font-family: "Galmuri11"; src: url("fonts/Galmuri11.woff2") format("woff2"); font-weight: 400; font-display: swap }
+@font-face { font-family: "Galmuri11"; src: url("fonts/Galmuri11-Bold.woff2") format("woff2"); font-weight: 700; font-display: swap }
+/* Layout: a gallery of folders and projects; inside a project a workbench — tool rail, asset list, canvas with its option strip, palette and preview on the right, the layer x frame timeline underneath. */
+:root {
+  --field: #e6e9e1; --board: #f7f8f4; --furrow: #c9cfc2; --ink: #2a1e2a; --ink-soft: #6c6470;
+  --gold: #e0a82a; --gold-ink: #2a1e2a; --gold-wash: #f6e7b8; --danger: #b8402f;
+  --check-a: #ffffff; --check-b: #e3e6de; --shadow: #2a1e2a; --stage: #d9ddd3;
+  --f-ui: "Galmuri11", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --f-code: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --notch: polygon(0 3px, 3px 3px, 3px 0, calc(100% - 3px) 0, calc(100% - 3px) 3px, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 3px calc(100% - 3px), 0 calc(100% - 3px));
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --field: #19151c; --board: #241e28; --furrow: #3d3443; --ink: #efe8f0; --ink-soft: #a198a6;
+  --gold: #f6d24a; --gold-ink: #2a1e2a; --gold-wash: #3d3218; --danger: #ef7a66;
+  --check-a: #2e2833; --check-b: #26212b; --shadow: #000000; --stage: #120f14; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --field: #19151c; --board: #241e28; --furrow: #3d3443; --ink: #efe8f0; --ink-soft: #a198a6;
+  --gold: #f6d24a; --gold-ink: #2a1e2a; --gold-wash: #3d3218; --danger: #ef7a66;
+  --check-a: #2e2833; --check-b: #26212b; --shadow: #000000; --stage: #120f14; color-scheme: dark }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { height: 100% }
+body { background: var(--field); color: var(--ink); font: 12px/1.5 var(--f-ui); -webkit-font-smoothing: none;
+  padding-left: max(12px, env(safe-area-inset-left, 0px)); padding-right: max(12px, env(safe-area-inset-right, 0px)); padding-block: 10px }
+button, input, select, textarea { font: inherit; color: inherit }
+h1, h2, h3, p { margin: 0 }
+h2 { font-size: 12px; font-weight: 700 }
+.btn { background: var(--board); border: 2px solid var(--furrow); padding: 4px 9px; cursor: pointer; white-space: nowrap; clip-path: var(--notch); display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 30px }
+.btn:hover { border-color: var(--ink-soft) }
+.btn:focus-visible, .seg button:focus-visible, .sw:focus-visible, .card:focus-visible, .asset:focus-visible, .cel:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--gold) }
+.btn.gold, .btn.on { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); font-weight: 700 }
+.btn.ghost { background: transparent; border-color: transparent }
+.btn.ghost:hover { border-color: var(--furrow) }
+.btn.ghost.on { background: var(--gold); border-color: var(--gold) }
+.btn.danger { color: var(--danger) }
+.btn.sm { min-height: 24px; padding: 1px 6px }
+.btn[disabled] { opacity: .4; cursor: default }
+input[type=number], input[type=text], select { background: var(--board); border: 2px solid var(--furrow); padding: 3px 6px; min-height: 30px; clip-path: var(--notch); min-width: 0 }
+input[type=number] { width: 4.4em; font-variant-numeric: tabular-nums }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; border-color: var(--gold) }
+input[type=color] { width: 34px; height: 30px; padding: 2px; border: 2px solid var(--furrow); background: var(--board); clip-path: var(--notch); cursor: pointer }
+input[type=range] { accent-color: var(--gold); flex: 1; min-width: 90px }
+textarea { width: 100%; background: var(--board); border: 2px solid var(--furrow); padding: 8px; font: 11px/1.4 var(--f-code); resize: vertical }
+.ico { width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--m) center / 24px 24px no-repeat; mask: var(--m) center / 24px 24px no-repeat; flex: none }
+.hint { color: var(--ink-soft) }
+.row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-width: 0 }
+.seg { display: inline-flex; border: 2px solid var(--furrow); clip-path: var(--notch); background: var(--board); flex-wrap: wrap }
+.seg button { border: 0; background: transparent; padding: 4px 9px; cursor: pointer; min-height: 26px }
+.seg button + button { border-left: 2px solid var(--furrow) }
+.seg button.on { background: var(--gold); color: var(--gold-ink); font-weight: 700 }
+.switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap }
+.brand { font-size: 24px; font-weight: 700; line-height: 1; display: flex; align-items: center; gap: 8px; white-space: nowrap }
+.brand canvas { image-rendering: pixelated; width: 24px; height: 24px }
+.checker { background: repeating-conic-gradient(var(--check-b) 0 25%, var(--check-a) 0 50%) 0 0 / 10px 10px }
+canvas.px { image-rendering: pixelated }
+
+/* ---------- gallery ---------- */
+.gal { max-width: 1400px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; padding-bottom: 80px }
+.galbar { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap }
+.crumbs { display: flex; align-items: center; gap: 6px; font-size: 12px }
+.crumbs button { all: unset; cursor: pointer; color: var(--ink-soft) }
+.crumbs button:hover { color: var(--ink) }
+.crumbs b { font-size: 24px; line-height: 1 }
+.galbar .spacer { flex: 1 }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 22px 18px }
+.card { position: relative; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+.card .pic { aspect-ratio: 4 / 3; border: 2px solid var(--shadow); background: var(--board); display: grid; place-items: center; overflow: hidden; position: relative; clip-path: var(--notch) }
+.card .pic canvas { image-rendering: pixelated; max-width: 92%; max-height: 92% }
+.card .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.card .meta { color: var(--ink-soft); font-size: 11px }
+.card.folder .pic { background: var(--gold-wash); box-shadow: none; clip-path: none; border-radius: 0 }
+.card.folder .stack { position: relative }
+.card.folder .stack::before, .card.folder .stack::after { content: ""; position: absolute; inset: 0; border: 2px solid var(--shadow); background: var(--board); transform: translate(6px, -6px) }
+.card.folder .stack::after { transform: translate(3px, -3px) }
+.card.folder .stack .pic { position: relative; z-index: 1 }
+.card .tick { position: absolute; top: 8px; left: 8px; width: 20px; height: 20px; border: 2px solid var(--shadow); background: var(--board); z-index: 2 }
+.card.sel .tick { background: var(--gold) }
+.card.sel .pic { border-color: var(--gold); box-shadow: inset 0 0 0 3px var(--gold) }
+.card.new .pic { border-style: dashed; border-color: var(--furrow); color: var(--ink-soft); font-size: 28px; clip-path: none }
+.empty { padding: 40px 0; color: var(--ink-soft) }
+.selbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--field); padding: 8px 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; z-index: 15; clip-path: var(--notch); max-width: calc(100vw - 32px) }
+.selbar .btn { background: transparent; color: var(--field); border-color: color-mix(in srgb, var(--field) 35%, transparent) }
+.selbar .btn.danger { color: #ffb4a6 }
+.selbar select { background: var(--ink); color: var(--field); border-color: color-mix(in srgb, var(--field) 35%, transparent) }
+.store-note { color: var(--ink-soft); font-size: 11px }
+
+/* ---------- editor ---------- */
+.ed { height: 100%; display: grid; gap: 8px 10px; grid-template-columns: 50px 200px minmax(0, 1fr) 250px; grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas: "bar bar bar bar" "rail assets opts side" "rail assets stage side" "rail assets time side" }
+.bar { grid-area: bar; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap }
+.bar .grp { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0 }
+.bar .grp + .grp { padding-left: 12px; border-left: 2px solid var(--furrow) }
+.bar .spacer { flex: 1 }
+#projName { width: 10em; font-weight: 700 }
+#assetName { width: 9em }
+.rail { grid-area: rail; display: flex; flex-direction: column; gap: 3px; overflow: auto }
+.rail .btn { padding: 3px; min-height: 40px; position: relative }
+.rail hr { border: 0; border-top: 2px dashed var(--furrow); margin: 4px 3px; width: auto }
+.tip { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); background: var(--ink); color: var(--field); padding: 3px 8px; white-space: nowrap; pointer-events: none; opacity: 0; z-index: 30 }
+.rail .btn:hover .tip { opacity: 1 }
+.assets { grid-area: assets; display: flex; flex-direction: column; gap: 12px; overflow: auto; min-height: 0; padding-right: 2px }
+.assets section { display: flex; flex-direction: column; gap: 4px }
+.assets .head { display: flex; justify-content: space-between; align-items: center }
+.asset { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; align-items: center; padding: 4px 26px 4px 4px; border: 2px solid transparent; background: var(--board); cursor: pointer; clip-path: var(--notch); text-align: left; width: 100% }
+.asset.on { border-color: var(--gold); background: var(--gold-wash) }
+.asset .th { width: 40px; height: 40px; display: grid; place-items: center }
+.asset .th canvas { image-rendering: pixelated; max-width: 40px; max-height: 40px }
+.asset .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block }
+.asset small { display: block; color: var(--ink-soft); font-size: 11px }
+.asset .x { position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border: 0; background: transparent; color: var(--ink-soft); cursor: pointer; padding: 0; opacity: 0 }
+.asset:hover .x, .asset.on .x, .asset .x:focus-visible { opacity: 1 }
+@media (hover: none) { .asset .x { opacity: 1 } }
+.asset .x:hover { color: var(--danger) }
+.opts { grid-area: opts; display: flex; align-items: center; gap: 6px 12px; flex-wrap: wrap; min-height: 34px }
+.opts .grp { display: flex; align-items: center; gap: 5px }
+.opts .grp + .grp { padding-left: 12px; border-left: 2px solid var(--furrow) }
+.stage { grid-area: stage; position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column }
+.well { flex: 1; min-height: 0; background: var(--stage); overflow: auto; display: grid; place-items: center; padding: 24px; border: 2px solid var(--furrow) }
+#cv { image-rendering: pixelated; touch-action: none; cursor: crosshair; display: block; box-shadow: 4px 4px 0 var(--shadow) }
+#cv.hand { cursor: grab } #cv.move { cursor: move }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding-top: 4px }
+.status { display: flex; gap: 14px; color: var(--ink-soft); font-variant-numeric: tabular-nums; flex-wrap: wrap }
+.side { grid-area: side; display: flex; flex-direction: column; gap: 14px; overflow: auto; min-height: 0; padding-right: 2px }
+.side section { display: flex; flex-direction: column; gap: 6px }
+.side .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px }
+.swatches { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px }
+.sw { aspect-ratio: 1; border: 2px solid var(--shadow); padding: 0; cursor: pointer; clip-path: var(--notch); display: grid; place-items: end start; font-size: 11px; line-height: 1 }
+.sw span { background: var(--ink); color: var(--field); padding: 1px 3px; display: none }
+.sw.on { box-shadow: inset 0 0 0 2px var(--board), inset 0 0 0 4px var(--gold) }
+.sw.on span { display: block }
+.pvbox { padding: 8px; display: grid; place-items: center; overflow: auto; border: 2px solid var(--furrow); min-height: 90px }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px }
+.tilebtn { border: 2px solid var(--furrow); background: var(--board); padding: 3px; cursor: pointer; display: grid; place-items: center; aspect-ratio: 1; clip-path: var(--notch) }
+.tilebtn.on { border-color: var(--gold); background: var(--gold-wash) }
+.tilebtn canvas { image-rendering: pixelated; width: 100%; height: auto }
+details > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; font-weight: 700 }
+details > summary::after { content: "+"; color: var(--ink-soft) }
+details[open] > summary::after { content: "−" }
+details > div { margin-top: 8px; display: flex; flex-direction: column; gap: 8px }
+
+/* timeline: layers x frames */
+.time { grid-area: time; background: var(--board); border: 2px solid var(--furrow); display: flex; flex-direction: column; min-height: 0; max-height: 34vh }
+.tlbar { display: flex; align-items: center; gap: 6px 10px; padding: 5px 6px; border-bottom: 2px solid var(--furrow); flex-wrap: wrap }
+.tlbar .grp { display: flex; align-items: center; gap: 3px }
+.tlbar .grp + .grp { padding-left: 10px; border-left: 2px solid var(--furrow) }
+.tlgrid { overflow: auto; display: grid; align-content: start; min-height: 0 }
+.tlgrid > * { height: 30px; display: flex; align-items: center; border-bottom: 1px solid var(--furrow) }
+.tlh { color: var(--ink-soft); justify-content: center; font-variant-numeric: tabular-nums; position: sticky; top: 0; background: var(--board); z-index: 1; cursor: pointer; border: 0; border-bottom: 1px solid var(--furrow) }
+.tlh.on { color: var(--gold-ink); background: var(--gold); font-weight: 700 }
+.lname { gap: 4px; padding: 0 4px; position: sticky; left: 0; background: var(--board); z-index: 2 }
+.lname.on { background: var(--gold-wash) }
+.lname input { border: 0; background: transparent; min-height: 24px; padding: 0 4px; width: 100%; clip-path: none }
+.lname input:focus-visible { box-shadow: inset 0 0 0 2px var(--gold) }
+.eye { width: 24px; height: 24px; border: 0; background: transparent; cursor: pointer; padding: 0; display: grid; place-items: center; color: var(--ink) }
+.eye.off { color: var(--ink-soft); opacity: .45 }
+.cel { justify-content: center; cursor: pointer; border: 0; background: transparent; border-bottom: 1px solid var(--furrow); padding: 0 }
+.cel i { width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50% }
+.cel.full i { background: var(--ink) }
+.cel.cur { background: var(--gold-wash) }
+.cel.here { background: var(--gold) }
+.cel.here i { border-color: var(--gold-ink) }
+.cel.here.full i { background: var(--gold-ink) }
+.tlh.corner { cursor: default; justify-content: flex-start; padding-left: 6px; position: sticky; left: 0; z-index: 3 }
+
+/* dialogs and toast */
+dialog { border: 0; padding: 0; background: var(--board); color: var(--ink); width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 40px); overflow: auto; clip-path: var(--notch); box-shadow: 6px 6px 0 var(--shadow) }
+dialog.wide { width: min(1000px, calc(100vw - 32px)) }
+dialog::backdrop { background: color-mix(in srgb, #19151c 55%, transparent) }
+.dlg { padding: 16px; display: flex; flex-direction: column; gap: 14px }
+.dlg header { display: flex; justify-content: space-between; align-items: center }
+.dlg h3 { font-size: 24px; line-height: 1 }
+.field { display: flex; flex-direction: column; gap: 6px }
+.field > label, .field > .lab { font-weight: 700 }
+.presets { display: flex; gap: 5px; flex-wrap: wrap }
+.drop { border: 2px dashed var(--furrow); padding: 12px; color: var(--ink-soft); cursor: pointer }
+.drop.over { border-color: var(--gold); background: var(--gold-wash); color: var(--ink) }
+.probs { margin: 0; padding-left: 18px; max-height: 140px; overflow: auto }
+.probs li.bad { color: var(--danger) }
+.actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap }
+.libgrid { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; padding-right: 2px }
+.libcard { text-align: left; border: 2px solid var(--furrow); background: var(--board); padding: 8px; cursor: pointer; clip-path: var(--notch); display: flex; flex-direction: column; gap: 6px; width: 100% }
+.libcard.on { border-color: var(--gold); background: var(--gold-wash) }
+.libcard .by { color: var(--ink-soft) }
+.strip { display: flex; height: 18px; border: 2px solid var(--shadow) }
+.strip i { flex: 1 }
+.dirs { display: grid; grid-template-columns: repeat(3, 28px); gap: 3px; margin-top: 4px }
+.dirs button { width: 28px; height: 28px; padding: 0; border: 2px solid var(--furrow); background: var(--board); cursor: pointer; font-size: 13px }
+.dirs button.on { background: var(--gold); border-color: var(--gold); color: var(--gold-ink) }
+.dirs span { width: 28px; height: 28px; display: grid; place-items: center; color: var(--ink-soft) }
+.ramp { display: flex; gap: 3px }
+.ramp button { flex: 1; height: 28px; border: 2px solid var(--shadow); cursor: pointer; padding: 0; clip-path: var(--notch) }
+.ramp button.base { box-shadow: inset 0 0 0 2px var(--board) }
+.pngout img { image-rendering: pixelated; max-width: 100% }
+.pxgrid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 16px; align-items: start }
+.pxgrid > div { display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+#pxSrc { width: 100%; height: 400px; display: block; background: var(--stage); border: 2px solid var(--furrow); touch-action: none; cursor: grab }
+#pxSrc.pick { cursor: crosshair }
+.pxout { padding: 8px; border: 2px solid var(--furrow); display: grid; place-items: center; min-height: 220px }
+.pxempty { height: 400px; display: grid; place-items: center; text-align: center; padding: 24px }
+.toast { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--field); padding: 6px 6px 6px 14px; display: flex; align-items: center; gap: 12px; z-index: 40; clip-path: var(--notch); max-width: calc(100vw - 32px) }
+.toast .btn { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); min-height: 26px }
+
+@media (max-width: 1100px) { .ed { grid-template-columns: 50px 170px minmax(0, 1fr) 220px } }
+@media (max-width: 860px) {
+  body { padding-block: 10px 40px }
+  .ed { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-template-areas: "bar" "rail" "opts" "stage" "time" "side" "assets" }
+  .rail { flex-direction: row; overflow-x: auto }
+  .rail .btn { min-width: 40px }
+  .rail hr { border-top: 0; border-left: 2px dashed var(--furrow); margin: 3px 2px }
+  .tip { display: none }
+  .stage .well { height: 58vh; flex: none }
+  .time { max-height: 46vh }
+  .bar .grp + .grp { padding-left: 0; border-left: 0 }
+  .pxgrid { grid-template-columns: minmax(0, 1fr) }
+  #pxSrc, .pxempty { height: 320px }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+</style>
+
+<!-- ================= GALLERY ================= -->
+<div class="gal" id="gallery">
+  <div class="galbar">
+    <h1 class="brand"><canvas class="logo" width="12" height="12" aria-hidden="true"></canvas>pixel-me</h1>
+    <nav class="crumbs" id="crumbs" aria-label="위치"></nav>
+    <div class="spacer"></div>
+    <div class="row">
+      <button class="btn" id="gSelect">고르기</button>
+      <button class="btn" id="gNewFolder">새 폴더</button>
+      <button class="btn" id="gImport">가져오기</button>
+      <button class="btn" id="gBackup">전체 백업</button>
+      <button class="btn gold" id="gNewProject">새 프로젝트</button>
+    </div>
+  </div>
+  <div class="row" id="folderTools" hidden>
+    <button class="btn" id="fRename">폴더 이름 바꾸기</button>
+    <button class="btn danger" id="fDelete">폴더 풀기</button>
+    <span class="hint">폴더를 풀면 안의 프로젝트는 갤러리로 나와요</span>
+  </div>
+  <div class="cards" id="cards"></div>
+  <p class="store-note" id="storeNote"></p>
+  <div class="selbar" id="selbar" hidden>
+    <span id="selCount"></span>
+    <select id="selMove" aria-label="폴더로 옮기기"></select>
+    <button class="btn" id="selExport">내보내기</button>
+    <button class="btn danger" id="selDel">삭제</button>
+    <button class="btn" id="selDone">그만 고르기</button>
+  </div>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div class="ed" id="editor" hidden>
+  <header class="bar">
+    <div class="grp">
+      <button class="btn" id="toGallery" title="갤러리로">갤러리</button>
+      <input id="projName" type="text" aria-label="프로젝트 이름" spellcheck="false">
+    </div>
+    <div class="grp" aria-label="지금 에셋">
+      <input id="assetName" type="text" aria-label="에셋 이름" spellcheck="false">
+      <button class="btn" id="sizeBtn" title="크기 바꾸기"></button>
+      <button class="btn" id="dupAsset">복제</button>
+    </div>
+    <div class="grp">
+      <button class="btn ghost" id="undoBtn" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기"><span class="ico" data-i="undo"></span></button>
+      <button class="btn ghost" id="redoBtn" title="다시 (Ctrl+Y)" aria-label="다시"><span class="ico" data-i="redo"></span></button>
+    </div>
+    <div class="spacer"></div>
+    <div class="grp">
+      <button class="btn" id="openImport">가져오기</button>
+      <button class="btn" id="openPx">사진 픽셀화</button>
+      <button class="btn gold" id="openExport">내보내기</button>
+    </div>
+  </header>
+
+  <nav class="rail" id="rail" aria-label="도구">
+    <button class="btn" data-tool="pen" aria-label="펜"><span class="ico" data-i="pen"></span><span class="tip">펜 B · 맵에서는 타일 찍기</span></button>
+    <button class="btn" data-tool="eraser" aria-label="지우개"><span class="ico" data-i="eraser"></span><span class="tip">지우개 E · 오른쪽 클릭도 지우개</span></button>
+    <button class="btn" data-tool="fill" aria-label="채우기"><span class="ico" data-i="fill"></span><span class="tip">채우기 G</span></button>
+    <button class="btn" data-tool="shade" data-only="sprite" aria-label="명암 붓"><span class="ico" data-i="shade"></span><span class="tip">명암 붓 S · 칠한 픽셀을 한 단계 어둡게나 밝게</span></button>
+    <button class="btn" data-tool="picker" aria-label="스포이드"><span class="ico" data-i="picker"></span><span class="tip">스포이드 I</span></button>
+    <button class="btn" data-tool="line" data-only="sprite" aria-label="선"><span class="ico" data-i="line"></span><span class="tip">선 L</span></button>
+    <button class="btn" data-tool="rect" aria-label="사각형"><span class="ico" data-i="rect"></span><span class="tip">사각형 U</span></button>
+    <button class="btn" data-tool="ellipse" data-only="sprite" aria-label="원"><span class="ico" data-i="ellipse"></span><span class="tip">원 O</span></button>
+    <button class="btn" data-tool="select" data-only="sprite" aria-label="영역 선택"><span class="ico" data-i="select"></span><span class="tip">영역 선택 M · 해제 Esc</span></button>
+    <button class="btn" data-tool="move" data-only="sprite" aria-label="이동"><span class="ico" data-i="move"></span><span class="tip">이동 V · 선택 영역이나 레이어 전체</span></button>
+    <button class="btn" data-tool="hand" aria-label="화면 이동"><span class="ico" data-i="hand"></span><span class="tip">화면 이동 H · Space 누른 채 드래그</span></button>
+    <hr>
+    <button class="btn ghost" id="gridBtn" aria-label="격자" aria-pressed="true"><span class="ico" data-i="grid"></span><span class="tip">격자</span></button>
+    <button class="btn ghost" id="bgBtn" aria-label="배경 바꾸기"><span class="ico" data-i="bg"></span><span class="tip" id="bgTip">배경: 체크</span></button>
+  </nav>
+
+  <aside class="assets" aria-label="에셋">
+    <section>
+      <div class="head"><h2>스프라이트 <span class="hint" id="nSprites"></span></h2><button class="btn sm" id="addSprite" title="새 스프라이트">+</button></div>
+      <div id="spriteList"></div>
+    </section>
+    <section>
+      <div class="head"><h2>맵 <span class="hint" id="nMaps"></span></h2><button class="btn sm" id="addMap" title="새 맵">+</button></div>
+      <div id="mapList"></div>
+    </section>
+  </aside>
+
+  <div class="opts" id="opts"></div>
+
+  <main class="stage">
+    <div class="well" id="well"><canvas id="cv" width="32" height="32"></canvas></div>
+    <div class="foot">
+      <div class="status" id="status"></div>
+      <div class="row">
+        <button class="btn ghost" id="zOut" aria-label="축소">−</button>
+        <output id="zVal"></output>
+        <button class="btn ghost" id="zIn" aria-label="확대">+</button>
+        <button class="btn ghost" id="zFit">화면에 맞춤</button>
+      </div>
+    </div>
+  </main>
+
+  <section class="time" id="time" aria-label="타임라인"></section>
+
+  <aside class="side">
+    <section id="palSec" aria-labelledby="drawH">
+      <div class="head"><h2 id="drawH">그리는 팔레트</h2><div class="row"><button class="btn sm" id="libBtn">라이브러리</button><button class="btn sm ghost" id="swManageBtn" aria-expanded="false">관리</button></div></div>
+      <select id="swSel" aria-label="그리는 팔레트 고르기"></select>
+      <div class="swatches" id="drawSw"></div>
+      <div class="row">
+        <input id="dcol" type="color" value="#d54a5c" aria-label="넣을 색">
+        <button class="btn sm" id="swAdd">색 넣기</button>
+        <button class="btn sm" id="swRemove" title="JSON 팔레트에서 고른 색을 이 그리는 팔레트에서 빼요">고른 색 빼기</button>
+      </div>
+      <div class="row" id="swManage" hidden>
+        <select id="swNew" aria-label="그리는 팔레트 추가"></select>
+        <button class="btn sm" id="swRename">이름</button>
+        <button class="btn sm danger" id="swDelete">삭제</button>
+      </div>
+      <p class="hint">색을 누르면 JSON 팔레트에서 그 색의 글자를 찾아 써요. 없으면 새 글자를 만들어요.</p>
+    </section>
+    <details id="shadeSec" open>
+      <summary>명암 도우미</summary>
+      <div>
+        <div class="field"><span class="lab">명암 단계 만들기</span>
+          <div class="row"><input id="rampBase" type="color" value="#d54a5c" aria-label="기준 색"><button class="btn sm" id="rampFromCur">고른 색으로</button></div>
+          <div class="row">
+            <span class="hint">어둡게</span><button class="btn sm" id="rDm" aria-label="어두운 단계 줄이기">−</button><b id="rDv">2</b><button class="btn sm" id="rDp" aria-label="어두운 단계 늘리기">+</button>
+            <span class="hint">밝게</span><button class="btn sm" id="rLm" aria-label="밝은 단계 줄이기">−</button><b id="rLv">1</b><button class="btn sm" id="rLp" aria-label="밝은 단계 늘리기">+</button>
+          </div>
+          <div class="row"><span class="hint">색조 이동</span><input id="rHue" type="range" min="0" max="40" value="14" aria-label="색조 이동"><output id="rHueV">14°</output></div>
+          <div class="ramp" id="rampOut"></div>
+          <div class="row"><button class="btn sm gold" id="rampAdd">그리는 팔레트에 넣기</button></div>
+          <p class="hint">그림자는 파랑·보라 쪽으로, 밝은 곳은 노랑 쪽으로 색이 살짝 돌아가요. 색을 누르면 그 색으로 바로 그려요.</p>
+        </div>
+        <div class="field"><span class="lab">자동 명암</span>
+          <div class="row" style="align-items:flex-start;gap:12px">
+            <div><span class="hint">빛 방향</span><div class="dirs" id="dirs"></div></div>
+            <div class="field">
+              <div class="row"><span class="hint">그림자 두께</span><button class="btn sm" id="swM" aria-label="그림자 얇게">−</button><b id="swV">1</b><button class="btn sm" id="swP" aria-label="그림자 두껍게">+</button></div>
+              <label class="switch"><input id="asHi" type="checkbox" checked> 밝은 테두리</label>
+              <label class="switch"><input id="asOut" type="checkbox"> 외곽선 추가</label>
+              <div class="row"><input id="asOutCol" type="color" value="#523c3c" aria-label="외곽선 색"><span class="hint">외곽선 색</span></div>
+            </div>
+          </div>
+          <div class="row"><button class="btn sm" id="asStart">미리보기</button><button class="btn sm gold" id="asApply" hidden>적용</button><button class="btn sm" id="asCancel" hidden>취소</button></div>
+          <p class="hint">지금 레이어에 빛 반대쪽 가장자리는 그림자, 빛 쪽 가장자리는 밝은 테두리를 넣어요. 선택 영역이 있으면 그 안만 바꿔요. 외곽선 색 픽셀은 그대로 둬요.</p>
+        </div>
+      </div>
+    </details>
+    <section id="jsonSec" aria-labelledby="jsonH">
+      <div class="head"><h2 id="jsonH">JSON 팔레트</h2><span class="hint" id="curCh"></span></div>
+      <div class="row"><div class="seg" id="themeSeg" aria-label="테마"></div></div>
+      <div class="row">
+        <button class="btn sm" id="thAdd" title="지금 테마를 복사해서 새 테마를 만들어요">테마 추가</button>
+        <button class="btn sm" id="thRename">이름</button>
+        <button class="btn sm danger" id="thDelete">삭제</button>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <div class="row">
+        <input id="pcol" type="color" aria-label="고른 글자의 색 (이 테마)">
+        <input id="pch" type="text" maxlength="1" style="width:2.6em;text-align:center" aria-label="고른 색의 글자">
+        <button class="btn sm ghost" id="cleanPal" title="그림에 안 쓰는 글자를 모든 테마에서 지워요">정리</button>
+      </div>
+      <p class="hint">글자는 모든 테마가 같이 써요. 색을 바꾸면 지금 테마에서만 바뀌어요.</p>
+    </section>
+    <section id="tileSec" hidden>
+      <div class="head"><h2>타일</h2><span class="hint" id="tileInfo"></span></div>
+      <div class="tiles" id="tilePick"></div>
+      <p class="hint" id="tileHint"></p>
+    </section>
+    <section>
+      <div class="head"><h2>미리보기</h2><div class="seg" data-seg="pvScale"><button type="button" data-v="1">1배</button><button type="button" data-v="2" class="on">2배</button><button type="button" data-v="4">4배</button></div></div>
+      <div class="pvbox checker"><canvas id="pv" class="px" width="1" height="1"></canvas></div>
+    </section>
+    <details id="fxSec">
+      <summary>색 효과</summary>
+      <div>
+        <label class="switch"><input id="gold" type="checkbox"> 황금으로 보기 (외곽선 o는 그대로)</label>
+        <div class="row"><input id="tint" type="color" value="#4aa04a" aria-label="x 글자 색"><span class="hint">x 글자 색, X는 30% 어둡게</span></div>
+      </div>
+    </details>
+  </aside>
+</div>
+
+<!-- ================= DIALOGS ================= -->
+<dialog id="dlgName"><form class="dlg" method="dialog" id="nameForm">
+  <header><h3 id="nameTitle">이름</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <input id="nameIn" type="text" spellcheck="false" aria-label="이름">
+  <div class="actions"><button class="btn gold" id="nameOk">확인</button></div>
+</form></dialog>
+
+<dialog id="dlgProject"><form class="dlg" method="dialog" id="projForm">
+  <header><h3>새 프로젝트</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="field"><label for="npName">이름</label><input id="npName" type="text" placeholder="예: 아이템 아이콘" spellcheck="false"></div>
+  <div class="field"><span class="lab">첫 캔버스 크기</span>
+    <div class="presets" data-presets="np"></div>
+    <div class="row"><input id="npW" type="number" min="1" max="256" value="32" aria-label="가로 픽셀"> × <input id="npH" type="number" min="1" max="256" value="32" aria-label="세로 픽셀"> <span class="hint">픽셀</span></div>
+  </div>
+  <div class="field"><label for="npFolder">폴더</label><select id="npFolder"></select></div>
+  <div class="actions"><button class="btn gold">만들기</button></div>
+</form></dialog>
+
+<dialog id="dlgSprite"><form class="dlg" method="dialog" id="spForm">
+  <header><h3>새 스프라이트</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="field"><span class="lab">크기</span>
+    <div class="presets" data-presets="ns"></div>
+    <div class="row"><input id="nsW" type="number" min="1" max="256" value="32" aria-label="가로 픽셀"> × <input id="nsH" type="number" min="1" max="256" value="32" aria-label="세로 픽셀"> <span class="hint">픽셀</span></div>
+  </div>
+  <div class="field"><label for="nsName">이름</label><input id="nsName" type="text" placeholder="예: carrot_icon" spellcheck="false"></div>
+  <div class="actions"><button class="btn gold">만들기</button></div>
+</form></dialog>
+
+<dialog id="dlgMap"><form class="dlg" method="dialog" id="mapForm">
+  <header><h3>새 맵</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="field"><span class="lab">타일 크기</span>
+    <div class="presets" id="nmTilePresets"></div>
+    <div class="row"><input id="nmTW" type="number" min="1" max="256" value="16" aria-label="타일 가로"> × <input id="nmTH" type="number" min="1" max="256" value="16" aria-label="타일 세로"> <span class="hint">이 크기의 스프라이트가 타일이 돼요</span></div>
+  </div>
+  <div class="field"><span class="lab">맵 크기</span>
+    <div class="row"><input id="nmC" type="number" min="1" max="200" value="16" aria-label="가로 칸"> × <input id="nmR" type="number" min="1" max="200" value="12" aria-label="세로 칸"> <span class="hint">칸</span></div>
+  </div>
+  <div class="field"><label for="nmName">이름</label><input id="nmName" type="text" placeholder="예: farm_map" spellcheck="false"></div>
+  <div class="actions"><button class="btn gold">만들기</button></div>
+</form></dialog>
+
+<dialog id="dlgSize"><form class="dlg" method="dialog" id="sizeForm">
+  <header><h3 id="sizeTitle">크기 바꾸기</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="field"><span class="lab" id="sizeLab">새 크기</span>
+    <div class="row"><input id="rsW" type="number" min="1" max="256" aria-label="가로"> × <input id="rsH" type="number" min="1" max="256" aria-label="세로"> <span class="hint" id="rsNow"></span></div>
+  </div>
+  <div class="field" id="rsModeF"><span class="lab">방법</span><div class="seg" data-seg="rsMode"><button type="button" data-v="crop" class="on">자르기 · 채우기</button><button type="button" data-v="scale">늘리기 · 줄이기</button></div></div>
+  <div class="field"><span class="lab">기준</span><div class="seg" data-seg="rsAnchor"><button type="button" data-v="center" class="on">가운데</button><button type="button" data-v="bottom">아래 가운데</button><button type="button" data-v="topleft">왼쪽 위</button></div></div>
+  <div class="actions"><button class="btn gold">크기 바꾸기</button></div>
+</form></dialog>
+
+<dialog id="dlgImport"><div class="dlg">
+  <header><h3>가져오기</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="field"><label for="inp">JSON 붙여넣기</label>
+    <textarea id="inp" rows="7" spellcheck="false" placeholder='AI 답변, 스프라이트 JSON, 프로젝트 JSON 모두 돼요&#10;{"palette":{"o":"#2a1e2a"},"sprites":{"carrot":{"rows":["..o..", ...]}}}'></textarea>
+    <div class="drop" id="drop" tabindex="0" role="button">또는 .json · .txt · .png 파일을 여기에 놓거나 눌러서 고르기</div>
+    <input id="file" type="file" accept=".json,.txt,.png,image/png" hidden>
+  </div>
+  <div class="field" id="impSizeF"><span class="lab">픽셀 크기</span>
+    <div class="row"><label class="switch"><input id="impKeep" type="checkbox" checked> 원래 크기 그대로</label></div>
+    <div class="row" id="impSizeRow" hidden><input id="iw" type="number" min="1" max="256" value="32" aria-label="가로 픽셀"> × <input id="ih" type="number" min="1" max="256" value="32" aria-label="세로 픽셀">
+      <div class="seg" data-seg="impMode"><button type="button" data-v="crop" class="on">자르기 · 채우기</button><button type="button" data-v="scale">늘리기</button></div>
+      <div class="seg" data-seg="impAnchor"><button type="button" data-v="center" class="on">가운데</button><button type="button" data-v="bottom">아래</button><button type="button" data-v="topleft">왼쪽 위</button></div>
+    </div>
+    <p class="hint">PNG는 이 크기 칸으로 잘라서 칸마다 스프라이트가 돼요.</p>
+    <div class="row"><label class="switch"><input id="useKey" type="checkbox" checked> PNG 배경색을 투명으로</label><input id="keyCol" type="color" value="#ff00ff" aria-label="투명으로 만들 배경색"></div>
+  </div>
+  <ul class="probs" id="probs"></ul>
+  <div class="actions" id="impActions">
+    <button class="btn" type="button" id="impNewProj">새 프로젝트로</button>
+    <button class="btn gold" type="button" id="impAdd">이 프로젝트에 추가</button>
+  </div>
+</div></dialog>
+
+<dialog id="dlgExport"><div class="dlg">
+  <header><h3>내보내기</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="field"><span class="lab">무엇을</span><div class="seg" data-seg="expWhat"><button type="button" data-v="one" class="on" id="expOneBtn">이 에셋</button><button type="button" data-v="all">프로젝트 전체</button></div>
+    <p class="hint" id="expHint"></p></div>
+  <div class="field" id="aiF"><label for="aiReq">AI에게 부탁할 말 <span class="hint">(AI 프롬프트에만 붙어요)</span></label>
+    <input id="aiReq" type="text" placeholder="예: 잎을 3갈래로, 몸통을 조금 더 통통하게" spellcheck="false"></div>
+  <div class="row">
+    <button class="btn gold" type="button" id="cpAI">AI 프롬프트 복사</button>
+    <button class="btn" type="button" id="cpJSON">JSON 복사</button>
+    <button class="btn" type="button" id="dlJSON" data-dl>JSON 파일로 저장</button>
+  </div>
+  <textarea id="out" rows="6" readonly aria-label="복사한 내용"></textarea>
+  <div class="field"><span class="lab">PNG</span>
+    <div class="row"><div class="seg" data-seg="pngScale"><button type="button" data-v="1">1배</button><button type="button" data-v="2">2배</button><button type="button" data-v="4" class="on">4배</button><button type="button" data-v="8">8배</button></div>
+      <button class="btn" type="button" id="pngShow">PNG 보기</button><button class="btn" type="button" id="dlPNG" data-dl>PNG 파일로 저장</button></div>
+    <p class="hint">스프라이트는 프레임을 옆으로 이어 붙이고, 프로젝트 전체는 모든 스프라이트를 한 장에 모아요.</p>
+    <div class="pngout" id="pngOut"></div>
+  </div>
+</div></dialog>
+
+<dialog id="dlgPx" class="wide"><div class="dlg">
+  <header><h3>사진 픽셀화</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="pxgrid">
+    <div>
+      <div class="drop pxempty" id="pxDrop" tabindex="0" role="button">사진을 여기에 놓거나 눌러서 고르세요<br>jpg · png · webp</div>
+      <canvas id="pxSrc" hidden aria-label="사진과 자를 영역"></canvas>
+      <input id="pxFile" type="file" accept="image/*" hidden>
+      <div class="row" id="pxViewBar" hidden>
+        <button class="btn ghost" type="button" id="pxZOut" aria-label="축소">−</button>
+        <button class="btn ghost" type="button" id="pxZFit">사진 전체</button>
+        <button class="btn ghost" type="button" id="pxZIn" aria-label="확대">+</button>
+        <button class="btn ghost" type="button" id="pxFull">영역 다시 잡기</button>
+        <button class="btn ghost" type="button" id="pxOther">다른 사진</button>
+      </div>
+      <p class="hint">박스 안 드래그: 영역 이동. 모서리 드래그: 영역 크기. 바깥 드래그: 화면 이동. 휠: 확대·축소.</p>
+    </div>
+    <div>
+      <div class="field"><span class="lab">결과 크기</span>
+        <div class="seg" data-seg="pxFit"><button type="button" data-v="area" class="on">영역에 맞춰 크기 정하기</button><button type="button" data-v="size">크기에 맞춰 영역 고정</button></div>
+        <div id="pxAreaBox" class="field">
+          <div class="row"><span class="hint">긴 변</span><input id="pxL" type="number" min="2" max="256" value="32" aria-label="긴 변 픽셀"><span class="hint">픽셀이면</span><b id="pxDims">32×32</b></div>
+          <div class="presets" id="pxRec" aria-label="추천 크기"></div>
+        </div>
+        <div id="pxSizeBox" class="field" hidden>
+          <div class="row"><input id="pxW" type="number" min="1" max="256" value="32" aria-label="가로 픽셀"> × <input id="pxH" type="number" min="1" max="256" value="32" aria-label="세로 픽셀"><span class="hint">영역이 이 비율로 고정돼요</span></div>
+          <div class="presets" id="pxPresets"></div>
+        </div>
+      </div>
+      <div class="field"><span class="lab">색</span>
+        <div class="seg" data-seg="pxPal"><button type="button" data-v="auto" class="on">자동으로 줄이기</button><button type="button" data-v="doc">지금 팔레트에 맞추기</button></div>
+        <div class="row" id="pxNRow"><input id="pxN" type="range" min="2" max="32" value="12" aria-label="색 개수"><output id="pxNVal">12색</output></div>
+      </div>
+      <div class="field"><span class="lab">배경 투명</span>
+        <div class="row"><label class="switch"><input id="pxKeyOn" type="checkbox"> 이 색을 투명으로</label><input id="pxKey" type="color" value="#ffffff" aria-label="투명으로 만들 색"><button class="btn" type="button" id="pxPick">사진에서 찍기</button></div>
+        <div class="row"><span class="hint">비슷한 정도</span><input id="pxTol" type="range" min="0" max="160" value="40" aria-label="비슷한 정도"><output id="pxTolVal">40</output></div>
+      </div>
+      <div class="pxout checker"><canvas id="pxOut" class="px" width="1" height="1" aria-label="픽셀화 결과"></canvas></div>
+      <p class="hint" id="pxInfo">사진을 넣으면 결과가 여기에 나와요.</p>
+      <div class="actions">
+        <button class="btn" type="button" id="pxCopy" disabled>JSON 복사</button>
+        <button class="btn gold" type="button" id="pxMake" disabled>스프라이트로 넣기</button>
+      </div>
+    </div>
+  </div>
+</div></dialog>
+
+<dialog id="dlgLib"><div class="dlg">
+  <header><h3>팔레트 라이브러리</h3><button class="btn ghost" type="button" data-close aria-label="닫기">✕</button></header>
+  <div class="row">
+    <button class="btn" type="button" id="libLoad">파일 불러오기</button>
+    <button class="btn" type="button" id="libSaveCur">지금 그리는 팔레트 저장</button>
+    <input id="libFile" type="file" accept=".hex,.gpl,.pal,.txt,.json,.png,image/png" hidden>
+  </div>
+  <p class="hint">.hex(Lospec) · .gpl(GIMP) · .pal · .txt(Paint.NET) · .json · .png(쓰인 색을 뽑아요). 아래 칸에 붙여넣어도 돼요.</p>
+  <div class="row"><input id="libPaste" type="text" placeholder="#523c3c #d54a5c ... 처럼 붙여넣기" spellcheck="false" style="flex:1"><button class="btn sm" type="button" id="libPasteBtn">불러오기</button></div>
+  <div class="libgrid" id="libGrid"></div>
+  <div class="row" id="libActs">
+    <button class="btn gold" type="button" id="libUse">이 프로젝트에 넣기</button>
+    <button class="btn" type="button" id="libHex">.hex 복사</button>
+    <button class="btn" type="button" id="libGpl">.gpl 복사</button>
+    <button class="btn" type="button" id="libDl" data-dl>.hex 파일로 저장</button>
+    <button class="btn danger" type="button" id="libDel">삭제</button>
+  </div>
+  <textarea id="libOut" rows="4" readonly aria-label="복사한 팔레트" hidden></textarea>
+</div></dialog>
+
+<div class="toast" id="toast" hidden role="status"><span id="toastMsg"></span><button class="btn" id="toastUndo">되돌리기</button></div>
+
+<script>
+const SAMPLE = __SAMPLE__;
+// ===================================================================================== utils
+const GOLD = ['#a8741a', '#e0a82a', '#f6d24a', '#fff2a0'];
+const POOL = 'abcdefghijklmnpqrstuvwyzABCDEFGHIJKLMNOPQRSTUVWYZ0123456789#$%&*+=?@^~';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const norm = h => { h = String(h).trim().toLowerCase(); if (!h.startsWith('#')) h = '#' + h; if (h.length === 4) h = '#' + [...h.slice(1)].map(c => c + c).join(''); return h.slice(0, 7); };
+const hexRgb = h => { const n = parseInt(norm(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgbHex = (r, g, b) => '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+const shade = (h, f) => rgbHex(...hexRgb(h).map(v => v * f));
+const goldOf = h => { const [r, g, b] = hexRgb(h); return GOLD[Math.min(3, Math.floor((r * .3 + g * .59 + b * .11) / 255 * 4))]; };
+const blank = (w, h) => Array.from({ length: h }, () => Array(w).fill('.'));
+const cloneG = g => g.map(r => r.slice());
+const freeChar = pal => [...POOL].find(c => !(c in pal));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const seg = name => document.querySelector(`[data-seg="${name}"] .on`)?.dataset.v;
+$$('.seg').forEach(s => s.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !s.contains(b)) return; s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }));
+const framed = (() => { try { return window.top !== window; } catch (e) { return true; } })();
+$$('[data-dl]').forEach(b => b.hidden = framed); // a viewer frame blocks downloads; the local file can save
+function download(name, data, type) {
+  const a = el('a'); a.download = name;
+  a.href = data.startsWith('data:') ? data : URL.createObjectURL(new Blob([data], { type: type || 'application/json' }));
+  document.body.append(a); a.click(); a.remove();
+}
+function fit(g, W, H, mode, anchor) {
+  const h = g.length, w = Math.max(0, ...g.map(r => r.length));
+  if (mode === 'scale' && w && h) return blank(W, H).map((r, y) => r.map((_, x) => g[Math.floor(y * h / H)][Math.floor(x * w / W)] ?? '.'));
+  const ox = anchor === 'topleft' ? 0 : Math.floor((W - w) / 2);
+  const oy = anchor === 'topleft' ? 0 : anchor === 'bottom' ? H - h : Math.floor((H - h) / 2);
+  const out = blank(W, H);
+  g.forEach((r, y) => r.forEach((c, x) => { const X = x + ox, Y = y + oy; if (X >= 0 && X < W && Y >= 0 && Y < H) out[Y][X] = c; }));
+  return out;
+}
+const ICONS = {
+  pen: ['.........##.', '........#..#', '.......#..#.', '......#..#..', '.....#..#...', '....#..#....', '...#..#.....', '..#..#......', '.##.#.......', '.#.#........', '.##.........'],
+  eraser: ['............', '.......###..', '......#...#.', '.....#.....#', '....##....#.', '...#.##..#..', '..#...###...', '.#.....#....', '#.....#.....', '.#...#......', '..###..#####'],
+  fill: ['....#.......', '...#.#......', '..#...#.....', '.#.....#....', '#.......#...', '##.....#.#..', '###...#..#..', '.###.#...##.', '..###....##.', '...#......#.'],
+  picker: ['.........##.', '........####', '.......####.', '......#.##..', '.....#.#....', '....#.#.....', '...#.#......', '..#.#.......', '.#.#........', '.##.........', '#...........'],
+  line: ['..........##', '.........##.', '........##..', '.......##...', '......##....', '.....##.....', '....##......', '...##.......', '..##........', '.##.........', '##..........'],
+  rect: ['............', '############', '#..........#', '#..........#', '#..........#', '#..........#', '#..........#', '#..........#', '#..........#', '############'],
+  ellipse: ['............', '....####....', '..##....##..', '.#........#.', '#..........#', '#..........#', '#..........#', '#..........#', '.#........#.', '..##....##..', '....####....'],
+  select: ['##.##.##.##.', '#..........#', '............', '#..........#', '#..........#', '............', '#..........#', '#..........#', '............', '#..........#', '##.##.##.##.'],
+  move: ['.....##.....', '....####....', '.....##.....', '.#...##...#.', '############', '############', '.#...##...#.', '.....##.....', '....####....', '.....##.....'],
+  hand: ['.....##.....', '....#..###..', '....#..#..#.', '.##.#..#..#.', '#..##..#..#.', '#...#.....#.', '.#........#.', '..#.......#.', '..#......#..', '...#.....#..', '....#####...'],
+  grid: ['############', '#...#...#..#', '#...#...#..#', '#...#...#..#', '############', '#...#...#..#', '#...#...#..#', '#...#...#..#', '############', '#...#...#..#', '############'],
+  bg: ['############', '#.#.#.######', '##.#.#######', '#.#.#.######', '##.#.#######', '#.#.#.######', '############', '#.#.#.#.#.##', '##.#.#.#.#.#', '#.#.#.#.#.##', '############'],
+  undo: ['............', '...#........', '..##........', '.#########..', '..##......#.', '...#.......#', '...........#', '...........#', '..........#.', '..######.#..'],
+  redo: ['............', '........#...', '........##..', '..#########.', '.#......##..', '#.......#...', '#...........', '#...........', '.#..........', '..#.######..'],
+  eye: ['............', '............', '....####....', '..##....##..', '.#...##...#.', '#...####...#', '.#...##...#.', '..##....##..', '....####....'],
+  shade: ['....####....', '..##..####..', '.#...######.', '.#..#######.', '#..#########', '#.##########', '#.##########', '#.##########', '.#.#######..', '..#.####.#..', '....####....'],
+  eyeoff: ['............', '..........#.', '....####.#..', '..##....#...', '.#.....#..#.', '#.....#....#', '.#...#....#.', '..##.....##.', '...#.####...', '..#.........'],
+};
+function iconURL(rows) { const c = el('canvas'); c.width = c.height = 12; const g = c.getContext('2d'); rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '#') g.fillRect(x, y, 1, 1); })); return `url(${c.toDataURL()})`; }
+const ICON_URL = Object.fromEntries(Object.entries(ICONS).map(([k, v]) => [k, iconURL(v)]));
+const ico = name => { const s = el('span', 'ico'); s.style.setProperty('--m', ICON_URL[name]); return s; };
+$$('.ico[data-i]').forEach(e => e.style.setProperty('--m', ICON_URL[e.dataset.i]));
+$$('.logo').forEach(c => { const g = c.getContext('2d'); const rows = ['......bg....', '.....bgg....', '..oooboooo..', '.okkkkkkkro.', 'okpkkkkkkrro', 'okpkkkkkkrro', 'okkkkkkkrrRo', 'okkkkkkkrrRo', '.okkkkkrrRo.', '..oooooooo..']; const P = { o: '#523c3c', k: '#d54a5c', r: '#b8404e', R: '#8e2f45', p: '#fbb4ac', b: '#7a5a4c', g: '#86c46e' }; rows.forEach((r, y) => [...r].forEach((ch, x) => { if (P[ch]) { g.fillStyle = P[ch]; g.fillRect(x, y + 1, 1, 1); } })); });
+
+// ===================================================================================== storage
+const mem = {};
+const ls = {
+  get(k) { try { const v = localStorage.getItem(k); return v ?? mem[k] ?? null; } catch (e) { return mem[k] ?? null; } },
+  set(k, v) { mem[k] = v; try { localStorage.setItem(k, v); return true; } catch (e) { toast('브라우저 저장 공간이 가득 찼어요. 안 쓰는 프로젝트를 내보낸 뒤 지워 주세요.'); return false; } },
+  del(k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} },
+};
+const IDX = 'pj.index', PK = id => 'pj.p.' + id;
+let store = { folders: [], projects: [] };
+const saveIndex = () => ls.set(IDX, JSON.stringify(store));
+// project on disk: rows as strings; in memory: grids of chars
+// Two kinds of palette. JSON palette = character -> colour, saved in the data; it has themes (same characters,
+// different colours, for palette swaps) and P.palette is always the active theme's colours.
+// Drawing palettes = lists of colours to pick from; picking one finds or makes its character.
+const DRAW_PRESETS = {
+  'Pastel Farm 28': ['#523c3c', '#353c4a', '#5e4660', '#78b878', '#9cd49a', '#c6ecbc', '#5ea05e', '#86c46e', '#b6e08e', '#ebcfb0', '#cfa888', '#a07a66', '#7a5a4c', '#c8a890', '#ebd8c0', '#fbf0e2', '#6a9cc8', '#9cc8e8', '#d4ecf8', '#b8404e', '#d54a5c', '#fbb4ac', '#d99a2a', '#f2c24e', '#fde6a0', '#d494b5', '#f0b8cc', '#fbe0ea'],
+  'PICO-8': ['#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8', '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'],
+};
+const defaultSwatches = pal => [{ name: '이 프로젝트 색', colors: [...new Set(Object.values(pal).map(norm))] }, ...Object.entries(DRAW_PRESETS).map(([name, colors]) => ({ name, colors: colors.slice() }))];
+function syncThemes(p) { // every theme carries exactly the active theme's characters
+  p = p || P; const keys = Object.keys(p.palette);
+  p.themes.forEach(t => { if (t.colors === p.palette) return; keys.forEach(k => { if (!(k in t.colors)) t.colors[k] = p.palette[k]; }); Object.keys(t.colors).forEach(k => { if (!(k in p.palette)) delete t.colors[k]; }); });
+}
+const blankProject = () => deser({ palette: {} });
+function ser(P) {
+  syncThemes(P);
+  return { palette: { ...P.palette }, themes: P.themes.map(t => ({ name: t.name, colors: { ...t.colors } })), theme: P.ti, swatches: P.swatches.map(s => ({ name: s.name, colors: s.colors.slice() })), si: P.si, ramps: P.ramps.map(r => r.slice()), sprites: P.sprites.map(s => ({ name: s.name, w: s.w, h: s.h, fps: s.fps, gold: !!s.gold, tint: s.tint || null, layers: s.layers.map(l => ({ name: l.name, visible: l.visible, cels: l.cels.map(g => g.map(r => r.join(''))) })) })),
+    maps: P.maps.map(m => ({ name: m.name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible, cells: l.cells.slice() })) })) };
+}
+function deser(o) {
+  const themes = (o.themes && o.themes.length ? o.themes : [{ name: '기본', colors: o.palette || {} }]).map(t => ({ name: t.name, colors: { ...t.colors } }));
+  const ti = clamp(o.theme || 0, 0, themes.length - 1);
+  const swatches = (o.swatches && o.swatches.length ? o.swatches : defaultSwatches(themes[ti].colors)).map(s => ({ name: s.name, colors: s.colors.slice() }));
+  const p = { themes, ti, palette: themes[ti].colors, swatches, si: clamp(o.si || 0, 0, swatches.length - 1), ramps: (o.ramps || []).map(r => r.map(norm)),
+    sprites: (o.sprites || []).map(s => ({ name: s.name, w: s.w, h: s.h, fps: s.fps || 8, gold: !!s.gold, tint: s.tint || null, layers: s.layers.map(l => ({ name: l.name, visible: l.visible !== false, cels: l.cels.map(rows => fit(rows.map(r => [...r]), s.w, s.h, 'crop', 'topleft')) })) })),
+    maps: (o.maps || []).map(m => ({ name: m.name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible !== false, cells: l.cells.slice() })) })) };
+  syncThemes(p); return p;
+}
+const loadProject = id => { try { return JSON.parse(ls.get(PK(id))); } catch (e) { return null; } };
+function storeProject(id, data) { return ls.set(PK(id), JSON.stringify(data)); }
+function addProjectToStore(name, data, folder) {
+  const id = uid(); storeProject(id, data);
+  store.projects.unshift({ id, name, folder: folder || null, updated: Date.now() }); saveIndex(); return id;
+}
+const newSpriteObj = (name, w, h) => ({ name, w, h, fps: 8, gold: false, tint: null, layers: [{ name: '레이어 1', visible: true, cels: [blank(w, h)] }] });
+const newMapObj = (name, tw, th, cols, rows) => ({ name, tw, th, cols, rows, layers: [{ name: '바닥', visible: true, cells: Array(cols * rows).fill(null) }, { name: '장식', visible: true, cells: Array(cols * rows).fill(null) }] });
+
+// ===================================================================================== project helpers
+let P = null, pid = null, A = { k: 's', i: 0 }, li = 0, fi = 0;
+const S = () => P.sprites[A.i], M = () => P.maps[A.i], isMap = () => A.k === 'm';
+const nFrames = sp => sp.layers[0].cels.length;
+const CEL = () => S().layers[li].cels[fi];
+function flatten(sp, f) {
+  const out = blank(sp.w, sp.h);
+  sp.layers.forEach(l => { if (!l.visible) return; const g = l.cels[f]; for (let y = 0; y < sp.h; y++) for (let x = 0; x < sp.w; x++) if (g[y][x] !== '.') out[y][x] = g[y][x]; });
+  return out;
+}
+function colOf(ch, sp, pal) {
+  if (ch === '.') return null;
+  pal = pal || P.palette;
+  let c = pal[ch];
+  if (!c) c = ch === 'x' ? (sp.tint || '#4aa04a') : ch === 'X' ? shade(sp.tint || '#4aa04a', .7) : '#ff00ff';
+  if (sp.gold && ch !== 'o') c = goldOf(c);
+  return c;
+}
+function drawGrid(g, sp, f, z, ox = 0, oy = 0, alpha = 1, pal) {
+  g.globalAlpha = alpha;
+  for (let y = 0; y < f.length; y++) for (let x = 0; x < f[y].length; x++) { const c = colOf(f[y][x], sp, pal); if (c) { g.fillStyle = c; g.fillRect(ox + x * z, oy + y * z, z, z); } }
+  g.globalAlpha = 1;
+}
+function spriteCanvas(sp, f, max, pal) {
+  const c = el('canvas'), k = max ? Math.max(1, Math.floor(max / Math.max(sp.w, sp.h))) : 1;
+  c.width = sp.w * k; c.height = sp.h * k; c.className = 'px';
+  drawGrid(c.getContext('2d'), sp, flatten(sp, f), k, 0, 0, 1, pal); return c;
+}
+let ver = 0, tileCache = new Map(), tileVer = -1;
+function tileImg(name, proj) {
+  proj = proj || P;
+  if (proj === P && tileVer !== ver) { tileCache = new Map(); tileVer = ver; }
+  const key = proj === P ? name : null;
+  if (key && tileCache.has(key)) return tileCache.get(key);
+  const sp = proj.sprites.find(s => s.name === name); const c = sp ? spriteCanvas(sp, 0, 0, proj.palette) : null;
+  if (key) tileCache.set(key, c); return c;
+}
+function mapCanvas(m, scale, proj) {
+  const c = el('canvas'); c.width = m.cols * m.tw * scale; c.height = m.rows * m.th * scale; c.className = 'px';
+  const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  m.layers.forEach(l => { if (!l.visible) return; l.cells.forEach((n, i) => { if (!n) return; const t = tileImg(n, proj), x = i % m.cols, y = Math.floor(i / m.cols); if (t) g.drawImage(t, x * m.tw * scale, y * m.th * scale, m.tw * scale, m.th * scale); else { g.fillStyle = '#ff00ff'; g.fillRect(x * m.tw * scale, y * m.th * scale, m.tw * scale, m.th * scale); } }); });
+  return c;
+}
+const uniqName = (name, list, self) => { let n = name, i = 2; while (list.some(s => s !== self && s.name === n)) n = name + '_' + i++; return n; };
+
+// ===================================================================================== gallery
+let galFolder = null, galSel = null; // galSel: Set of 'p:id' / 'f:id' while choosing
+function thumbOf(data) {
+  const p = deser(data);
+  if (p.sprites.length) return spriteCanvas(p.sprites[0], 0, 120, p.palette);
+  if (p.maps.length) { const saved = P; const c = mapCanvas(p.maps[0], 1, p); return c; }
+  const c = el('canvas'); c.width = c.height = 1; return c;
+}
+function renderGallery() {
+  const cr = $('#crumbs'); cr.textContent = '';
+  if (galFolder) { const b = el('button', null, '갤러리'); b.onclick = () => { galFolder = null; galSel = null; renderGallery(); }; const f = store.folders.find(f => f.id === galFolder); cr.append(b, el('span', 'hint', '/'), el('b', null, f ? f.name : '')); }
+  $('#folderTools').hidden = !galFolder; $('#gNewFolder').hidden = !!galFolder;
+  const C = $('#cards'); C.textContent = '';
+  const choosing = !!galSel;
+  if (!galFolder) store.folders.forEach(f => {
+    const inside = store.projects.filter(p => p.folder === f.id);
+    const card = el('button', 'card folder' + (galSel?.has('f:' + f.id) ? ' sel' : '')); card.type = 'button';
+    const st = el('div', 'stack'), pic = el('div', 'pic');
+    if (inside[0]) { const d = loadProject(inside[0].id); if (d) pic.append(thumbOf(d)); }
+    st.append(pic); card.append(st, el('span', 'nm', f.name), el('span', 'meta', `프로젝트 ${inside.length}개`));
+    if (choosing) card.append(el('span', 'tick'));
+    card.onclick = () => { if (choosing) { toggleSel('f:' + f.id); return; } galFolder = f.id; renderGallery(); };
+    C.append(card);
+  });
+  const list = store.projects.filter(p => (p.folder || null) === galFolder);
+  list.forEach(p => {
+    const d = loadProject(p.id); if (!d) return;
+    const card = el('button', 'card' + (galSel?.has('p:' + p.id) ? ' sel' : '')); card.type = 'button';
+    const pic = el('div', 'pic checker'); pic.append(thumbOf(d));
+    const date = new Date(p.updated);
+    card.append(pic, el('span', 'nm', p.name), el('span', 'meta', `스프라이트 ${(d.sprites || []).length}개, 맵 ${(d.maps || []).length}개, ${date.getMonth() + 1}월 ${date.getDate()}일`));
+    if (choosing) card.append(el('span', 'tick'));
+    card.onclick = () => { if (choosing) { toggleSel('p:' + p.id); return; } openProject(p.id); };
+    C.append(card);
+  });
+  if (!choosing) { const n = el('button', 'card new'); n.type = 'button'; const pic = el('div', 'pic', '+'); n.append(pic, el('span', 'nm', '새 프로젝트')); n.onclick = openNewProject; C.append(n); }
+  if (!list.length && (galFolder || !store.folders.length)) C.prepend(el('p', 'empty', galFolder ? '이 폴더는 비어 있어요. 갤러리에서 프로젝트를 골라 이 폴더로 옮기거나, 새 프로젝트를 만드세요.' : '아직 프로젝트가 없어요. 새 프로젝트를 만들거나 JSON을 가져오세요.'));
+  $('#selbar').hidden = !choosing; $('#gSelect').textContent = choosing ? '그만 고르기' : '고르기';
+  if (choosing) {
+    $('#selCount').textContent = `${galSel.size}개 골랐어요`;
+    const mv = $('#selMove'); mv.textContent = ''; mv.append(new Option('폴더로 옮기기', ''), new Option('갤러리 (폴더 밖)', '__root'));
+    store.folders.forEach(f => mv.append(new Option(f.name, f.id)));
+    ['selMove', 'selExport', 'selDel'].forEach(id => $('#' + id).disabled = !galSel.size);
+  }
+  let used = 0; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('pj.')) used += (localStorage.getItem(k) || '').length; } } catch (e) {}
+  $('#storeNote').textContent = `이 브라우저에 저장돼요 (약 ${Math.ceil(used / 1024)}KB 사용). 다른 기기로 옮기려면 전체 백업을 내보내서 가져오세요.`;
+}
+function toggleSel(k) { galSel.has(k) ? galSel.delete(k) : galSel.add(k); renderGallery(); }
+$('#gSelect').onclick = () => { galSel = galSel ? null : new Set(); renderGallery(); };
+$('#selDone').onclick = () => { galSel = null; renderGallery(); };
+$('#selMove').onchange = e => {
+  const to = e.target.value; if (!to) return;
+  const folder = to === '__root' ? null : to;
+  let n = 0; galSel.forEach(k => { if (k.startsWith('p:')) { const p = store.projects.find(p => p.id === k.slice(2)); if (p) { p.folder = folder; n++; } } });
+  saveIndex(); galSel = null; renderGallery();
+  toast(n ? `${n}개를 ${folder ? store.folders.find(f => f.id === folder).name : '갤러리'}로 옮겼어요` : '폴더는 옮길 수 없어요. 프로젝트를 골라 주세요.');
+};
+function galleryBackup(ids) {
+  const projects = ids.map(id => store.projects.find(p => p.id === id)).filter(Boolean).map(p => ({ name: p.name, folder: store.folders.find(f => f.id === p.folder)?.name || null, data: projectExport(deser(loadProject(p.id)), p.name) }));
+  return JSON.stringify({ format: 'pixel-json-gallery/1', folders: store.folders.map(f => f.name), projects }, null, 1);
+}
+function selectedProjectIds() {
+  const ids = new Set(); galSel.forEach(k => { if (k.startsWith('p:')) ids.add(k.slice(2)); else store.projects.filter(p => p.folder === k.slice(2)).forEach(p => ids.add(p.id)); });
+  return [...ids];
+}
+$('#selExport').onclick = () => openExportText(galleryBackup(selectedProjectIds()), 'pixel-json-backup.json');
+$('#gBackup').onclick = () => openExportText(galleryBackup(store.projects.map(p => p.id)), 'pixel-json-backup.json');
+$('#selDel').onclick = () => {
+  const ids = selectedProjectIds(), folders = [...galSel].filter(k => k.startsWith('f:')).map(k => k.slice(2));
+  const before = { store: JSON.stringify(store), data: Object.fromEntries(ids.map(id => [id, ls.get(PK(id))])) };
+  store.projects = store.projects.filter(p => !ids.includes(p.id)); store.folders = store.folders.filter(f => !folders.includes(f.id));
+  ids.forEach(id => ls.del(PK(id))); saveIndex(); galSel = null; renderGallery();
+  toast(`프로젝트 ${ids.length}개${folders.length ? `, 폴더 ${folders.length}개` : ''}를 지웠어요`, () => { store = JSON.parse(before.store); Object.entries(before.data).forEach(([id, v]) => v && ls.set(PK(id), v)); saveIndex(); renderGallery(); });
+};
+function askName(title, value, ok) {
+  $('#nameTitle').textContent = title; $('#nameIn').value = value || ''; askName.ok = ok; $('#dlgName').showModal(); $('#nameIn').select();
+}
+$('#nameForm').addEventListener('submit', () => { const v = $('#nameIn').value.trim(); if (v && askName.ok) askName.ok(v); });
+$('#gNewFolder').onclick = () => askName('새 폴더', '', name => { store.folders.push({ id: uid(), name }); saveIndex(); renderGallery(); });
+$('#fRename').onclick = () => { const f = store.folders.find(f => f.id === galFolder); askName('폴더 이름', f.name, name => { f.name = name; saveIndex(); renderGallery(); }); };
+$('#fDelete').onclick = () => {
+  const before = JSON.stringify(store), f = store.folders.find(f => f.id === galFolder);
+  store.projects.forEach(p => { if (p.folder === galFolder) p.folder = null; }); store.folders = store.folders.filter(x => x !== f);
+  saveIndex(); galFolder = null; renderGallery();
+  toast(`${f.name} 폴더를 풀었어요`, () => { store = JSON.parse(before); saveIndex(); renderGallery(); });
+};
+const PRESETS = [[16, 16], [32, 32], [32, 48], [48, 48], [64, 64], [128, 32]];
+$$('[data-presets]').forEach(box => { const k = box.dataset.presets; PRESETS.forEach(([w, h]) => { const b = el('button', 'btn sm', `${w}×${h}`); b.type = 'button'; b.onclick = () => { $(`#${k}W`).value = w; $(`#${k}H`).value = h; }; box.append(b); }); });
+$$('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+function openNewProject() {
+  $('#npName').value = ''; const sel = $('#npFolder'); sel.textContent = ''; sel.append(new Option('폴더 없음', ''));
+  store.folders.forEach(f => sel.append(new Option(f.name, f.id))); sel.value = galFolder || '';
+  $('#dlgProject').showModal(); $('#npName').focus();
+}
+$('#gNewProject').onclick = openNewProject;
+$('#projForm').addEventListener('submit', () => {
+  const W = clamp(+$('#npW').value || 32, 1, 256), H = clamp(+$('#npH').value || 32, 1, 256);
+  const name = $('#npName').value.trim() || '새 프로젝트';
+  const p = deser({ palette: { o: '#523c3c', w: '#fbf0e2', y: '#f2c24e', k: '#d54a5c', g: '#78b878', u: '#6a9cc8' } }); p.sprites.push(newSpriteObj('sprite', W, H));
+  const id = addProjectToStore(name, ser(p), $('#npFolder').value || null);
+  setTimeout(() => openProject(id));
+});
+
+// ===================================================================================== editor state
+let color = 'o', tool = 'pen', zoom = 16, showGrid = true, bgIdx = 0, brush = 1, pixelPerfect = true, alphaLock = false, dither = false, shapeFill = false, mirror = false;
+let sel = null, float = null, tileSel = null, playing = 0, hist = [], redoStack = [];
+const BGS = [['check', '체크'], ['#fcd8a8', '복숭아'], ['#ff00ff', '마젠타'], ['#ffffff', '흰색'], ['#1a1620', '검정']];
+const SPRITE_TOOLS = ['pen', 'eraser', 'fill', 'shade', 'picker', 'line', 'rect', 'ellipse', 'select', 'move', 'hand'];
+let shadeDir = -1, keepOutline = true, shadeSess = null, lightDir = [-1, -1], shadowW = 1, rampD = 2, rampL = 1, rampPinned = false;
+const MAP_TOOLS = ['pen', 'eraser', 'fill', 'picker', 'rect', 'hand'];
+function openProject(id) {
+  const d = loadProject(id); if (!d) { toast('프로젝트를 읽지 못했어요'); return; }
+  pid = id; P = deser(d); hist = []; redoStack = []; sel = null; float = null; stopPlay();
+  A = P.sprites.length ? { k: 's', i: 0 } : P.maps.length ? { k: 'm', i: 0 } : (P.sprites.push(newSpriteObj('sprite', 32, 32)), { k: 's', i: 0 });
+  li = 0; fi = 0; ver++;
+  if (!(color in P.palette)) color = Object.keys(P.palette)[0] || '.';
+  $('#gallery').hidden = true; $('#editor').hidden = false; galSel = null;
+  setTool('pen'); zoomFit(); refresh(); requestAnimationFrame(() => { zoomFit(); render(); });
+}
+function closeProject() { asCancel(); flushSave(); stopPlay(); P = null; pid = null; $('#editor').hidden = true; $('#gallery').hidden = false; renderGallery(); }
+$('#toGallery').onclick = closeProject;
+let saveT = 0;
+function save() { clearTimeout(saveT); saveT = setTimeout(flushSave, 500); }
+function flushSave() {
+  clearTimeout(saveT); if (!P) return;
+  storeProject(pid, ser(P)); const e = store.projects.find(p => p.id === pid); if (e) { e.updated = Date.now(); saveIndex(); }
+}
+window.addEventListener('pagehide', flushSave);
+const snap = () => JSON.stringify({ p: ser(P), A, li, fi });
+function restore(s) { const o = JSON.parse(s); P = deser(o.p); A = o.A; if (!(isMap() ? P.maps : P.sprites)[A.i]) A = { k: 's', i: 0 }; li = 0; fi = 0; if (!isMap()) { li = clamp(o.li, 0, S().layers.length - 1); fi = clamp(o.fi, 0, nFrames(S()) - 1); } else li = clamp(o.li, 0, M().layers.length - 1); sel = null; float = null; ver++; }
+function push() { hist.push(snap()); if (hist.length > 150) hist.shift(); redoStack = []; }
+function undo() { if (shadeSess) return asCancel(); if (!hist.length) return; stopPlay(); redoStack.push(snap()); restore(hist.pop()); refresh(); }
+function redo() { if (!redoStack.length) return; hist.push(snap()); restore(redoStack.pop()); refresh(); }
+function commit() { syncThemes(); ver++; refresh(); }
+let toastT = 0, toastUndo = null;
+function toast(msg, undoFn) {
+  $('#toastMsg').textContent = msg; toastUndo = typeof undoFn === 'string' ? (() => { const s = undoFn; return () => { push(); restore(s); refresh(); }; })() : undoFn || null;
+  $('#toastUndo').hidden = !toastUndo; $('#toast').hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { $('#toast').hidden = true; toastUndo = null; }, 6000);
+}
+$('#toastUndo').onclick = () => { const f = toastUndo; toastUndo = null; $('#toast').hidden = true; if (f) f(); };
+
+// ===================================================================================== rendering
+const cv = $('#cv'), cx = cv.getContext('2d');
+let preview = null, hover = null;
+function bgPaint(g, W, H, z) {
+  const bg = BGS[bgIdx][0];
+  if (bg === 'check') { const cs = getComputedStyle(document.documentElement), a = cs.getPropertyValue('--check-a').trim(), b = cs.getPropertyValue('--check-b').trim(); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = (x + y) % 2 ? b : a; g.fillRect(x * z, y * z, z, z); } }
+  else { g.fillStyle = bg; g.fillRect(0, 0, W * z, H * z); }
+}
+function gridLines(g, W, H, z, step, strong) {
+  for (let x = 1; x < W; x++) { g.fillStyle = x % strong ? 'rgba(42,30,42,.13)' : 'rgba(42,30,42,.42)'; g.fillRect(x * z * step, 0, 1, H * z * step); }
+  for (let y = 1; y < H; y++) { g.fillStyle = y % strong ? 'rgba(42,30,42,.13)' : 'rgba(42,30,42,.42)'; g.fillRect(0, y * z * step, W * z * step, 1); }
+}
+function render() { if (!P) return; isMap() ? renderMap() : renderSprite(); }
+function renderSprite() {
+  const sp = S(), W = sp.w, H = sp.h, z = zoom;
+  if (cv.width !== W * z || cv.height !== H * z) { cv.width = W * z; cv.height = H * z; }
+  bgPaint(cx, W, H, z);
+  if ($('#onion')?.checked && fi > 0) drawGrid(cx, sp, flatten(sp, fi - 1), z, 0, 0, .3);
+  sp.layers.forEach((l, i) => {
+    if (!l.visible) return;
+    drawGrid(cx, sp, l.cels[fi], z);
+    if (i === li && float) float.g.forEach((r, y) => r.forEach((ch, x) => { const c = colOf(ch, sp); if (c) { cx.fillStyle = c; cx.fillRect((float.x + x) * z, (float.y + y) * z, z, z); } }));
+  });
+  if (preview) { cx.globalAlpha = .75; cx.fillStyle = colOf(preview.ch, sp) || '#808080'; preview.cells.forEach(([x, y]) => cx.fillRect(x * z, y * z, z, z)); cx.globalAlpha = 1; }
+  if (showGrid && z >= 6) gridLines(cx, W, H, z, 1, 8);
+  if (mirror) { cx.fillStyle = 'rgba(224,168,42,.9)'; cx.fillRect(Math.round(W * z / 2) - 1, 0, 2, H * z); }
+  const s = float ? { x: float.x, y: float.y, w: float.g[0]?.length || 0, h: float.g.length } : sel;
+  if (s && s.w) { cx.setLineDash([4, 4]); cx.strokeStyle = '#2a1e2a'; cx.lineWidth = 1; cx.strokeRect(s.x * z + .5, s.y * z + .5, s.w * z - 1, s.h * z - 1); cx.strokeStyle = '#ffffff'; cx.lineDashOffset = 4; cx.strokeRect(s.x * z + .5, s.y * z + .5, s.w * z - 1, s.h * z - 1); cx.setLineDash([]); cx.lineDashOffset = 0; }
+  if (hover && !['hand', 'move', 'select'].includes(tool)) { const o = Math.floor((brush - 1) / 2), b = ['pen', 'eraser'].includes(tool) ? brush : 1; cx.strokeStyle = 'rgba(42,30,42,.8)'; cx.lineWidth = 2; cx.strokeRect((hover[0] - (b > 1 ? o : 0)) * z + 1, (hover[1] - (b > 1 ? o : 0)) * z + 1, b * z - 2, b * z - 2); }
+  const ch = hover ? flatten(sp, fi)[hover[1]]?.[hover[0]] : null;
+  status([`${W}×${H}`, `레이어 ${sp.layers[li].name}`, nFrames(sp) > 1 ? `프레임 ${fi + 1}/${nFrames(sp)}` : '', hover ? `x ${hover[0]}, y ${hover[1]}, 글자 ${ch}` : '']);
+}
+function renderMap() {
+  const m = M(), z = zoom, PW = m.cols * m.tw, PH = m.rows * m.th;
+  if (cv.width !== PW * z || cv.height !== PH * z) { cv.width = PW * z; cv.height = PH * z; }
+  cx.imageSmoothingEnabled = false;
+  const cs = getComputedStyle(document.documentElement), a = cs.getPropertyValue('--check-a').trim(), b = cs.getPropertyValue('--check-b').trim();
+  for (let y = 0; y < m.rows; y++) for (let x = 0; x < m.cols; x++) { cx.fillStyle = (x + y) % 2 ? b : a; cx.fillRect(x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); }
+  m.layers.forEach((l, i) => { if (!l.visible) return; cx.globalAlpha = i === li || !$('#dimOthers')?.checked ? 1 : .45; l.cells.forEach((n, k) => { if (!n) return; const t = tileImg(n), x = k % m.cols, y = Math.floor(k / m.cols); if (t) cx.drawImage(t, x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); else { cx.fillStyle = '#ff00ff'; cx.fillRect(x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); } }); cx.globalAlpha = 1; });
+  if (preview) { const t = preview.tile ? tileImg(preview.tile) : null; cx.globalAlpha = .6; preview.cells.forEach(([x, y]) => { if (t) cx.drawImage(t, x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); else { cx.fillStyle = 'rgba(184,64,47,.6)'; cx.fillRect(x * m.tw * z, y * m.th * z, m.tw * z, m.th * z); } }); cx.globalAlpha = 1; }
+  if (showGrid) { for (let x = 1; x < m.cols; x++) { cx.fillStyle = 'rgba(42,30,42,.3)'; cx.fillRect(x * m.tw * z, 0, 1, PH * z); } for (let y = 1; y < m.rows; y++) { cx.fillStyle = 'rgba(42,30,42,.3)'; cx.fillRect(0, y * m.th * z, PW * z, 1); } }
+  if (hover && tool !== 'hand') { cx.strokeStyle = '#e0a82a'; cx.lineWidth = 2; cx.strokeRect(hover[0] * m.tw * z + 1, hover[1] * m.th * z + 1, m.tw * z - 2, m.th * z - 2); }
+  const cell = hover ? m.layers[li].cells[hover[1] * m.cols + hover[0]] : null;
+  status([`${m.cols}×${m.rows}칸, 타일 ${m.tw}×${m.th}`, `레이어 ${m.layers[li].name}`, hover ? `칸 ${hover[0]}, ${hover[1]}: ${cell || '빈 칸'}` : '']);
+}
+function status(parts) { const s = $('#status'); s.textContent = ''; parts.forEach(t => t && s.append(el('span', null, t))); $('#zVal').textContent = zoom + '배'; }
+
+function renderAssets() {
+  const sl = $('#spriteList'); sl.textContent = '';
+  P.sprites.forEach((sp, i) => {
+    const b = el('div', 'asset' + (!isMap() && A.i === i ? ' on' : '')); b.tabIndex = 0; b.setAttribute('role', 'button');
+    const th = el('div', 'th checker'); th.append(spriteCanvas(sp, 0, 40));
+    const nm = el('div'); nm.append(el('span', 'nm', sp.name), el('small', null, `${sp.w}×${sp.h}${nFrames(sp) > 1 ? ', ' + nFrames(sp) + '프레임' : ''}${sp.layers.length > 1 ? ', 레이어 ' + sp.layers.length : ''}`));
+    const x = el('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', sp.name + ' 삭제'); x.onclick = e => { e.stopPropagation(); deleteAsset('s', i); };
+    b.append(th, nm, x);
+    b.onclick = () => selectAsset('s', i); b.onkeydown = e => { if (e.key === 'Enter') selectAsset('s', i); };
+    sl.append(b);
+  });
+  const ml = $('#mapList'); ml.textContent = '';
+  P.maps.forEach((m, i) => {
+    const b = el('div', 'asset' + (isMap() && A.i === i ? ' on' : '')); b.tabIndex = 0; b.setAttribute('role', 'button');
+    const th = el('div', 'th checker'); const c = mapCanvas(m, 1); c.style.maxWidth = '40px'; c.style.maxHeight = '40px'; th.append(c);
+    const nm = el('div'); nm.append(el('span', 'nm', m.name), el('small', null, `${m.cols}×${m.rows}칸, 타일 ${m.tw}×${m.th}`));
+    const x = el('button', 'x', '✕'); x.type = 'button'; x.setAttribute('aria-label', m.name + ' 삭제'); x.onclick = e => { e.stopPropagation(); deleteAsset('m', i); };
+    b.append(th, nm, x);
+    b.onclick = () => selectAsset('m', i); b.onkeydown = e => { if (e.key === 'Enter') selectAsset('m', i); };
+    ml.append(b);
+  });
+  if (!P.maps.length) ml.append(el('p', 'hint', '맵은 같은 크기 스프라이트를 타일로 찍어서 만들어요.'));
+  $('#nSprites').textContent = P.sprites.length; $('#nMaps').textContent = P.maps.length;
+}
+function selectAsset(k, i) {
+  if (A.k === k && A.i === i) return;
+  asCancel(); stopPlay(); dropFloat(); A = { k, i }; li = 0; fi = 0; sel = null;
+  if (k === 's' && !SPRITE_TOOLS.includes(tool)) setTool('pen');
+  if (k === 'm' && !MAP_TOOLS.includes(tool)) setTool('pen');
+  if (k === 'm') { li = 0; const t = mapTiles(); if (!tileSel || !t.some(s => s.name === tileSel)) tileSel = t[0]?.name || null; }
+  zoomFit(); refresh();
+}
+function deleteAsset(k, i) {
+  const before = snap(); push();
+  let msg;
+  if (k === 's') {
+    const name = P.sprites[i].name, uses = P.maps.reduce((n, m) => n + m.layers.reduce((a, l) => a + l.cells.filter(c => c === name).length, 0), 0);
+    P.sprites.splice(i, 1); msg = `${name}을(를) 지웠어요${uses ? `. 맵 ${uses}칸이 빈 타일(분홍)로 보여요` : ''}`;
+  } else { msg = `${P.maps[i].name} 맵을 지웠어요`; P.maps.splice(i, 1); }
+  if (!P.sprites.length && !P.maps.length) P.sprites.push(newSpriteObj('sprite', 32, 32));
+  if (A.k === k && A.i >= i) A.i = Math.max(0, A.i - (A.i > i || A.i === (k === 's' ? P.sprites : P.maps).length ? 1 : 0));
+  if (!(A.k === 's' ? P.sprites : P.maps)[A.i]) A = P.sprites.length ? { k: 's', i: 0 } : { k: 'm', i: 0 };
+  li = 0; fi = 0; sel = null; zoomFit(); commit(); toast(msg, before);
+}
+function mapTiles() { const m = M(); return P.sprites.filter(s => s.w === m.tw && s.h === m.th); }
+function renderSide() {
+  const map = isMap();
+  $('#palSec').hidden = map; $('#jsonSec').hidden = map; $('#shadeSec').hidden = map; $('#tileSec').hidden = !map; $('#fxSec').hidden = map;
+  if (map) {
+    const T = $('#tilePick'); T.textContent = ''; const tiles = mapTiles(), m = M();
+    tiles.forEach(sp => { const b = el('button', 'tilebtn checker' + (sp.name === tileSel ? ' on' : '')); b.type = 'button'; b.title = sp.name; b.setAttribute('aria-label', '타일 ' + sp.name); b.append(spriteCanvas(sp, 0, 48)); b.onclick = () => { tileSel = sp.name; if (['eraser', 'picker', 'hand'].includes(tool)) setTool('pen'); renderSide(); renderOpts(); }; T.append(b); });
+    $('#tileInfo').textContent = `${m.tw}×${m.th}`;
+    $('#tileHint').textContent = tiles.length ? '타일을 고르고 맵에 찍으세요. 타일을 고치면 맵도 바로 바뀌어요.' : `${m.tw}×${m.th} 크기 스프라이트가 없어요. 스프라이트 +로 이 크기를 만들면 타일이 돼요.`;
+  } else {
+    const SW = $('#swatches'); SW.textContent = '';
+    ['.', ...Object.keys(P.palette)].forEach(k => {
+      const b = el('button', 'sw' + (k === '.' ? ' checker' : '') + (k === color ? ' on' : '')); b.type = 'button';
+      if (k !== '.') b.style.background = P.palette[k];
+      b.title = k === '.' ? '투명 (.)' : `${k}  ${P.palette[k]}`; b.setAttribute('aria-label', b.title); b.append(el('span', null, k));
+      b.onclick = () => { color = k; if (['eraser', 'picker', 'hand', 'select', 'move'].includes(tool)) setTool('pen'); renderSide(); };
+      SW.append(b);
+    });
+    // drawing palette: colours to pick; the one matching the current character is marked
+    const swSel = $('#swSel'); swSel.textContent = ''; P.swatches.forEach((s, i) => swSel.append(new Option(`${s.name} (${s.colors.length}색)`, i))); swSel.value = P.si;
+    const DS = $('#drawSw'); DS.textContent = ''; const curHex = color !== '.' && P.palette[color] ? norm(P.palette[color]) : null;
+    P.swatches[P.si].colors.forEach(h => {
+      const ch = charOfHex(h), b = el('button', 'sw' + (curHex === h ? ' on' : '')); b.type = 'button'; b.style.background = h;
+      b.title = ch ? `${h}, 글자 ${ch}` : `${h}, 아직 글자 없음`; b.setAttribute('aria-label', b.title); if (ch) b.append(el('span', null, ch));
+      b.onclick = () => pickHex(h); DS.append(b);
+    });
+    if (!P.swatches[P.si].colors.length) DS.append(el('p', 'hint', '색이 없어요. 아래에서 색을 넣으세요.'));
+    $('#swDelete').disabled = P.swatches.length < 2;
+    const sn = $('#swNew'); if (!sn.options.length) sn.append(new Option('새 그리는 팔레트…', ''), new Option('지금 JSON 팔레트 복사', '__json'), new Option('빈 팔레트', '__empty'));
+    if (!rampPinned && curHex) $('#rampBase').value = curHex;
+    if (P.palette.o && !renderSide.outSet) { $('#asOutCol').value = norm(P.palette.o); renderSide.outSet = true; }
+    renderRamp(); renderDirs();
+    // JSON palette themes
+    const TS = $('#themeSeg'); TS.textContent = '';
+    P.themes.forEach((t, i) => { const b = el('button', i === P.ti ? 'on' : '', t.name); b.type = 'button'; b.onclick = () => switchTheme(i); TS.append(b); });
+    $('#thDelete').disabled = P.themes.length < 2;
+    $('#curCh').textContent = color === '.' ? '투명' : `${color}  ${P.palette[color] || ''}`;
+    if (color !== '.' && P.palette[color]) $('#pcol').value = P.palette[color];
+    $('#pch').value = color === '.' ? '' : color;
+    $('#gold').checked = !!S().gold; $('#tint').value = S().tint || '#4aa04a';
+  }
+  $('#projName').value = store.projects.find(p => p.id === pid)?.name || '';
+  $('#assetName').value = map ? M().name : S().name;
+  $('#sizeBtn').textContent = map ? `${M().cols}×${M().rows}칸` : `${S().w} × ${S().h}`;
+  $('#undoBtn').disabled = !hist.length; $('#redoBtn').disabled = !redoStack.length;
+  $$('#rail [data-tool]').forEach(b => b.hidden = map && !MAP_TOOLS.includes(b.dataset.tool));
+}
+function renderOpts() {
+  const O = $('#opts'); O.textContent = '';
+  const grp = () => { const g = el('div', 'grp'); O.append(g); return g; };
+  const toggle = (g, label, on, set, title) => { const b = el('button', 'btn sm' + (on ? ' on' : ''), label); b.type = 'button'; b.setAttribute('aria-pressed', on); if (title) b.title = title; b.onclick = () => { set(!on); renderOpts(); render(); }; g.append(b); return b; };
+  if (isMap()) {
+    const g = grp(); g.append(el('span', 'hint', '타일'), el('b', null, tileSel || '없음'));
+    if (tool === 'eraser') grp().append(el('span', 'hint', '지금 레이어의 칸을 비워요'));
+    const g2 = grp(); const lab = el('label', 'switch'); const cb = el('input'); cb.type = 'checkbox'; cb.id = 'dimOthers'; cb.checked = !!renderOpts.dim; cb.onchange = () => { renderOpts.dim = cb.checked; render(); }; lab.append(cb, ' 다른 레이어 흐리게'); g2.append(lab);
+    return;
+  }
+  if (['pen', 'eraser', 'line', 'rect', 'ellipse'].includes(tool)) {
+    const g = grp(); g.append(el('span', 'hint', '굵기'));
+    const m = el('button', 'btn sm', '−'); m.type = 'button'; m.setAttribute('aria-label', '가늘게'); m.onclick = () => { brush = Math.max(1, brush - 1); renderOpts(); };
+    const p = el('button', 'btn sm', '+'); p.type = 'button'; p.setAttribute('aria-label', '굵게'); p.onclick = () => { brush = Math.min(8, brush + 1); renderOpts(); };
+    g.append(m, el('b', null, brush + 'px'), p);
+  }
+  if (tool === 'shade') {
+    const g = grp(); [['어둡게', -1], ['밝게', 1]].forEach(([t, v]) => { const b = el('button', 'btn sm' + (shadeDir === v ? ' on' : ''), t); b.type = 'button'; b.setAttribute('aria-pressed', shadeDir === v); b.onclick = () => { shadeDir = v; renderOpts(); }; g.append(b); });
+    toggle(grp(), '외곽선은 그대로', keepOutline, v => keepOutline = v, '명암 도우미의 외곽선 색 픽셀은 건드리지 않아요');
+    grp().append(el('span', 'hint', '한 번 문지를 때 픽셀마다 한 단계씩 바뀌어요'));
+  }
+  if (tool === 'pen') { const g = grp(); toggle(g, '픽셀 퍼펙트', pixelPerfect, v => pixelPerfect = v, '굵기 1일 때 꺾이는 곳의 군더더기 픽셀을 없애요'); toggle(g, '알파 잠금', alphaLock, v => alphaLock = v, '이미 그린 픽셀 위에만 칠해요'); toggle(g, '디더', dither, v => dither = v, '체크무늬로 한 칸씩 건너 칠해요'); }
+  if (tool === 'rect' || tool === 'ellipse') toggle(grp(), '채우기', shapeFill, v => shapeFill = v);
+  if (['pen', 'eraser', 'line', 'rect', 'ellipse', 'fill'].includes(tool)) toggle(grp(), '좌우 대칭', mirror, v => mirror = v);
+  if (tool === 'select' || tool === 'move' || sel) {
+    const g = grp(); g.append(el('span', 'hint', sel ? `선택 ${sel.w}×${sel.h}` : '선택 없음, 레이어 전체'));
+    [['좌우 뒤집기', () => flipSel(true)], ['상하 뒤집기', () => flipSel(false)], ['지우기', clearSel], ['선택 해제', () => { sel = null; renderOpts(); render(); }]].forEach(([t, f], i) => { if (i === 3 && !sel) return; const b = el('button', 'btn sm', t); b.type = 'button'; b.onclick = f; g.append(b); });
+  }
+}
+function renderTimeline() {
+  const T = $('#time'); T.textContent = '';
+  const bar = el('div', 'tlbar'), grid = el('div', 'tlgrid');
+  const btn = (g, label, f, title, cls) => { const b = el('button', 'btn sm ' + (cls || ''), label); b.type = 'button'; if (title) { b.title = title; b.setAttribute('aria-label', title); } b.onclick = f; g.append(b); return b; };
+  const grp = () => { const g = el('div', 'grp'); bar.append(g); return g; };
+  if (isMap()) {
+    const m = M(), g = grp(); g.append(el('b', null, '맵 레이어'));
+    const g2 = grp();
+    btn(g2, '+', () => { push(); m.layers.splice(li + 1, 0, { name: '레이어 ' + (m.layers.length + 1), visible: true, cells: Array(m.cols * m.rows).fill(null) }); li++; commit(); }, '레이어 추가');
+    btn(g2, '↑', () => moveLayer(1), '위로'); btn(g2, '↓', () => moveLayer(-1), '아래로');
+    btn(g2, '삭제', () => { if (m.layers.length < 2) return toast('레이어가 하나뿐이라 지울 수 없어요'); const b = snap(); push(); const n = m.layers.splice(li, 1)[0].name; li = clamp(li, 0, m.layers.length - 1); commit(); toast(`${n} 레이어를 지웠어요`, b); }, '레이어 삭제', 'danger');
+    grid.style.gridTemplateColumns = 'minmax(160px, 1fr)';
+    [...m.layers.keys()].reverse().forEach(i => grid.append(layerRow(m.layers[i], i)));
+    T.append(bar, grid); return;
+  }
+  const sp = S(), F = nFrames(sp);
+  const g1 = grp();
+  btn(g1, '|◀', () => { fi = 0; refresh(); }, '처음 프레임'); btn(g1, '◀', () => { fi = (fi - 1 + F) % F; refresh(); }, '앞 프레임');
+  btn(g1, playing ? '■' : '▶', togglePlay, playing ? '멈춤' : '재생', playing ? 'on' : ''); btn(g1, '▶', () => { fi = (fi + 1) % F; refresh(); }, '다음 프레임'); btn(g1, '▶|', () => { fi = F - 1; refresh(); }, '마지막 프레임');
+  const g2 = grp(); g2.append(el('span', 'hint', 'FPS'));
+  const fps = el('input'); fps.type = 'number'; fps.min = 1; fps.max = 60; fps.value = sp.fps; fps.setAttribute('aria-label', '초당 프레임'); fps.style.width = '3.6em'; fps.onchange = () => { push(); sp.fps = clamp(+fps.value || 8, 1, 60); if (playing) { stopPlay(); togglePlay(); } save(); }; g2.append(fps);
+  const on = el('label', 'switch'); const cb = el('input'); cb.type = 'checkbox'; cb.id = 'onion'; cb.checked = !!renderTimeline.onion; cb.onchange = () => { renderTimeline.onion = cb.checked; render(); }; on.append(cb, ' 앞 프레임 비추기'); g2.append(on);
+  const g3 = grp(); g3.append(el('span', 'hint', '프레임'));
+  btn(g3, '+', () => { push(); sp.layers.forEach(l => l.cels.splice(fi + 1, 0, blank(sp.w, sp.h))); fi++; commit(); }, '빈 프레임 추가');
+  btn(g3, '복제', () => { push(); sp.layers.forEach(l => l.cels.splice(fi + 1, 0, cloneG(l.cels[fi]))); fi++; commit(); }, '지금 프레임 복제');
+  btn(g3, '삭제', () => { if (F < 2) return toast('프레임이 하나뿐이라 지울 수 없어요'); const b = snap(); push(); sp.layers.forEach(l => l.cels.splice(fi, 1)); const n = fi + 1; fi = clamp(fi, 0, F - 2); commit(); toast(`프레임 ${n}을 지웠어요`, b); }, '프레임 삭제', 'danger');
+  const g4 = grp(); g4.append(el('span', 'hint', '레이어'));
+  btn(g4, '+', () => { push(); sp.layers.splice(li + 1, 0, { name: '레이어 ' + (sp.layers.length + 1), visible: true, cels: Array.from({ length: F }, () => blank(sp.w, sp.h)) }); li++; commit(); }, '레이어 추가');
+  btn(g4, '복제', () => { push(); const L = sp.layers[li]; sp.layers.splice(li + 1, 0, { name: L.name + ' 복사', visible: true, cels: L.cels.map(cloneG) }); li++; commit(); }, '레이어 복제');
+  btn(g4, '↑', () => moveLayer(1), '위로'); btn(g4, '↓', () => moveLayer(-1), '아래로');
+  btn(g4, '합치기', () => { if (li === 0) return toast('맨 아래 레이어는 아래로 합칠 수 없어요'); const b = snap(); push(); const up = sp.layers[li], dn = sp.layers[li - 1]; up.cels.forEach((g, f) => g.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') dn.cels[f][y][x] = c; }))); sp.layers.splice(li, 1); li--; commit(); toast(`${up.name}을(를) ${dn.name}에 합쳤어요`, b); }, '아래 레이어에 합치기');
+  btn(g4, '삭제', () => { if (sp.layers.length < 2) return toast('레이어가 하나뿐이라 지울 수 없어요'); const b = snap(); push(); const n = sp.layers.splice(li, 1)[0].name; li = clamp(li, 0, sp.layers.length - 1); commit(); toast(`${n} 레이어를 지웠어요`, b); }, '레이어 삭제', 'danger');
+  grid.style.gridTemplateColumns = `minmax(150px, 190px) repeat(${F}, 30px)`;
+  const corner = el('div', 'tlh corner', '레이어 / 프레임'); grid.append(corner);
+  for (let f = 0; f < F; f++) { const h = el('button', 'tlh' + (f === fi ? ' on' : ''), String(f + 1)); h.type = 'button'; h.setAttribute('aria-label', `프레임 ${f + 1}`); h.onclick = () => { fi = f; refresh(); }; grid.append(h); }
+  [...sp.layers.keys()].reverse().forEach(i => {
+    const L = sp.layers[i]; grid.append(layerRow(L, i));
+    for (let f = 0; f < F; f++) {
+      const full = L.cels[f].some(r => r.some(c => c !== '.'));
+      const c = el('button', 'cel' + (full ? ' full' : '') + (i === li && f === fi ? ' here' : i === li || f === fi ? ' cur' : '')); c.type = 'button';
+      c.setAttribute('aria-label', `${L.name} 프레임 ${f + 1}${full ? '' : ', 비어 있음'}`); c.append(el('i'));
+      c.onclick = () => { dropFloat(); li = i; fi = f; refresh(); }; grid.append(c);
+    }
+  });
+  T.append(bar, grid);
+}
+function layerRow(L, i) {
+  const row = el('div', 'lname' + (i === li ? ' on' : ''));
+  const eye = el('button', 'eye' + (L.visible ? '' : ' off')); eye.type = 'button'; eye.setAttribute('aria-label', L.visible ? `${L.name} 숨기기` : `${L.name} 보이기`); eye.append(ico(L.visible ? 'eye' : 'eyeoff'));
+  eye.onclick = () => { push(); L.visible = !L.visible; commit(); };
+  const nm = el('input'); nm.type = 'text'; nm.value = L.name; nm.setAttribute('aria-label', '레이어 이름'); nm.spellcheck = false;
+  nm.onfocus = () => { if (li !== i) { li = i; dropFloat(); renderTimeline(); render(); } };
+  nm.onchange = () => { push(); L.name = nm.value.trim() || L.name; save(); renderTimeline(); };
+  row.onclick = e => { if (e.target === row) { li = i; refresh(); } };
+  row.append(eye, nm); return row;
+}
+function moveLayer(d) { const ls_ = isMap() ? M().layers : S().layers, j = li + d; if (j < 0 || j >= ls_.length) return; push(); [ls_[li], ls_[j]] = [ls_[j], ls_[li]]; li = j; commit(); }
+let pvFrame = 0;
+function renderPreview() {
+  const pv = $('#pv'), k = +seg('pvScale') || 2;
+  if (isMap()) { const m = M(), c = mapCanvas(m, 1), s = Math.min(1, 230 / c.width); pv.width = c.width; pv.height = c.height; pv.style.width = c.width * s + 'px'; pv.getContext('2d').drawImage(c, 0, 0); return; }
+  const sp = S(), F = nFrames(sp), f = playing ? fi : F > 1 ? pvFrame % F : fi;
+  pv.width = sp.w * k; pv.height = sp.h * k; pv.style.width = '';
+  const g = pv.getContext('2d'); g.clearRect(0, 0, pv.width, pv.height); drawGrid(g, sp, flatten(sp, f), k);
+}
+$('[data-seg="pvScale"]').addEventListener('click', () => setTimeout(renderPreview));
+setInterval(() => { if (P && !isMap() && !playing && nFrames(S()) > 1) { pvFrame++; renderPreview(); } }, 160);
+function togglePlay() { if (playing) return stopPlay(); const sp = S(); playing = setInterval(() => { fi = (fi + 1) % nFrames(sp); render(); renderPreview(); $$('.tlh').forEach((h, i) => i && h.classList.toggle('on', i - 1 === fi)); }, 1000 / sp.fps); renderTimeline(); }
+function stopPlay() { if (playing) { clearInterval(playing); playing = 0; if (P) renderTimeline(); } }
+function refresh() { if (!P) return; render(); renderAssets(); renderSide(); renderOpts(); renderTimeline(); renderPreview(); save(); }
+function zoomFit() {
+  const w = $('#well'), aw = Math.max(160, w.clientWidth - 56), ah = Math.max(160, (w.clientHeight || 400) - 56);
+  const [pw, ph] = isMap() ? [M().cols * M().tw, M().rows * M().th] : [S().w, S().h];
+  zoom = clamp(Math.floor(Math.min(aw / pw, ah / ph)), 1, 48);
+}
+
+// ===================================================================================== sprite tools
+function setTool(t) { dropFloat(); tool = t; $$('#rail [data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === t); b.setAttribute('aria-pressed', b.dataset.tool === t); }); cv.classList.toggle('hand', t === 'hand'); cv.classList.toggle('move', t === 'move'); if (P) { renderOpts(); render(); } }
+$$('#rail [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+function cellOf(e, clampIt) {
+  const r = cv.getBoundingClientRect();
+  const W = isMap() ? M().cols : S().w, H = isMap() ? M().rows : S().h;
+  let x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H);
+  if (clampIt) return [clamp(x, 0, W - 1), clamp(y, 0, H - 1)];
+  return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null;
+}
+function lineCells(a, b) { const out = []; let [x0, y0] = a; const [x1, y1] = b; const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy; for (;;) { out.push([x0, y0]); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } return out; }
+function rectCells(a, b, filled) { const out = [], x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (filled || x === x0 || x === x1 || y === y0 || y === y1) out.push([x, y]); return out; }
+function ellipseCells(a, b, filled) {
+  const x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
+  const cx0 = (x0 + x1) / 2, cy0 = (y0 + y1) / 2, rx = (x1 - x0) / 2 + .5, ry = (y1 - y0) / 2 + .5;
+  const inside = (x, y) => ((x - cx0) / rx) ** 2 + ((y - cy0) / ry) ** 2 <= 1.0001;
+  const out = []; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (inside(x, y) && (filled || !inside(x + 1, y) || !inside(x - 1, y) || !inside(x, y + 1) || !inside(x, y - 1))) out.push([x, y]);
+  return out;
+}
+let stroke = null;
+const inSel = (x, y) => !sel || (x >= sel.x && y >= sel.y && x < sel.x + sel.w && y < sel.y + sel.h);
+function setPx(x, y, ch) {
+  const sp = S(), c = CEL();
+  const one = (X, Y) => {
+    if (X < 0 || Y < 0 || X >= sp.w || Y >= sp.h || !inSel(X, Y)) return;
+    if (dither && tool === 'pen' && (X + Y) % 2) return;
+    if (alphaLock && tool === 'pen' && ch !== '.' && (stroke?.orig.get(X + ',' + Y) ?? c[Y][X]) === '.') return;
+    if (stroke && !stroke.orig.has(X + ',' + Y)) stroke.orig.set(X + ',' + Y, c[Y][X]);
+    c[Y][X] = ch;
+  };
+  one(x, y); if (mirror) one(sp.w - 1 - x, y);
+}
+function unsetPx(x, y) { const c = CEL(), sp = S(); [[x, y], mirror ? [sp.w - 1 - x, y] : null].forEach(p => { if (!p) return; const k = p[0] + ',' + p[1]; if (stroke.orig.has(k)) c[p[1]][p[0]] = stroke.orig.get(k); }); }
+function stamp(x, y, ch, size) { const o = Math.floor((size - 1) / 2); for (let dy = 0; dy < size; dy++) for (let dx = 0; dx < size; dx++) setPx(x - o + dx, y - o + dy, ch); }
+function penPoint(p, ch) {
+  const pts = stroke.pts, last = pts[pts.length - 1];
+  if (last && last[0] === p[0] && last[1] === p[1]) return;
+  stamp(p[0], p[1], ch, brush); pts.push(p);
+  if (pixelPerfect && brush === 1 && tool === 'pen' && pts.length >= 3) { // remove the corner pixel of an L
+    const [a, b, c] = pts.slice(-3);
+    if (Math.abs(a[0] - c[0]) === 1 && Math.abs(a[1] - c[1]) === 1 && ((b[0] === a[0] && b[1] === c[1]) || (b[1] === a[1] && b[0] === c[0]))) { unsetPx(b[0], b[1]); pts.splice(pts.length - 2, 1); }
+  }
+}
+function flood(g, [x, y], ch, W, H, test) {
+  const t = g[y][x]; if (t === ch) return;
+  const st = [[x, y]];
+  while (st.length) { const [a, b] = st.pop(); if (a < 0 || b < 0 || a >= W || b >= H || g[b][a] !== t || (test && !test(a, b))) continue; g[b][a] = ch; st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); }
+}
+function lift() { const c = CEL(), sp = S(), r = sel || { x: 0, y: 0, w: sp.w, h: sp.h }; const g = []; for (let y = 0; y < r.h; y++) { const row = []; for (let x = 0; x < r.w; x++) { const X = r.x + x, Y = r.y + y; const inb = X >= 0 && Y >= 0 && X < sp.w && Y < sp.h; row.push(inb ? c[Y][X] : '.'); if (inb) c[Y][X] = '.'; } g.push(row); } float = { g, x: r.x, y: r.y }; }
+function dropFloat() { if (!float || !P || isMap()) { float = null; return; } const c = CEL(), sp = S(); float.g.forEach((r, y) => r.forEach((ch, x) => { const X = float.x + x, Y = float.y + y; if (ch !== '.' && X >= 0 && Y >= 0 && X < sp.w && Y < sp.h) c[Y][X] = ch; })); if (sel) { sel.x = float.x; sel.y = float.y; } float = null; }
+function flipSel(h) { push(); lift(); float.g = h ? float.g.map(r => r.slice().reverse()) : float.g.slice().reverse(); dropFloat(); commit(); }
+function clearSel() { push(); const c = CEL(), sp = S(), r = sel || { x: 0, y: 0, w: sp.w, h: sp.h }; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (x >= 0 && y >= 0 && x < sp.w && y < sp.h) c[y][x] = '.'; commit(); }
+
+// ===================================================================================== pointer
+let drag = null, spaceHeld = false;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', e => {
+  e.preventDefault(); stopPlay(); if (shadeSess) asApply();
+  const t = spaceHeld ? 'hand' : tool;
+  if (t === 'hand') { const w = $('#well'); drag = { pan: true, x: e.clientX, y: e.clientY, sl: w.scrollLeft, st: w.scrollTop }; cv.setPointerCapture(e.pointerId); return; }
+  const erase = e.button === 2 || t === 'eraser';
+  if (isMap()) return mapDown(e, t, erase);
+  const p = cellOf(e, t === 'select' || t === 'move'); if (!p) return;
+  const ch = erase ? '.' : color;
+  if (t === 'picker') { color = flatten(S(), fi)[p[1]][p[0]]; setTool('pen'); refresh(); return; }
+  cv.setPointerCapture(e.pointerId);
+  if (t === 'select') { drag = { mode: 'select', start: p }; sel = { x: p[0], y: p[1], w: 1, h: 1 }; render(); return; }
+  push();
+  if (t === 'move') { lift(); drag = { mode: 'move', start: p, fx: float.x, fy: float.y }; render(); return; }
+  if (t === 'fill') { const sp = S(); flood(CEL(), p, ch, sp.w, sp.h, inSel); if (mirror) flood(CEL(), [sp.w - 1 - p[0], p[1]], ch, sp.w, sp.h, inSel); commit(); return; }
+  stroke = { pts: [], orig: new Map() }; drag = { mode: t, start: p, last: p, ch, tool: erase && t !== 'eraser' ? 'eraser' : t };
+  if (t === 'shade' && e.button !== 2) { drag.mode = 'shade'; drag.cache = new Map(); shadePoint(p, drag); render(); return; }
+  if (t === 'pen' || t === 'eraser' || e.button === 2) { drag.mode = 'pen'; penPoint(p, ch); render(); }
+  else { preview = { ch, cells: shapeCells(t, p, p) }; render(); }
+});
+function shapeCells(t, a, b) {
+  const base = t === 'line' ? lineCells(a, b) : t === 'rect' ? rectCells(a, b, shapeFill) : ellipseCells(a, b, shapeFill);
+  if (brush === 1) return base;
+  const o = Math.floor((brush - 1) / 2), set = new Map();
+  base.forEach(([x, y]) => { for (let dy = 0; dy < brush; dy++) for (let dx = 0; dx < brush; dx++) set.set((x - o + dx) + ',' + (y - o + dy), [x - o + dx, y - o + dy]); });
+  return [...set.values()];
+}
+cv.addEventListener('pointermove', e => {
+  if (drag?.pan) { const w = $('#well'); w.scrollLeft = drag.sl - (e.clientX - drag.x); w.scrollTop = drag.st - (e.clientY - drag.y); return; }
+  if (isMap()) return mapMove(e);
+  hover = cellOf(e);
+  if (drag) {
+    const p = cellOf(e, true);
+    if (drag.mode === 'pen') { lineCells(drag.last, p).forEach(q => penPoint(q, drag.ch)); drag.last = p; }
+    else if (drag.mode === 'shade') { lineCells(drag.last, p).forEach(q => shadePoint(q, drag)); drag.last = p; }
+    else if (drag.mode === 'select') { const a = drag.start; sel = { x: Math.min(a[0], p[0]), y: Math.min(a[1], p[1]), w: Math.abs(a[0] - p[0]) + 1, h: Math.abs(a[1] - p[1]) + 1 }; }
+    else if (drag.mode === 'move') { float.x = drag.fx + p[0] - drag.start[0]; float.y = drag.fy + p[1] - drag.start[1]; }
+    else if (preview) { preview.cells = shapeCells(drag.mode, drag.start, p); if (mirror) preview.cells = [...preview.cells, ...preview.cells.map(([x, y]) => [S().w - 1 - x, y])]; }
+  }
+  render();
+});
+function endDrag() {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.pan) return;
+  if (isMap()) return mapUp(d);
+  if (d.mode === 'select') { if (sel && sel.w === 1 && sel.h === 1 && d.start) sel = null; renderOpts(); render(); return; }
+  if (d.mode === 'move') { dropFloat(); commit(); return; }
+  if (preview) { const sp = S(); stroke = { pts: [], orig: new Map() }; const keepMirror = mirror; mirror = false; preview.cells.forEach(([x, y]) => setPx(x, y, d.ch)); mirror = keepMirror; preview = null; }
+  stroke = null; commit();
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+cv.addEventListener('pointerleave', () => { hover = null; if (!drag) render(); });
+$('#well').addEventListener('wheel', e => {
+  if (!P || !(e.ctrlKey || e.metaKey || e.altKey)) return; e.preventDefault();
+  zoom = clamp(zoom + (e.deltaY < 0 ? (zoom < 8 ? 1 : 2) : -(zoom <= 8 ? 1 : 2)), 1, 64); render();
+}, { passive: false });
+
+// ---- map tools
+function mapDown(e, t, erase) {
+  const p = cellOf(e); if (!p) return; const m = M(), L = m.layers[li];
+  if (t === 'picker') { let n = L.cells[p[1] * m.cols + p[0]]; if (!n) for (let i = m.layers.length - 1; i >= 0; i--) { if (m.layers[i].visible && m.layers[i].cells[p[1] * m.cols + p[0]]) { n = m.layers[i].cells[p[1] * m.cols + p[0]]; break; } } if (n) { tileSel = n; setTool('pen'); refresh(); } return; }
+  const val = erase ? null : tileSel;
+  if (!erase && !val) { toast('먼저 오른쪽에서 타일을 고르세요'); return; }
+  cv.setPointerCapture(e.pointerId); push();
+  if (t === 'fill') { const g = []; for (let y = 0; y < m.rows; y++) g.push(L.cells.slice(y * m.cols, (y + 1) * m.cols).map(v => v ?? '')); flood(g, p, val ?? '', m.cols, m.rows); L.cells = g.flat().map(v => v || null); commit(); return; }
+  if (t === 'rect') { drag = { mode: 'mrect', start: p, val }; preview = { tile: val, cells: [p] }; render(); return; }
+  drag = { mode: 'mpen', last: p, val }; L.cells[p[1] * m.cols + p[0]] = val; render();
+}
+function mapMove(e) {
+  hover = cellOf(e);
+  if (drag && hover) {
+    const m = M(), L = m.layers[li];
+    if (drag.mode === 'mpen') { lineCells(drag.last, hover).forEach(([x, y]) => L.cells[y * m.cols + x] = drag.val); drag.last = hover; }
+    else if (drag.mode === 'mrect') preview.cells = rectCells(drag.start, hover, true);
+  }
+  render();
+}
+function mapUp(d) { const m = M(), L = m.layers[li]; if (d.mode === 'mrect' && preview) preview.cells.forEach(([x, y]) => L.cells[y * m.cols + x] = d.val); preview = null; commit(); }
+
+// ===================================================================================== top bar + side wiring
+$('#projName').onchange = e => { const p = store.projects.find(p => p.id === pid); if (p) { p.name = e.target.value.trim() || p.name; saveIndex(); } };
+$('#assetName').onchange = e => {
+  push(); const v = e.target.value.trim();
+  if (isMap()) M().name = uniqName(v || 'map', P.maps, M());
+  else { const sp = S(), old = sp.name; sp.name = uniqName(v || 'sprite', P.sprites, sp); P.maps.forEach(m => m.layers.forEach(l => l.cells = l.cells.map(c => c === old ? sp.name : c))); if (tileSel === old) tileSel = sp.name; }
+  commit();
+};
+$('#dupAsset').onclick = () => {
+  push();
+  if (isMap()) { const c = JSON.parse(JSON.stringify(M())); c.name = uniqName(c.name + '_copy', P.maps); P.maps.splice(A.i + 1, 0, c); A.i++; }
+  else { const c = deser({ palette: {}, sprites: [ser(P).sprites[A.i]] }).sprites[0]; c.name = uniqName(c.name + '_copy', P.sprites); P.sprites.splice(A.i + 1, 0, c); A.i++; }
+  li = 0; fi = 0; commit(); toast('복제했어요');
+};
+$('#sizeBtn').onclick = () => {
+  const map = isMap();
+  $('#sizeTitle').textContent = map ? '맵 크기 바꾸기' : '크기 바꾸기'; $('#sizeLab').textContent = map ? '새 크기 (칸)' : '새 크기 (픽셀)';
+  $('#rsW').value = map ? M().cols : S().w; $('#rsH').value = map ? M().rows : S().h; $('#rsNow').textContent = map ? `지금 ${M().cols}×${M().rows}칸` : `지금 ${S().w}×${S().h}`;
+  $('#rsModeF').hidden = map; $('#dlgSize').showModal();
+};
+$('#sizeForm').addEventListener('submit', () => {
+  const W = clamp(+$('#rsW').value || 1, 1, 256), H = clamp(+$('#rsH').value || 1, 1, 256);
+  const before = snap(); push();
+  if (isMap()) { const m = M(), an = seg('rsAnchor'); m.layers.forEach(l => { const g = []; for (let y = 0; y < m.rows; y++) g.push(l.cells.slice(y * m.cols, (y + 1) * m.cols).map(v => v || '.')); l.cells = fit(g, W, H, 'crop', an).flat().map(v => v === '.' ? null : v); }); m.cols = W; m.rows = H; }
+  else { const sp = S(); dropFloat(); sp.layers.forEach(l => l.cels = l.cels.map(g => fit(g, W, H, seg('rsMode'), seg('rsAnchor')))); sp.w = W; sp.h = H; sel = null; }
+  zoomFit(); commit(); toast(`${W}×${H}로 바꿨어요`, before);
+});
+$('#addSprite').onclick = () => { $('#nsName').value = ''; if (isMap()) { $('#nsW').value = M().tw; $('#nsH').value = M().th; } $('#dlgSprite').showModal(); $('#nsName').focus(); };
+$('#spForm').addEventListener('submit', () => {
+  const W = clamp(+$('#nsW').value || 32, 1, 256), H = clamp(+$('#nsH').value || 32, 1, 256);
+  push(); P.sprites.push(newSpriteObj(uniqName($('#nsName').value.trim() || 'sprite', P.sprites), W, H));
+  if (isMap() && W === M().tw && H === M().th) { tileSel = P.sprites[P.sprites.length - 1].name; commit(); toast(`${tileSel} 타일을 만들었어요. 그리려면 왼쪽 목록에서 고르세요.`); return; }
+  dropFloat(); A = { k: 's', i: P.sprites.length - 1 }; li = 0; fi = 0; sel = null; if (!SPRITE_TOOLS.includes(tool)) setTool('pen'); zoomFit(); commit();
+});
+$('#addMap').onclick = () => {
+  const sizes = [...new Set(P.sprites.map(s => `${s.w}x${s.h}`))]; const box = $('#nmTilePresets'); box.textContent = '';
+  sizes.forEach(sz => { const [w, h] = sz.split('x').map(Number); const n = P.sprites.filter(s => s.w === w && s.h === h).length; const b = el('button', 'btn sm', `${w}×${h} (${n}개)`); b.type = 'button'; b.onclick = () => { $('#nmTW').value = w; $('#nmTH').value = h; }; box.append(b); });
+  $('#nmName').value = ''; $('#dlgMap').showModal(); $('#nmName').focus();
+};
+$('#mapForm').addEventListener('submit', () => {
+  const tw = clamp(+$('#nmTW').value || 16, 1, 256), th = clamp(+$('#nmTH').value || 16, 1, 256), c = clamp(+$('#nmC').value || 16, 1, 200), r = clamp(+$('#nmR').value || 12, 1, 200);
+  push(); dropFloat(); P.maps.push(newMapObj(uniqName($('#nmName').value.trim() || 'map', P.maps), tw, th, c, r));
+  A = { k: 'm', i: P.maps.length - 1 }; li = 0; fi = 0; tileSel = mapTiles()[0]?.name || null; if (!MAP_TOOLS.includes(tool)) setTool('pen'); zoomFit(); commit();
+});
+$('#gridBtn').onclick = () => { showGrid = !showGrid; $('#gridBtn').classList.toggle('on', showGrid); $('#gridBtn').setAttribute('aria-pressed', showGrid); render(); };
+$('#gridBtn').classList.add('on');
+$('#bgBtn').onclick = () => { bgIdx = (bgIdx + 1) % BGS.length; $('#bgTip').textContent = '배경: ' + BGS[bgIdx][1]; render(); };
+$('#zIn').onclick = () => { zoom = clamp(zoom + (zoom < 8 ? 1 : 4), 1, 64); render(); };
+$('#zOut').onclick = () => { zoom = clamp(zoom - (zoom <= 8 ? 1 : 4), 1, 64); render(); };
+$('#zFit').onclick = () => { zoomFit(); render(); };
+$('#undoBtn').onclick = undo; $('#redoBtn').onclick = redo;
+$('#gold').onchange = e => { push(); S().gold = e.target.checked; commit(); };
+$('#tint').onchange = e => { push(); S().tint = e.target.value; commit(); };
+let editingCol = false;
+$('#pcol').addEventListener('input', e => { if (color === '.') return; if (!editingCol) { push(); editingCol = true; } P.palette[color] = e.target.value; ver++; render(); renderPreview(); });
+$('#pcol').addEventListener('change', () => { editingCol = false; commit(); });
+$('#pch').onchange = e => {
+  const n = e.target.value; if (color === '.' || !n || n === color) return;
+  if (n === '.' || n === ' ' || n in P.palette) { e.target.value = color; toast(`'${n}'는 이미 쓰는 글자라서 바꿀 수 없어요`); return; }
+  push(); P.themes.forEach(t => { t.colors[n] = t.colors[color]; delete t.colors[color]; });
+  P.sprites.forEach(sp => sp.layers.forEach(l => l.cels.forEach(g => g.forEach(r => r.forEach((c, i) => { if (c === color) r[i] = n; })))));
+  color = n; commit();
+};
+// ---- drawing palettes and JSON palette themes
+const charOfHex = h => Object.keys(P.palette).find(k => norm(P.palette[k]) === norm(h));
+function pickHex(h) {
+  let ch = charOfHex(h);
+  if (!ch) { ch = freeChar(P.palette); if (!ch) return toast('JSON 팔레트 글자가 다 찼어요. 정리로 안 쓰는 글자를 지워 주세요.'); push(); P.palette[ch] = norm(h); syncThemes(); ver++; toast(`${h}에 새 글자 '${ch}'를 붙였어요`); }
+  color = ch; if (['eraser', 'picker', 'hand', 'select', 'move'].includes(tool)) setTool('pen'); refresh();
+}
+function switchTheme(i) { if (i === P.ti) return; push(); P.ti = i; P.palette = P.themes[i].colors; ver++; commit(); }
+$('#swSel').onchange = e => { P.si = +e.target.value; renderSide(); save(); };
+$('#swManageBtn').onclick = () => { const m = $('#swManage'); m.hidden = !m.hidden; $('#swManageBtn').setAttribute('aria-expanded', !m.hidden); };
+$('#swAdd').onclick = () => { const h = norm($('#dcol').value), list = P.swatches[P.si].colors; if (list.includes(h)) return toast('이미 들어 있는 색이에요'); push(); list.push(h); commit(); };
+$('#swRemove').onclick = () => { const h = color !== '.' && P.palette[color] ? norm(P.palette[color]) : null, list = P.swatches[P.si].colors; if (!h || !list.includes(h)) return toast('고른 색이 이 그리는 팔레트에 없어요'); push(); list.splice(list.indexOf(h), 1); commit(); };
+$('#swNew').onchange = e => {
+  const v = e.target.value; e.target.value = ''; if (!v) return;
+  const add = (name, colors) => { push(); P.swatches.push({ name: uniqName(name, P.swatches), colors }); P.si = P.swatches.length - 1; commit(); };
+  if (v === '__json') add(P.themes[P.ti].name + ' 색', [...new Set(Object.values(P.palette).map(norm))]);
+  else if (v === '__empty') askName('새 그리는 팔레트', '', name => add(name, []));
+  else add(v, DRAW_PRESETS[v].slice());
+};
+$('#swRename').onclick = () => askName('그리는 팔레트 이름', P.swatches[P.si].name, name => { push(); P.swatches[P.si].name = name; commit(); });
+$('#swDelete').onclick = () => { if (P.swatches.length < 2) return; const b = snap(); push(); const n = P.swatches.splice(P.si, 1)[0].name; P.si = clamp(P.si, 0, P.swatches.length - 1); commit(); toast(`${n} 팔레트를 지웠어요`, b); };
+$('#thAdd').onclick = () => askName('새 테마', P.themes[P.ti].name + ' 복사', name => { push(); P.themes.push({ name: uniqName(name, P.themes), colors: { ...P.palette } }); P.ti = P.themes.length - 1; P.palette = P.themes[P.ti].colors; ver++; commit(); toast(`${name} 테마를 만들었어요. 글자를 고르고 색을 바꾸면 이 테마에서만 바뀌어요.`); });
+$('#thRename').onclick = () => askName('테마 이름', P.themes[P.ti].name, name => { push(); P.themes[P.ti].name = uniqName(name, P.themes, P.themes[P.ti]); commit(); });
+$('#thDelete').onclick = () => { if (P.themes.length < 2) return; const b = snap(); push(); const n = P.themes.splice(P.ti, 1)[0].name; P.ti = clamp(P.ti, 0, P.themes.length - 1); P.palette = P.themes[P.ti].colors; ver++; commit(); toast(`${n} 테마를 지웠어요`, b); };
+$('#cleanPal').onclick = () => { const used = new Set(); P.sprites.forEach(sp => sp.layers.forEach(l => l.cels.forEach(g => g.forEach(r => r.forEach(c => used.add(c)))))); const before = snap(); push(); const n = Object.keys(P.palette).length; Object.keys(P.palette).forEach(k => { if (!used.has(k)) delete P.palette[k]; }); if (!(color in P.palette)) color = '.'; commit(); toast(`안 쓰는 색 ${n - Object.keys(P.palette).length}개를 지웠어요`, before); };
+
+// ===================================================================================== import
+function parseText(t) { const m = t.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) t = m[1]; return JSON.parse(t.slice(Math.max(0, t.indexOf('{')))); }
+// any accepted JSON -> { pal, sprites, maps, probs } merged against basePal (clashing colours get new characters)
+function importDoc(J, o, basePal) {
+  const probs = [], pal = { ...(basePal || {}) }, sprites = [];
+  const mapChars = own => { const map = {}; for (const [ch, hex] of Object.entries(own)) { if (ch.length !== 1 || ch === '.') continue; const hx = norm(hex); if (!(ch in pal)) { pal[ch] = hx; map[ch] = ch; } else if (pal[ch] === hx) map[ch] = ch; else { const same = Object.keys(pal).find(k => pal[k] === hx), nc = same || freeChar(pal); if (!nc) { probs.push(['bad', '팔레트 글자가 모자라요: ' + hx]); continue; } if (!same) pal[nc] = hx; map[ch] = nc; } } return map; };
+  const add = (name, s, extra) => {
+    if (Array.isArray(s)) s = Array.isArray(s[0]) ? { frames: s } : { rows: s };
+    const map = mapChars({ ...(J.palette || {}), ...(extra || {}), ...(s.palette || {}) }), unknown = new Set();
+    const srcLayers = Array.isArray(s.layers) && s.layers.length ? s.layers.map(l => ({ name: l.name || '레이어', visible: l.visible !== false, frames: l.frames || l.cels || [l.rows || []] })) : [{ name: '레이어 1', visible: true, frames: s.frames || [s.rows || []] }];
+    let w0 = 0, h0 = 0;
+    const conv = (rows, label) => { const g = (rows || []).map(r => [...String(r)]); const w = Math.max(0, ...g.map(r => r.length)); g.forEach((r, j) => { if (r.length !== w) probs.push(['bad', `${name}${label}: ${j + 1}번째 줄이 ${r.length}칸이에요 (가장 긴 줄 ${w}칸)`]); }); w0 = Math.max(w0, w); h0 = Math.max(h0, g.length); return g.map(r => r.map(ch => { if (ch === '.' || ch === ' ') return '.'; if (map[ch]) return map[ch]; if (ch === 'x' || ch === 'X') return ch; if (!(ch in pal)) { pal[ch] = '#ff00ff'; unknown.add(ch); } return ch; })); };
+    const layers = srcLayers.map(L => ({ name: L.name, visible: L.visible, cels: L.frames.map((f, n) => conv(f, (srcLayers.length > 1 ? ' ' + L.name : '') + (L.frames.length > 1 ? ' 프레임 ' + (n + 1) : ''))) }));
+    unknown.forEach(ch => probs.push(['bad', `${name}: 팔레트에 없는 글자 '${ch}'가 있어서 마젠타로 넣었어요`]));
+    const W = o.W || s.w || w0, H = o.H || s.h || h0;
+    if (!W || !H) { probs.push(['bad', name + ': 비어 있어서 건너뛰었어요']); return; }
+    if (o.W && o.H && (w0 !== W || h0 !== H)) probs.push(['', `${name}: ${w0}×${h0}를 ${W}×${H}로 ${o.mode === 'scale' ? '늘렸어요' : '맞췄어요'}`]);
+    const F = Math.max(...layers.map(l => l.cels.length));
+    layers.forEach(l => { l.cels = l.cels.map(g => fit(g, W, H, o.mode, o.anchor)); while (l.cels.length < F) l.cels.push(blank(W, H)); });
+    sprites.push({ name, w: W, h: H, fps: s.fps || 8, gold: !!s.gold, tint: s.tint || null, layers });
+  };
+  if (J.rows || J.frames) add(J.name || 'sprite', J);
+  if (J.sprites && !Array.isArray(J.sprites)) for (const [k, s] of Object.entries(J.sprites)) add(k, s);
+  const g = J.growth_stages; if (g && g.crops) for (const [k, fr] of Object.entries(g.crops)) add('grow_' + k, { frames: fr }, J.growth_extra_palette);
+  const maps = Object.entries(J.tilemaps || {}).map(([name, m]) => ({ name, tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: (m.layers || []).map(l => ({ name: l.name || '레이어', visible: l.visible !== false, cells: (l.data || []).flat().map(v => v || null).concat(Array(m.cols * m.rows).fill(null)).slice(0, m.cols * m.rows) })) }));
+  if (!sprites.length && !maps.length) probs.push(['bad', '스프라이트를 찾지 못했어요. JSON에 "sprites", "rows", "frames" 중 하나가 있어야 해요.']);
+  return { pal, sprites, maps, probs, themes: J.themes, theme: J.theme, draw: J.drawPalettes, ramps: Array.isArray(J.ramps) ? J.ramps : [] };
+}
+function mergeInto(proj, res) { // names made unique, map references follow the renames
+  const fresh = !proj.sprites.length && !proj.maps.length;
+  Object.assign(proj.palette, res.pal); syncThemes(proj); const ren = {};
+  if (fresh) { // a new project takes the file's themes and drawing palettes as they are
+    const names = res.themes && typeof res.themes === 'object' ? Object.keys(res.themes) : [];
+    if (names.length) {
+      const base = { ...proj.palette };
+      proj.themes = names.map(n => ({ name: n, colors: { ...base, ...Object.fromEntries(Object.entries(res.themes[n]).filter(([k]) => k in base).map(([k, v]) => [k, norm(v)])) } }));
+      proj.ti = Math.max(0, names.indexOf(res.theme)); proj.palette = proj.themes[proj.ti].colors;
+    }
+    proj.swatches = res.draw && typeof res.draw === 'object' && Object.keys(res.draw).length ? Object.entries(res.draw).map(([name, colors]) => ({ name, colors: colors.map(norm) })) : defaultSwatches(proj.palette);
+    proj.si = 0; proj.ramps = (res.ramps || []).map(r => r.map(norm));
+  }
+  res.sprites.forEach(s => { const n = uniqName(s.name, proj.sprites); ren[s.name] = n; s.name = n; proj.sprites.push(s); });
+  res.maps.forEach(m => { m.layers.forEach(l => l.cells = l.cells.map(c => c && (ren[c] || c))); m.name = uniqName(m.name, proj.maps); proj.maps.push(m); });
+}
+function loadImage(file) { return new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => bad(new Error('이미지를 읽지 못했어요. PNG나 JPG 파일인지 확인해 주세요.')); i.src = URL.createObjectURL(file); }); }
+async function importPNG(file, o, basePal) {
+  const img = await loadImage(file), c = el('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+  const pal = { ...(basePal || {}) }, look = {}, probs = []; for (const k in pal) look[pal[k]] = k;
+  const key = o.key ? hexRgb(o.key) : null; let snapped = 0; const grid = [];
+  for (let y = 0; y < c.height; y++) { const row = []; for (let xx = 0; xx < c.width; xx++) {
+    const i = (y * c.width + xx) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+    if (d[i + 3] < 128 || (key && Math.abs(r - key[0]) + Math.abs(g - key[1]) + Math.abs(b - key[2]) <= 60)) { row.push('.'); continue; }
+    const hx = rgbHex(r, g, b); let ch = look[hx];
+    if (!ch) { const nc = freeChar(pal); if (nc) { pal[nc] = hx; look[hx] = nc; ch = nc; } else { ch = Object.keys(pal).reduce((best, k) => { const q = hexRgb(pal[k]), e = (q[0] - r) ** 2 + (q[1] - g) ** 2 + (q[2] - b) ** 2; return e < best[1] ? [k, e] : best; }, ['.', Infinity])[0]; snapped++; } }
+    row.push(ch); } grid.push(row); }
+  const base = file.name.replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_') || 'image', sprites = [];
+  const mk = (name, g, w, h) => ({ name, w, h, fps: 8, gold: false, tint: null, layers: [{ name: '레이어 1', visible: true, cels: [g] }] });
+  if (o.W && o.H) {
+    for (let r = 0; r < Math.floor(c.height / o.H); r++) for (let cc = 0; cc < Math.floor(c.width / o.W); cc++) { const g = grid.slice(r * o.H, (r + 1) * o.H).map(row => row.slice(cc * o.W, (cc + 1) * o.W)); if (g.some(row => row.some(ch => ch !== '.'))) sprites.push(mk(`${base}_r${r}_c${cc}`, g, o.W, o.H)); }
+    if (c.width % o.W || c.height % o.H) probs.push(['', `이미지 ${c.width}×${c.height}가 ${o.W}×${o.H}로 딱 나눠지지 않아서 남는 가장자리는 버렸어요`]);
+  } else sprites.push(mk(base, grid, c.width, c.height));
+  if (snapped) probs.push(['bad', `색이 너무 많아서 ${snapped}픽셀을 가까운 색으로 바꿨어요`]);
+  return { pal, sprites, maps: [], probs };
+}
+function showProbs(p) { const ul = $('#probs'); ul.textContent = ''; p.forEach(([k, t]) => { const li_ = el('li', k || null, t); ul.append(li_); }); }
+const impOpts = () => ({ W: $('#impKeep').checked ? 0 : clamp(+$('#iw').value || 32, 1, 256), H: $('#impKeep').checked ? 0 : clamp(+$('#ih').value || 32, 1, 256), mode: seg('impMode'), anchor: seg('impAnchor'), key: $('#useKey').checked ? $('#keyCol').value : null });
+let impFromGallery = false;
+function openImport(fromGallery) { impFromGallery = fromGallery; showProbs([]); $('#impAdd').hidden = fromGallery; $('#impNewProj').classList.toggle('gold', fromGallery); $('#dlgImport').showModal(); }
+$('#openImport').onclick = () => openImport(false);
+$('#gImport').onclick = () => openImport(true);
+$('#impKeep').onchange = e => { $('#impSizeRow').hidden = e.target.checked; };
+function applyImport(res, asNew, title) {
+  showProbs(res.probs); if (!res.sprites.length && !res.maps.length) return false;
+  if (asNew) {
+    const proj = blankProject(); mergeInto(proj, res);
+    const id = addProjectToStore(title || '가져온 프로젝트', ser(proj), galFolder);
+    if (P) flushSave();
+    toast(`${title || '가져온 프로젝트'}를 만들었어요`); if (!P) renderGallery(); else openProject(id);
+  } else {
+    const before = snap(); push(); dropFloat(); const s0 = P.sprites.length, m0 = P.maps.length; mergeInto(P, res);
+    if (P.sprites.length > s0) A = { k: 's', i: s0 }; else A = { k: 'm', i: m0 };
+    li = 0; fi = 0; sel = null; if (!(color in P.palette)) color = Object.keys(P.palette)[0] || '.';
+    zoomFit(); commit(); toast(`스프라이트 ${res.sprites.length}개${res.maps.length ? `, 맵 ${res.maps.length}개` : ''}를 가져왔어요`, before);
+  }
+  return true;
+}
+function importGallery(J) { // a backup: folders + projects
+  const fid = {}; (J.folders || []).forEach(n => { let f = store.folders.find(f => f.name === n); if (!f) { f = { id: uid(), name: n }; store.folders.push(f); } fid[n] = f.id; });
+  let n = 0; (J.projects || []).forEach(p => { const res = importDoc(p.data || {}, { mode: 'crop', anchor: 'center' }, {}); const proj = blankProject(); mergeInto(proj, res); addProjectToStore(p.name || '프로젝트', ser(proj), p.folder ? fid[p.folder] : null); n++; });
+  saveIndex(); return n;
+}
+function importText(t, asNew) {
+  if (!t.trim()) { showProbs([['bad', 'JSON을 붙여넣거나 파일을 골라 주세요']]); return; }
+  let J; try { J = parseText(t); } catch (e) { showProbs([['bad', 'JSON을 읽지 못했어요: ' + e.message]]); return; }
+  if (J.format === 'pixel-json-gallery/1') { if (P) flushSave(); const n = importGallery(J); $('#dlgImport').close(); $('#inp').value = ''; toast(`백업에서 프로젝트 ${n}개를 가져왔어요`); if (!P) renderGallery(); return; }
+  const res = importDoc(J, impOpts(), asNew ? {} : P.palette);
+  if (applyImport(res, asNew, J.project) && !res.probs.some(p => p[0] === 'bad')) { $('#dlgImport').close(); $('#inp').value = ''; }
+}
+$('#impAdd').onclick = () => importText($('#inp').value, false);
+$('#impNewProj').onclick = () => importText($('#inp').value, true);
+async function takeFile(f) {
+  if (!f) return;
+  try {
+    if (/\.(png)$/i.test(f.name) || f.type === 'image/png') { const asNew = impFromGallery; const res = await importPNG(f, impOpts(), asNew ? {} : P.palette); if (applyImport(res, asNew, f.name.replace(/\.[^.]+$/, '')) && !res.probs.some(p => p[0] === 'bad')) $('#dlgImport').close(); }
+    else { $('#inp').value = await f.text(); importText($('#inp').value, impFromGallery); }
+  } catch (err) { showProbs([['bad', err.message]]); }
+}
+const drop = $('#drop');
+drop.onclick = () => $('#file').click();
+drop.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } };
+$('#file').onchange = e => { takeFile(e.target.files[0]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => takeFile(e.dataTransfer.files[0]));
+
+// ===================================================================================== export
+function spriteEntry(sp, withLayers) {
+  const F = nFrames(sp), flat = [...Array(F).keys()].map(f => flatten(sp, f).map(r => r.join('')));
+  const e = { w: sp.w, h: sp.h };
+  if (F > 1) { e.frames = flat; e.fps = sp.fps; } else e.rows = flat[0];
+  if (sp.gold) e.gold = true; if (sp.tint) e.tint = sp.tint;
+  if (withLayers && (sp.layers.length > 1 || sp.layers[0].name !== '레이어 1')) e.layers = sp.layers.map(l => ({ name: l.name, visible: l.visible, frames: l.cels.map(g => g.map(r => r.join(''))) }));
+  return e;
+}
+function usedPalette(proj, sprites) { const used = new Set(); sprites.forEach(sp => sp.layers.forEach(l => l.cels.forEach(g => g.forEach(r => r.forEach(c => used.add(c)))))); const out = {}; Object.keys(proj.palette).forEach(k => { if (used.has(k)) out[k] = proj.palette[k]; }); return out; }
+function mapEntry(m) { return { tw: m.tw, th: m.th, cols: m.cols, rows: m.rows, layers: m.layers.map(l => ({ name: l.name, visible: l.visible, data: [...Array(m.rows).keys()].map(y => l.cells.slice(y * m.cols, (y + 1) * m.cols)) })) }; }
+function withThemes(J, proj, draw) { // palette = active theme; themes only when there is more than one
+  if (proj.themes.length > 1) { J.theme = proj.themes[proj.ti].name; J.themes = Object.fromEntries(proj.themes.map(t => [t.name, Object.fromEntries(Object.keys(J.palette).map(k => [k, t.colors[k]]))])); }
+  if (draw) { J.drawPalettes = Object.fromEntries(proj.swatches.map(s => [s.name, s.colors.slice()])); if (proj.ramps.length) J.ramps = proj.ramps.map(r => r.slice()); }
+  return J;
+}
+function projectExport(proj, name) {
+  return withThemes({ format: 'pixel-json/1', project: name, palette: usedPalette(proj, proj.sprites), sprites: Object.fromEntries(proj.sprites.map(s => [s.name, spriteEntry(s, true)])), tilemaps: Object.fromEntries(proj.maps.map(m => [m.name, mapEntry(m)])) }, proj, true);
+}
+function exportOne(withLayers) {
+  if (isMap()) { const m = M(), names = new Set(m.layers.flatMap(l => l.cells).filter(Boolean)), sps = P.sprites.filter(s => names.has(s.name)); return withThemes({ format: 'pixel-json/1', palette: usedPalette(P, sps), sprites: Object.fromEntries(sps.map(s => [s.name, spriteEntry(s, withLayers)])), tilemaps: { [m.name]: mapEntry(m) } }, P); }
+  return withThemes({ format: 'pixel-json/1', palette: usedPalette(P, [S()]), sprites: { [S().name]: spriteEntry(S(), withLayers) } }, P);
+}
+const expAll = () => seg('expWhat') === 'all';
+const projTitle = () => store.projects.find(p => p.id === pid)?.name || 'project';
+function exportJSONText() { return JSON.stringify(expAll() ? projectExport(P, projTitle()) : exportOne(true), null, 1); }
+function aiPrompt() {
+  const J = expAll() ? projectExport(P, projTitle()) : exportOne(false);
+  Object.values(J.sprites).forEach(s => delete s.layers); delete J.themes; delete J.theme; delete J.drawPalettes; delete J.ramps; // the AI gets the active theme only
+  const sizes = [...new Set(Object.values(J.sprites).map(s => `${s.w}x${s.h}`))].join(', '), req = $('#aiReq').value.trim();
+  return `Pixel art task. Answer ONLY with JSON in this exact format, nothing else:
+{"format":"pixel-json/1","palette":{"<one char>":"#rrggbb"},"sprites":{"<name>":{"w":W,"h":H,"rows":["<W chars>"]}}}
+Rules:
+- keep each sprite's size (${sizes}): exactly h rows, each exactly w characters
+- "." is transparent; one character = one pixel
+- use only the palette characters below; add a new one only if really needed${J.tilemaps && Object.keys(J.tilemaps).length ? '\n- tilemaps place sprites by name on a grid; null is an empty cell' : ''}
+Current data:
+${JSON.stringify(J, null, 1)}
+Request: ${req || '(write what to change here)'}`;
+}
+async function copy(text, btn) {
+  const out = $('#out'); out.value = text; const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = '복사했어요'; } catch (e) { out.focus(); out.select(); btn.textContent = '선택했어요. Ctrl+C로 복사하세요'; }
+  setTimeout(() => btn.textContent = old, 1800);
+}
+function pngData(k) {
+  if (!expAll() && isMap()) { const c = mapCanvas(M(), k); return c.toDataURL('image/png'); }
+  const list = expAll() ? P.sprites : [S()], gap = 2, maxW = Math.max(400, ...list.map(s => s.w * nFrames(s) * k));
+  let x = 0, y = 0, shelf = 0; const place = [];
+  list.forEach(s => { const w = s.w * nFrames(s) * k, h = s.h * k; if (x && x + w > maxW) { x = 0; y += shelf + gap * k; shelf = 0; } place.push([x, y]); x += w + gap * k; shelf = Math.max(shelf, h); });
+  const c = el('canvas'); c.width = list.length === 1 ? list[0].w * nFrames(list[0]) * k : maxW; c.height = y + shelf;
+  const g = c.getContext('2d'); list.forEach((s, i) => { for (let f = 0; f < nFrames(s); f++) drawGrid(g, s, flatten(s, f), k, place[i][0] + f * s.w * k, place[i][1]); });
+  return c.toDataURL('image/png');
+}
+function openExportText(text, filename) { // gallery exports: JSON only
+  $('#out').value = text; openExportText.file = filename; $('#aiF').hidden = true; $('[data-seg="expWhat"]').parentElement.hidden = true; $('#cpAI').hidden = true; $('#pngShow').closest('.field').hidden = true; $('#dlgExport').showModal();
+}
+$('#openExport').onclick = () => {
+  openExportText.file = null; $('#aiF').hidden = false; $('[data-seg="expWhat"]').parentElement.hidden = false; $('#cpAI').hidden = false; $('#pngShow').closest('.field').hidden = false;
+  $('#expOneBtn').textContent = isMap() ? '이 맵' : '이 스프라이트';
+  $('#expHint').textContent = isMap() ? '맵 JSON에는 맵에 쓰인 타일 스프라이트도 들어가요.' : '레이어가 여러 개면 합친 그림(rows)과 레이어(layers)가 같이 들어가요. AI 프롬프트에는 합친 그림만 넣어요.';
+  $('#out').value = ''; $('#pngOut').textContent = ''; $('#dlgExport').showModal();
+};
+$('#cpAI').onclick = e => copy(aiPrompt(), e.target);
+$('#cpJSON').onclick = e => copy(openExportText.file ? $('#out').value : exportJSONText(), e.target);
+$('#dlJSON').onclick = () => download(openExportText.file || `${expAll() ? projTitle() : (isMap() ? M().name : S().name)}.json`, openExportText.file ? $('#out').value : exportJSONText());
+$('#pngShow').onclick = () => { const o = $('#pngOut'); o.textContent = ''; const img = new Image(); img.src = pngData(+seg('pngScale')); img.alt = 'PNG 미리보기'; o.append(img, el('p', 'hint', framed ? '이미지를 우클릭하거나 길게 눌러서 저장하세요.' : '')); };
+$('#dlPNG').onclick = () => download(`${expAll() ? projTitle() : (isMap() ? M().name : S().name)}.png`, pngData(+seg('pngScale')));
+
+// ===================================================================================== photo -> pixels
+const px = { img: null, src: null, name: 'photo', view: { s: 1, x: 0, y: 0 }, crop: null, drag: null, picking: false, result: null, raf: 0 };
+const pxCv = $('#pxSrc'), pxG = pxCv.getContext('2d'), DPR = () => window.devicePixelRatio || 1;
+const pxArea = () => seg('pxFit') !== 'size';
+// "area" mode: the long side is chosen, the short side follows the region's own ratio, so nothing stretches
+function dimsFor(L, r) { return r >= 1 ? [L, clamp(Math.round(L / r), 1, 256)] : [clamp(Math.round(L * r), 1, 256), L]; }
+function pxOpts() {
+  const base = { n: +$('#pxN').value, doc: seg('pxPal') === 'doc', key: $('#pxKeyOn').checked ? hexRgb($('#pxKey').value) : null, tol: +$('#pxTol').value };
+  if (pxArea()) { const L = clamp(Math.round(+$('#pxL').value) || 32, 2, 256), r = px.crop ? px.crop.w / px.crop.h : 1, [W, H] = dimsFor(L, r); return { ...base, W, H, lock: false }; }
+  return { ...base, W: clamp(Math.round(+$('#pxW').value) || 32, 1, 256), H: clamp(Math.round(+$('#pxH').value) || 32, 1, 256), lock: true };
+}
+function pxRecs() { // suggested sizes for the region's ratio; "딱 맞음" when the ratio is kept within 2%
+  const box = $('#pxRec'); box.textContent = ''; if (!px.crop) return;
+  const r = px.crop.w / px.crop.h, cur = +$('#pxL').value;
+  [16, 24, 32, 48, 64].forEach(L => {
+    const [w, h] = dimsFor(L, r), err = Math.abs(w / h - r) / r;
+    const b = el('button', 'btn sm' + (L === cur ? ' on' : ''), `${w}×${h}${err < .02 ? ' 딱 맞음' : ''}`); b.type = 'button';
+    b.title = `영역 비율 ${r.toFixed(2)}, 이 크기 비율 ${(w / h).toFixed(2)}`;
+    b.onclick = () => { $('#pxL').value = L; pxDraw(); pxQueue(); };
+    box.append(b);
+  });
+}
+[[16, 16], [32, 32], [48, 48], [64, 64], [32, 48]].forEach(([w, h]) => { const b = el('button', 'btn sm', `${w}×${h}`); b.type = 'button'; b.onclick = () => { $('#pxW').value = w; $('#pxH').value = h; pxRatio(); }; $('#pxPresets').append(b); });
+function pxSize() { const r = pxCv.getBoundingClientRect(), d = DPR(); pxCv.width = Math.max(1, Math.round(r.width * d)); pxCv.height = Math.max(1, Math.round(r.height * d)); }
+function pxFitView() { const s = Math.min(pxCv.width / px.img.width, pxCv.height / px.img.height) * .92; px.view = { s, x: (pxCv.width - px.img.width * s) / 2, y: (pxCv.height - px.img.height * s) / 2 }; }
+function pxResetCrop() {
+  const iw = px.img.width, ih = px.img.height;
+  if (pxArea()) { px.crop = { x: 0, y: 0, w: iw, h: ih }; return; }
+  const { W, H } = pxOpts(), r = W / H; let w = iw, h = w / r; if (h > ih) { h = ih; w = h * r; } px.crop = { x: (iw - w) / 2, y: (ih - h) / 2, w, h };
+}
+function pxRatio() { if (!px.img) return; if (!pxArea()) { const { W, H } = pxOpts(), c = px.crop, cx0 = c.x + c.w / 2, cy0 = c.y + c.h / 2; c.h = c.w * H / W; c.x = cx0 - c.w / 2; c.y = cy0 - c.h / 2; } pxDraw(); pxQueue(); }
+async function pxLoad(file) {
+  if (!file) return;
+  try { px.img = await loadImage(file); } catch (e) { $('#pxInfo').textContent = '사진을 읽지 못했어요. jpg, png, webp 파일인지 확인해 주세요.'; return; }
+  px.name = file.name.replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '_') || 'photo';
+  px.src = el('canvas'); px.src.width = px.img.width; px.src.height = px.img.height; px.src.getContext('2d', { willReadFrequently: true }).drawImage(px.img, 0, 0);
+  $('#pxDrop').hidden = true; pxCv.hidden = false; $('#pxViewBar').hidden = false;
+  pxSize(); pxFitView(); pxResetCrop(); pxDraw(); pxQueue();
+}
+function pxDraw() {
+  if (!px.img) return;
+  const g = pxG, v = px.view, c = px.crop, d = DPR();
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pxCv.width, pxCv.height);
+  g.imageSmoothingEnabled = v.s < 4; g.drawImage(px.img, v.x, v.y, px.img.width * v.s, px.img.height * v.s);
+  const X = v.x + c.x * v.s, Y = v.y + c.y * v.s, Wd = c.w * v.s, Hd = c.h * v.s;
+  g.fillStyle = 'rgba(25,21,28,.55)'; g.beginPath(); g.rect(0, 0, pxCv.width, pxCv.height); g.rect(X, Y, Wd, Hd); g.fill('evenodd');
+  const { W, H } = pxOpts();
+  if (Wd / W >= 6 * d) { g.fillStyle = 'rgba(255,255,255,.25)'; for (let i = 1; i < W; i++) g.fillRect(X + i * Wd / W, Y, 1, Hd); for (let j = 1; j < H; j++) g.fillRect(X, Y + j * Hd / H, Wd, 1); }
+  g.strokeStyle = '#e0a82a'; g.lineWidth = 2 * d; g.strokeRect(X, Y, Wd, Hd);
+  const hs = 10 * d; g.fillStyle = '#e0a82a'; [[X, Y], [X + Wd, Y], [X, Y + Hd], [X + Wd, Y + Hd]].forEach(([a, b]) => g.fillRect(a - hs / 2, b - hs / 2, hs, hs));
+}
+const pxPt = e => { const r = pxCv.getBoundingClientRect(), d = DPR(); return [(e.clientX - r.left) * d, (e.clientY - r.top) * d]; };
+const pxToImg = ([a, b]) => [(a - px.view.x) / px.view.s, (b - px.view.y) / px.view.s];
+pxCv.addEventListener('pointerdown', e => {
+  if (!px.img) return; e.preventDefault();
+  const p = pxPt(e), v = px.view, c = px.crop, hs = 14 * DPR();
+  if (px.picking) { const [ix, iy] = pxToImg(p).map(Math.floor); if (ix >= 0 && iy >= 0 && ix < px.img.width && iy < px.img.height) { const d = px.src.getContext('2d').getImageData(ix, iy, 1, 1).data; $('#pxKey').value = rgbHex(d[0], d[1], d[2]); $('#pxKeyOn').checked = true; } px.picking = false; pxCv.classList.remove('pick'); $('#pxPick').classList.remove('gold'); pxQueue(); return; }
+  const X = v.x + c.x * v.s, Y = v.y + c.y * v.s, X2 = X + c.w * v.s, Y2 = Y + c.h * v.s;
+  const corner = [[X, Y, X2, Y2], [X2, Y, X, Y2], [X, Y2, X2, Y], [X2, Y2, X, Y]].find(([a, b]) => Math.abs(p[0] - a) < hs && Math.abs(p[1] - b) < hs);
+  if (corner) px.drag = { mode: 'size', fixed: pxToImg([corner[2], corner[3]]) };
+  else if (p[0] > X && p[0] < X2 && p[1] > Y && p[1] < Y2) px.drag = { mode: 'move', p, crop: { ...c } };
+  else px.drag = { mode: 'pan', p, view: { ...v } };
+  pxCv.setPointerCapture(e.pointerId);
+});
+pxCv.addEventListener('pointermove', e => {
+  const dr = px.drag; if (!dr) return; const p = pxPt(e), v = px.view;
+  if (dr.mode === 'pan') { v.x = dr.view.x + p[0] - dr.p[0]; v.y = dr.view.y + p[1] - dr.p[1]; pxDraw(); return; }
+  if (dr.mode === 'move') { px.crop.x = dr.crop.x + (p[0] - dr.p[0]) / v.s; px.crop.y = dr.crop.y + (p[1] - dr.p[1]) / v.s; }
+  else { const [mx, my] = pxToImg(p), [fx, fy] = dr.fixed, { W, H, lock } = pxOpts(); let w = Math.max(2, Math.abs(mx - fx)), h = Math.max(2, Math.abs(my - fy)); if (lock) { const r = W / H; if (w / h > r) h = w / r; else w = h * r; } px.crop = { x: mx < fx ? fx - w : fx, y: my < fy ? fy - h : fy, w, h }; }
+  pxDraw(); pxQueue();
+});
+['pointerup', 'pointercancel'].forEach(t => pxCv.addEventListener(t, () => { px.drag = null; }));
+function pxZoom(f, at) { const v = px.view, [ax, ay] = at || [pxCv.width / 2, pxCv.height / 2]; const s = clamp(v.s * f, .01, 64); v.x = ax - (ax - v.x) * s / v.s; v.y = ay - (ay - v.y) * s / v.s; v.s = s; pxDraw(); }
+pxCv.addEventListener('wheel', e => { if (!px.img) return; e.preventDefault(); pxZoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, pxPt(e)); }, { passive: false });
+$('#pxZIn').onclick = () => pxZoom(1.25); $('#pxZOut').onclick = () => pxZoom(.8);
+$('#pxZFit').onclick = () => { pxFitView(); pxDraw(); };
+$('#pxFull').onclick = () => { pxResetCrop(); pxDraw(); pxQueue(); };
+$('#pxOther').onclick = () => $('#pxFile').click();
+$('#pxPick').onclick = () => { px.picking = !px.picking; pxCv.classList.toggle('pick', px.picking); $('#pxPick').classList.toggle('gold', px.picking); };
+const pxDropEl = $('#pxDrop');
+pxDropEl.onclick = () => $('#pxFile').click();
+pxDropEl.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#pxFile').click(); } };
+$('#pxFile').onchange = e => { pxLoad(e.target.files[0]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(t => $('#dlgPx').addEventListener(t, e => { e.preventDefault(); pxDropEl.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('#dlgPx').addEventListener(t, e => { e.preventDefault(); pxDropEl.classList.remove('over'); }));
+$('#dlgPx').addEventListener('drop', e => pxLoad(e.dataTransfer.files[0]));
+['pxW', 'pxH'].forEach(id => $('#' + id).addEventListener('change', pxRatio));
+$('#pxL').addEventListener('input', () => { pxDraw(); pxQueue(); });
+$('[data-seg="pxFit"]').addEventListener('click', () => setTimeout(() => {
+  const area = pxArea(); $('#pxAreaBox').hidden = !area; $('#pxSizeBox').hidden = area;
+  if (!area && px.crop) { const [w, h] = dimsFor(clamp(+$('#pxL').value || 32, 2, 256), px.crop.w / px.crop.h); $('#pxW').value = w; $('#pxH').value = h; } // start from the size the region had
+  pxRatio();
+}));
+$('#pxN').oninput = () => { $('#pxNVal').textContent = $('#pxN').value + '색'; pxQueue(); };
+$('#pxTol').oninput = () => { $('#pxTolVal').textContent = $('#pxTol').value; pxQueue(); };
+['pxKeyOn', 'pxKey'].forEach(id => $('#' + id).addEventListener('input', pxQueue));
+$('[data-seg="pxPal"]').addEventListener('click', () => setTimeout(() => { $('#pxNRow').hidden = seg('pxPal') === 'doc'; pxQueue(); }));
+function pxQueue() { cancelAnimationFrame(px.raf); px.raf = requestAnimationFrame(pxRun); }
+const dist2 = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+const nearestIdx = (cs, p) => { let bi = 0, be = Infinity; for (let i = 0; i < cs.length; i++) { const e = dist2(cs[i], p); if (e < be) { be = e; bi = i; } } return bi; };
+function quantize(cols, n) { // deterministic: median cut boxes, then a few k-means passes
+  if (!cols.length) return [];
+  let boxes = [cols];
+  while (boxes.length < n) {
+    let bi = -1, best = 0, ch = 0;
+    boxes.forEach((b, i) => { if (b.length < 2) return; for (let c = 0; c < 3; c++) { let mn = 255, mx = 0; for (const p of b) { if (p[c] < mn) mn = p[c]; if (p[c] > mx) mx = p[c]; } const sc = (mx - mn) * Math.sqrt(b.length); if (sc > best) { best = sc; bi = i; ch = c; } } });
+    if (bi < 0) break;
+    const b = boxes[bi].slice().sort((p, q) => p[ch] - q[ch]), m = b.length >> 1; boxes.splice(bi, 1, b.slice(0, m), b.slice(m));
+  }
+  let cent = boxes.map(b => { const s = [0, 0, 0]; b.forEach(p => { s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; }); return s.map(v => v / b.length); });
+  for (let it = 0; it < 6; it++) { const sum = cent.map(() => [0, 0, 0, 0]); cols.forEach(p => { const s = sum[nearestIdx(cent, p)]; s[0] += p[0]; s[1] += p[1]; s[2] += p[2]; s[3]++; }); cent = cent.map((c, i) => sum[i][3] ? [sum[i][0] / sum[i][3], sum[i][1] / sum[i][3], sum[i][2] / sum[i][3]] : c); }
+  return [...new Set(cent.map(c => rgbHex(...c)))].map(hexRgb);
+}
+function pxRun() {
+  if (!px.img) return;
+  const o = pxOpts(), k = 4, c = el('canvas'); c.width = o.W * k; c.height = o.H * k;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+  const sx = c.width / px.crop.w, sy = c.height / px.crop.h; g.setTransform(sx, 0, 0, sy, -px.crop.x * sx, -px.crop.y * sy); g.drawImage(px.img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data, cells = [];
+  for (let y = 0; y < o.H; y++) for (let x = 0; x < o.W; x++) {
+    let r = 0, gg = 0, b = 0, a = 0;
+    for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) { const q = ((y * k + j) * c.width + x * k + i) * 4, al = d[q + 3]; r += d[q] * al; gg += d[q + 1] * al; b += d[q + 2] * al; a += al; }
+    const p = a / (k * k) < 128 ? null : [r / a, gg / a, b / a];
+    cells.push(p && o.key && Math.sqrt(dist2(p, o.key)) <= o.tol ? null : p);
+  }
+  const pal = o.doc && P ? Object.values(P.palette).map(hexRgb) : quantize(cells.filter(Boolean), o.n);
+  const grid = []; for (let y = 0; y < o.H; y++) grid.push(cells.slice(y * o.W, (y + 1) * o.W).map(p => p && pal.length ? rgbHex(...pal[nearestIdx(pal, p)]) : null));
+  px.result = { W: o.W, H: o.H, grid };
+  const used = new Set(grid.flat().filter(Boolean)), out = $('#pxOut'), z = Math.max(1, Math.floor(Math.min(300 / o.W, 300 / o.H)));
+  out.width = o.W * z; out.height = o.H * z; const og = out.getContext('2d'); og.clearRect(0, 0, out.width, out.height);
+  grid.forEach((row, y) => row.forEach((h, x) => { if (h) { og.fillStyle = h; og.fillRect(x * z, y * z, z, z); } }));
+  $('#pxDims').textContent = `${o.W}×${o.H}`; if (pxArea()) pxRecs();
+  $('#pxInfo').textContent = `${o.W}×${o.H}, ${used.size}색${o.doc ? ' (지금 팔레트)' : ''}. 영역 ${Math.round(px.crop.w)}×${Math.round(px.crop.h)}px`;
+  $('#pxCopy').disabled = $('#pxMake').disabled = false;
+}
+function pxToRows(pal) {
+  const look = {}; Object.keys(pal).forEach(k => look[pal[k]] = k); let full = 0;
+  const rows = px.result.grid.map(row => row.map(h => { if (!h) return '.'; if (look[h]) return look[h]; const nc = freeChar(pal); if (!nc) { full++; return Object.keys(pal).reduce((b, k) => dist2(hexRgb(pal[k]), hexRgb(h)) < b[1] ? [k, dist2(hexRgb(pal[k]), hexRgb(h))] : b, ['.', Infinity])[0]; } pal[nc] = h; look[h] = nc; return nc; }));
+  return { rows, full };
+}
+$('#pxCopy').onclick = e => {
+  const pal = {}, { rows } = pxToRows(pal), r = px.result;
+  const text = JSON.stringify({ format: 'pixel-json/1', palette: pal, sprites: { [px.name]: { w: r.W, h: r.H, rows: rows.map(x => x.join('')) } } }, null, 1);
+  const old = e.target.textContent;
+  navigator.clipboard.writeText(text).then(() => { e.target.textContent = '복사했어요'; }, () => { $('#pxInfo').textContent = '복사가 막혀 있어요. 스프라이트로 넣은 뒤 내보내기에서 복사해 주세요.'; });
+  setTimeout(() => e.target.textContent = old, 1800);
+};
+$('#pxMake').onclick = () => {
+  const before = snap(); push(); dropFloat();
+  const { rows, full } = pxToRows(P.palette), r = px.result, name = uniqName(px.name, P.sprites);
+  P.sprites.push({ name, w: r.W, h: r.H, fps: 8, gold: false, tint: null, layers: [{ name: '레이어 1', visible: true, cels: [rows] }] });
+  A = { k: 's', i: P.sprites.length - 1 }; li = 0; fi = 0; sel = null; if (!SPRITE_TOOLS.includes(tool)) setTool('pen');
+  $('#dlgPx').close(); zoomFit(); commit();
+  toast(full ? `${name}을(를) 넣었어요. 팔레트가 차서 ${full}칸은 가까운 색으로 바꿨어요` : `${name}을(를) 넣었어요`, before);
+};
+$('#openPx').onclick = () => { $('#dlgPx').showModal(); if (px.img) { pxSize(); pxDraw(); pxQueue(); } };
+window.addEventListener('resize', () => { if ($('#dlgPx').open && px.img) { pxSize(); pxDraw(); } });
+
+// ===================================================================================== shading help
+// hue-shifted shading: shadows turn toward blue-violet, lights toward yellow (the usual pixel-art ramp)
+function rgb2hsv([r, g, b]) { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx ? d / mx : 0, mx]; }
+function hsv2rgb([h, s, v]) { const c = v * s, x = c * (1 - Math.abs((h / 60) % 2 - 1)), m = v - c; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [(r + m) * 255, (g + m) * 255, (b + m) * 255]; }
+const towards = (h, t, a) => { const d = ((t - h + 540) % 360) - 180; return (h + Math.sign(d) * Math.min(Math.abs(d), a) + 360) % 360; };
+function shadeHex(hex, step, hue) {
+  hue = hue ?? +$('#rHue').value; let [h, s, v] = rgb2hsv(hexRgb(hex)); const grey = s < 0.08;
+  for (let i = 0; i < Math.abs(step); i++) {
+    if (step < 0) { h = grey ? 245 : towards(h, 250, hue); s = Math.min(1, s + (grey ? 0.05 : 0.08)); v = Math.max(0, v - 0.15); }
+    else { h = grey ? 50 : towards(h, 55, hue); s = Math.max(0, s - 0.08); v = Math.min(1, v + 0.13); if (v >= 1) s = Math.max(0, s - 0.06); }
+  }
+  return rgbHex(...hsv2rgb([h, s, v]));
+}
+const makeRamp = (base, d, l) => [...[...Array(d).keys()].map(i => shadeHex(base, -(d - i))), norm(base), ...[...Array(l).keys()].map(i => shadeHex(base, i + 1))];
+function ensureChar(hex) { // the JSON character for a colour, made if missing (every theme gets it)
+  hex = norm(hex); let ch = charOfHex(hex); if (ch) return ch;
+  ch = freeChar(P.palette); if (!ch) return null; P.palette[ch] = hex; syncThemes(); return ch;
+}
+function shiftChar(ch, step, cache) { // one shade step: along a saved ramp if the colour is in one, else a hue-shifted colour snapped to a near drawing-palette colour
+  if (ch === '.' || !P.palette[ch]) return ch;
+  const key = ch + step; if (cache && cache.has(key)) return cache.get(key);
+  const hex = norm(P.palette[ch]); let target = null;
+  const r = P.ramps.find(r => r.includes(hex)); if (r) { const i = r.indexOf(hex) + step; if (i >= 0 && i < r.length) target = r[i]; }
+  if (!target) {
+    target = shadeHex(hex, step); const want = hexRgb(target), ws = rgb2hsv(want)[1], wl = rgb2hsv(want)[2];
+    let best = null, be = 16 * 16 * 3; // only snap to a colour that is really close, and never across a big saturation gap (green -> grey)
+    [...P.swatches[P.si].colors, ...Object.values(P.palette)].map(norm).forEach(c => {
+      if (c === hex) return; const q = hexRgb(c), [, s, v] = rgb2hsv(q);
+      if (Math.abs(s - ws) > .2 || (step < 0 ? v >= rgb2hsv(hexRgb(hex))[2] : v <= rgb2hsv(hexRgb(hex))[2])) return; // must still go the right way
+      const e = dist2(q, want); if (e < be) { be = e; best = c; }
+    });
+    if (best) target = best;
+  }
+  const out = ensureChar(target) || ch; if (cache) cache.set(key, out); return out;
+}
+function shadePoint([x, y], d) {
+  const sp = S(), c = CEL(), o = Math.floor((brush - 1) / 2), keep = keepOutline ? charOfHex($('#asOutCol').value) : null;
+  const one = (X, Y) => {
+    if (X < 0 || Y < 0 || X >= sp.w || Y >= sp.h || !inSel(X, Y)) return;
+    const k = X + ',' + Y; if (stroke.orig.has(k)) return; // each pixel steps once per stroke
+    const was = c[Y][X]; stroke.orig.set(k, was); if (was === '.' || was === keep) return;
+    c[Y][X] = shiftChar(was, shadeDir, d.cache);
+  };
+  for (let dy = 0; dy < brush; dy++) for (let dx = 0; dx < brush; dx++) { one(x - o + dx, y - o + dy); if (mirror) one(sp.w - 1 - (x - o + dx), y - o + dy); }
+}
+// ramp maker
+function renderRamp() {
+  const R = $('#rampOut'); R.textContent = '';
+  const ramp = makeRamp($('#rampBase').value, rampD, rampL);
+  ramp.forEach((h, i) => { const b = el('button', i === rampD ? 'base' : ''); b.type = 'button'; b.style.background = h; b.title = (i === rampD ? '기준 ' : '') + h; b.setAttribute('aria-label', b.title + ' 로 그리기'); b.onclick = () => pickHex(h); R.append(b); });
+  $('#rDv').textContent = rampD; $('#rLv').textContent = rampL; $('#rHueV').textContent = $('#rHue').value + '°';
+}
+$('#rampBase').addEventListener('input', () => { rampPinned = true; renderRamp(); });
+$('#rampFromCur').onclick = () => { rampPinned = false; if (color !== '.' && P.palette[color]) $('#rampBase').value = norm(P.palette[color]); renderRamp(); };
+$('#rDm').onclick = () => { rampD = Math.max(0, rampD - 1); renderRamp(); }; $('#rDp').onclick = () => { rampD = Math.min(4, rampD + 1); renderRamp(); };
+$('#rLm').onclick = () => { rampL = Math.max(0, rampL - 1); renderRamp(); }; $('#rLp').onclick = () => { rampL = Math.min(3, rampL + 1); renderRamp(); };
+$('#rHue').oninput = () => { renderRamp(); if (shadeSess) asRun(); };
+$('#rampAdd').onclick = () => {
+  const ramp = makeRamp($('#rampBase').value, rampD, rampL), list = P.swatches[P.si].colors;
+  push(); ramp.forEach(h => { if (!list.includes(h)) list.push(h); });
+  P.ramps = P.ramps.filter(r => !r.includes(norm($('#rampBase').value))); P.ramps.push(ramp); commit();
+  toast(`${ramp.length}색 명암 단계를 ${P.swatches[P.si].name}에 넣었어요. 명암 붓이 이 순서를 따라가요.`);
+};
+// auto shading
+const DIRS = [[-1, -1], [0, -1], [1, -1], [-1, 0], null, [1, 0], [-1, 1], [0, 1], [1, 1]], ARROW = ['↖', '↑', '↗', '←', '', '→', '↙', '↓', '↘'];
+function renderDirs() {
+  const D = $('#dirs'); if (D.childElementCount) { [...D.children].forEach((b, i) => b.classList?.toggle('on', !!DIRS[i] && DIRS[i][0] === lightDir[0] && DIRS[i][1] === lightDir[1])); return; }
+  DIRS.forEach((d, i) => {
+    if (!d) { D.append(el('span', null, '●')); return; }
+    const b = el('button', d[0] === lightDir[0] && d[1] === lightDir[1] ? 'on' : '', ARROW[i]); b.type = 'button'; b.setAttribute('aria-label', '빛이 ' + ARROW[i] + ' 쪽에서');
+    b.onclick = () => { lightDir = d; renderDirs(); if (shadeSess) asRun(); }; D.append(b);
+  });
+}
+function autoShade(g, W, H, o) { // o: lx, ly (where the light comes from), w, hi, outline (char or null), keep (char left alone), area
+  const src = g.map(r => r.slice()), inA = (x, y) => !o.area || (x >= o.area.x && y >= o.area.y && x < o.area.x + o.area.w && y < o.area.y + o.area.h);
+  const inner = (x, y) => x >= 0 && y >= 0 && x < W && y < H && src[y][x] !== '.' && src[y][x] !== o.keep;
+  const ax = -o.lx, ay = -o.ly, away = [[ax, 0], [0, ay], [ax, ay]].filter(([a, b]) => a || b), toward = away.map(([a, b]) => [-a, -b]);
+  const cd = new Map(), cl = new Map();
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    if (!inA(x, y) || !inner(x, y)) continue;
+    let sh = false; for (let k = 1; k <= o.w && !sh; k++) sh = away.some(([a, b]) => !inner(x + a * k, y + b * k));
+    if (sh) g[y][x] = shiftChar(src[y][x], -1, cd);
+    else if (o.hi && toward.some(([a, b]) => !inner(x + a, y + b))) g[y][x] = shiftChar(src[y][x], 1, cl);
+  }
+  if (o.outline) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inA(x, y) && src[y][x] === '.' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inner(x + a, y + b))) g[y][x] = o.outline;
+}
+function asRun() {
+  if (!shadeSess) return;
+  restore(shadeSess.base); sel = shadeSess.sel;
+  const outHex = $('#asOutCol').value, outCh = $('#asOut').checked ? ensureChar(outHex) : null;
+  autoShade(CEL(), S().w, S().h, { lx: lightDir[0], ly: lightDir[1], w: shadowW, hi: $('#asHi').checked, outline: outCh, keep: outCh || charOfHex(outHex), area: sel });
+  ver++; render(); renderPreview(); renderSide();
+}
+function asStart() { if (isMap()) return; dropFloat(); shadeSess = { base: snap(), sel }; $('#asStart').hidden = true; $('#asApply').hidden = $('#asCancel').hidden = false; asRun(); }
+function asEnd() { shadeSess = null; $('#asStart').hidden = false; $('#asApply').hidden = $('#asCancel').hidden = true; }
+function asApply() { if (!shadeSess) return; const b = shadeSess.base, s = shadeSess.sel; hist.push(b); redoStack = []; asEnd(); sel = s; commit(); toast('자동 명암을 넣었어요', b); }
+function asCancel() { if (!shadeSess) return; const s = shadeSess; asEnd(); restore(s.base); sel = s.sel; if (P) refresh(); }
+$('#asStart').onclick = asStart; $('#asApply').onclick = asApply; $('#asCancel').onclick = asCancel;
+$('#swM').onclick = () => { shadowW = Math.max(1, shadowW - 1); $('#swV').textContent = shadowW; asRun(); };
+$('#swP').onclick = () => { shadowW = Math.min(3, shadowW + 1); $('#swV').textContent = shadowW; asRun(); };
+['asHi', 'asOut', 'asOutCol'].forEach(id => $('#' + id).addEventListener('change', () => asRun()));
+
+// ===================================================================================== palette library
+const BUILTIN_LIB = [
+  { name: 'Endesga 32', by: 'ENDESGA', colors: ['#be4a2f', '#d77643', '#ead4aa', '#e4a672', '#b86f50', '#733e39', '#3e2731', '#a22633', '#e43b44', '#f77622', '#feae34', '#fee761', '#63c74d', '#3e8948', '#265c42', '#193c3e', '#124e89', '#0099db', '#2ce8f5', '#ffffff', '#c0cbdc', '#8b9bb4', '#5a6988', '#3a4466', '#262b44', '#181425', '#ff0044', '#68386c', '#b55088', '#f6757a', '#e8b796', '#c28569'] },
+  { name: 'Sweetie 16', by: 'GrafxKid', colors: ['#1a1c2c', '#5d275d', '#b13e53', '#ef7d57', '#ffcd75', '#a7f070', '#38b764', '#257179', '#29366f', '#3b5dc9', '#41a6f6', '#73eff7', '#f4f4f4', '#94b0c2', '#566c86', '#333c57'] },
+  { name: 'PICO-8', by: 'Lexaloffle', colors: ['#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8', '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'] },
+  { name: 'Pastel Farm 28', by: 'pixel-me', colors: DRAW_PRESETS['Pastel Farm 28'] },
+];
+const LIB_KEY = 'pj.palettes';
+let userLib = []; try { userLib = JSON.parse(ls.get(LIB_KEY) || '[]'); } catch (e) {}
+const saveLib = () => ls.set(LIB_KEY, JSON.stringify(userLib));
+const libAll = () => [...userLib.map((p, i) => ({ ...p, user: i })), ...BUILTIN_LIB];
+let libSel = 0;
+function renderLib() {
+  const G = $('#libGrid'); G.textContent = ''; const all = libAll(); libSel = clamp(libSel, 0, all.length - 1);
+  all.forEach((p, i) => {
+    const b = el('button', 'libcard' + (i === libSel ? ' on' : '')); b.type = 'button';
+    const t = el('div', 'row'); t.append(el('b', null, p.name), el('span', 'by', `${p.by || ''} · ${p.colors.length}색${p.user != null ? ' · 내 팔레트' : ''}`));
+    const s = el('div', 'strip'); p.colors.forEach(c => { const k = el('i'); k.style.background = c; s.append(k); });
+    b.append(t, s); b.onclick = () => { libSel = i; renderLib(); }; G.append(b);
+  });
+  const cur = all[libSel]; $('#libDel').disabled = !cur || cur.user == null; $('#libUse').disabled = !cur || !P;
+}
+function parsePalette(text, fname) {
+  const t = text.trim(); let name = (fname || '').replace(/\.[^.]+$/, '') || '불러온 팔레트', colors = [];
+  if (/^GIMP Palette/i.test(t)) { const n = t.match(/^Name:\s*(.+)$/mi); if (n) name = n[1].trim(); t.split(/\r?\n/).forEach(l => { const m = l.match(/^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})/); if (m) colors.push(rgbHex(+m[1], +m[2], +m[3])); }); }
+  else if (/^JASC-PAL/i.test(t)) t.split(/\r?\n/).slice(3).forEach(l => { const m = l.match(/^\s*(\d{1,3})\s+(\d{1,3})\s+(\d{1,3})/); if (m) colors.push(rgbHex(+m[1], +m[2], +m[3])); });
+  else if (t.startsWith('{') || t.startsWith('[')) { const J = JSON.parse(t); colors = Array.isArray(J) ? J : J.colors || Object.values(J.palette || {}); if (J.name) name = J.name; }
+  else t.split(/\r?\n/).forEach(l => { if (l.trim().startsWith(';')) return; (l.match(/#?\b([0-9a-f]{8}|[0-9a-f]{6})\b/gi) || []).forEach(h => { h = h.replace('#', ''); colors.push('#' + (h.length === 8 ? h.slice(2) : h)); }); });
+  return { name, colors: [...new Set(colors.map(norm))] };
+}
+async function paletteFromPNG(file) {
+  const img = await loadImage(file), c = el('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data, seen = new Set();
+  for (let i = 0; i < d.length && seen.size < 256; i += 4) if (d[i + 3] > 127) seen.add(rgbHex(d[i], d[i + 1], d[i + 2]));
+  return { name: file.name.replace(/\.[^.]+$/, ''), colors: [...seen] };
+}
+function addToLib(p) {
+  if (!p.colors.length) return toast('색을 찾지 못했어요. 파일 형식을 확인해 주세요.');
+  userLib.unshift({ name: p.name, by: p.by || '나', colors: p.colors }); saveLib(); libSel = 0; renderLib(); toast(`${p.name} (${p.colors.length}색)을 라이브러리에 저장했어요`);
+}
+const hexText = p => p.colors.map(c => c.slice(1)).join('\n');
+const gplText = p => `GIMP Palette\nName: ${p.name}\nColumns: 8\n#\n` + p.colors.map(c => { const [r, g, b] = hexRgb(c); return `${String(r).padStart(3)} ${String(g).padStart(3)} ${String(b).padStart(3)}\t${c.slice(1)}`; }).join('\n');
+async function libCopy(text, btn) { const o = $('#libOut'); o.hidden = false; o.value = text; const old = btn.textContent; try { await navigator.clipboard.writeText(text); btn.textContent = '복사했어요'; } catch (e) { o.focus(); o.select(); btn.textContent = '선택했어요. Ctrl+C'; } setTimeout(() => btn.textContent = old, 1800); }
+$('#libBtn').onclick = () => { $('#libOut').hidden = true; renderLib(); $('#dlgLib').showModal(); };
+$('#libLoad').onclick = () => $('#libFile').click();
+$('#libFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { addToLib(/\.png$/i.test(f.name) || f.type === 'image/png' ? await paletteFromPNG(f) : parsePalette(await f.text(), f.name)); } catch (err) { toast('팔레트를 읽지 못했어요: ' + err.message); } };
+$('#libPasteBtn').onclick = () => { try { addToLib(parsePalette($('#libPaste').value, '붙여넣은 팔레트')); $('#libPaste').value = ''; } catch (err) { toast('팔레트를 읽지 못했어요: ' + err.message); } };
+$('#libSaveCur').onclick = () => { if (!P) return; const s = P.swatches[P.si]; askName('라이브러리에 저장할 이름', s.name, name => addToLib({ name, colors: s.colors.slice() })); };
+$('#libUse').onclick = () => { const p = libAll()[libSel]; if (!p || !P) return; push(); P.swatches.push({ name: uniqName(p.name, P.swatches), colors: p.colors.map(norm) }); P.si = P.swatches.length - 1; commit(); $('#dlgLib').close(); toast(`${p.name}을(를) 그리는 팔레트로 넣었어요`); };
+$('#libHex').onclick = e => libCopy(hexText(libAll()[libSel]), e.target);
+$('#libGpl').onclick = e => libCopy(gplText(libAll()[libSel]), e.target);
+$('#libDl').onclick = () => { const p = libAll()[libSel]; download(p.name + '.hex', hexText(p), 'text/plain'); };
+$('#libDel').onclick = () => { const p = libAll()[libSel]; if (!p || p.user == null) return; const before = JSON.stringify(userLib); userLib.splice(p.user, 1); saveLib(); renderLib(); toast(`${p.name}을(를) 라이브러리에서 지웠어요`, () => { userLib = JSON.parse(before); saveLib(); renderLib(); }); };
+
+// ===================================================================================== keyboard
+document.addEventListener('keydown', e => {
+  if (!P || e.target.closest('input, textarea, select, dialog')) { return; }
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); sel = null; renderOpts(); render(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === ' ') { e.preventDefault(); if (!spaceHeld) { spaceHeld = true; cv.classList.add('hand'); } return; }
+  const T = { b: 'pen', e: 'eraser', g: 'fill', s: 'shade', i: 'picker', l: 'line', u: 'rect', o: 'ellipse', m: 'select', v: 'move', h: 'hand' };
+  if (T[k] && (!isMap() || MAP_TOOLS.includes(T[k]))) setTool(T[k]);
+  else if (k === 'x' && !isMap()) { mirror = !mirror; renderOpts(); render(); }
+  else if (k === '[') { brush = Math.max(1, brush - 1); renderOpts(); }
+  else if (k === ']') { brush = Math.min(8, brush + 1); renderOpts(); }
+  else if (k === '+' || k === '=') $('#zIn').click();
+  else if (k === '-') $('#zOut').click();
+  else if (k === 'escape') { sel = null; renderOpts(); render(); }
+  else if ((k === 'delete' || k === 'backspace') && !isMap()) clearSel();
+  else if (k === 'enter' && !isMap()) togglePlay();
+  else if (k === ',' && !isMap()) { fi = (fi - 1 + nFrames(S())) % nFrames(S()); refresh(); }
+  else if (k === '.' && !isMap()) { fi = (fi + 1) % nFrames(S()); refresh(); }
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') { spaceHeld = false; cv.classList.toggle('hand', tool === 'hand'); } });
+
+// ===================================================================================== start
+function seed() { // first visit: an example folder with two projects (examples/*.json)
+  const fid = uid(); store.folders.push({ id: fid, name: '예시' });
+  [['fruits', '과일과 애니메이션'], ['field', '들판 타일']].forEach(([k, name]) => { const p = blankProject(); mergeInto(p, importDoc(SAMPLE[k], { mode: 'crop', anchor: 'center' }, {})); addProjectToStore(name, ser(p), fid); });
+}
+try { store = JSON.parse(ls.get(IDX) || 'null') || { folders: [], projects: [] }; } catch (e) { store = { folders: [], projects: [] }; }
+if (!store.projects.length && !store.folders.length) seed();
+renderGallery();
+</script>

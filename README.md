@@ -1,68 +1,85 @@
-# PIXEL ME
+# pixel-me
 
-브라우저에서 사용하는 픽셀 아트 및 타일맵 에디터입니다.
+**Pixel art you can read, diff and hand to an AI.** pixel-me is a browser pixel-art studio that saves every drawing as plain JSON: one character per pixel, a palette that maps characters to colours. Draw it by hand, paste it to an AI and get JSON back, or render it with a tiny Python script.
 
-**실행:** https://whyranoh.github.io/pixel-me/
+**Open it:** https://whyranoh.github.io/pixel-me/ · **Guide:** [English](https://whyranoh.github.io/pixel-me/blog/en.html) · [한국어](https://whyranoh.github.io/pixel-me/blog/) · [README 한국어](README.ko.md)
 
-## 주요 기능
+![Sprite editor with layers and the shading helper](blog/img/screens/sprite.png)
 
-### 아트 편집
-- 캔버스 크기 조절 (8–128 px)
-- 펜, 지우개, 채우기, 스포이드, 직선, 사각형 도구
-- 색상 팔레트 편집 및 최근 색상 기록
-- 아트 라이브러리 에셋 등록 및 검색
-- 아트별 팔레트 저장·불러오기
-- 레이어 생성, 선택, 표시/숨김, 순서 변경 및 삭제
-- 프레임 기반 애니메이션 편집 및 미리보기
-- 레퍼런스 이미지 불러오기, 크기 및 투명도 조절
+```json
+{"format": "pixel-json/1",
+ "palette": {"o": "#523c3c", "g": "#86c46e", "G": "#5ea05e", "l": "#b6e08e", "b": "#7a5a4c"},
+ "sprites": {"leaf": {"w": 16, "h": 16, "rows": [
+   "..............o.", "..........oooogo", ".......ooolgggo.", "......olllggGgo.", "..."]}}}
+```
 
-### 맵 편집
-- 타일 기반 맵 크기 조절
-- 맵 레이어별 타일 배치 및 편집
-- 아트 라이브러리의 에셋을 타일로 사용
-- 타일셋 및 오토타일
-- 맵 PNG 내보내기
+## What it does
 
-### 프로젝트 및 저장
-- 브라우저 IndexedDB 자동 저장
-- 프로젝트 JSON 내보내기 및 불러오기
-- 아트 PNG 내보내기
+- **Gallery** with folders and projects, like a drawing app. Everything is kept in your browser; export a full backup to move it.
+- **Sprites** with layers and animation frames: pen (size, pixel-perfect, alpha lock, dither), eraser, fill, eyedropper, line, rectangle, ellipse, selection with move and flip, mirror drawing, onion skin, playback with FPS.
+- **Shading helper** for people who are not sure how to shade:
+  - *ramp maker*: one base colour becomes darker and lighter steps, with shadows turning toward blue-violet and lights toward yellow,
+  - *shade brush*: rub a painted area to step it one shade darker or lighter, following your ramps,
+  - *auto shade*: pick the light direction and get edge shadows, a lit rim and an outline, previewed live.
+- **Two kinds of palette**: drawing palettes (sets of colours to pick from, several per project) and the JSON palette (character → colour) with **themes** for palette swaps, such as day and night.
+- **Palette library** shared by all projects: load `.hex` (Lospec), `.gpl` (GIMP), `.pal`, Paint.NET `.txt`, `.json` or a `.png`; save or copy as `.hex` / `.gpl`. Ships with Endesga 32, Sweetie 16, PICO-8 and Pastel Farm 28.
+- **Tilemaps**: any sprite of the tile size becomes a tile; stamp, fill, rectangle and eyedropper on map layers.
+- **Photo to pixels**: crop any area of a photo; the output size follows the area's own ratio so nothing stretches; colours reduced by median cut + k-means, or snapped to your palette.
+- **AI prompt export**: copies the sprite as compact JSON with the exact rules an AI needs to answer in the same format. Paste the answer back (code fences are fine); wrong row lengths and unknown characters are listed.
+- **PNG** export of a sprite strip, a sheet of all sprites, or a whole map.
 
-자동 저장 데이터는 현재 브라우저에 보관됩니다. 브라우저 데이터 삭제나 다른 기기 사용에 대비해 프로젝트 JSON을 별도로 내보내 보관하세요.
+## Use it locally
 
-## 기본 사용 순서
+Download or clone the repository and open `index.html`. No build step, no server, no install. The page works offline except for one web font used in the JSON boxes.
 
-1. 새 작업을 시작하거나 캔버스 크기를 설정합니다.
-2. 도구와 팔레트를 선택해 픽셀 아트를 그립니다.
-3. 필요하면 레이어와 프레임을 추가합니다.
-4. 완성한 아트는 PNG로 저장하거나 아트 라이브러리에 등록합니다.
-5. 맵 편집에서는 라이브러리의 아트를 선택해 타일을 배치합니다.
-6. 프로젝트 JSON을 내보내 백업할 수 있습니다.
+```sh
+git clone https://github.com/whyraNoh/pixel-me.git
+# open pixel-me/index.html in a browser
+```
 
-## 키보드 단축키
+### Command-line tool
 
-| 기능 | 단축키 |
+`tools/pixeljson.py` (Python 3, standard library only) previews JSON without a browser:
+
+```sh
+python tools/pixeljson.py render examples/fruits.json --scale 8 --grid   # PNG per sprite, _sheet.png, index.html
+python tools/pixeljson.py check  answer.txt                              # row lengths, unknown characters
+python tools/pixeljson.py fromimg drawing.png --cell 32x32 --key "#ff00ff"  # PNG -> JSON
+```
+
+## The format: pixel-json/1
+
+| Key | Meaning |
 |---|---|
-| 펜 / 지우개 / 채우기 / 스포이드 | B / E / G / I |
-| 직선 / 사각형 | L / R |
-| 실행 취소 | Ctrl + Z |
-| 다시 실행 | Ctrl + Y 또는 Ctrl + Shift + Z |
-| 로컬 저장 | Ctrl + S |
-| 프로젝트 내보내기 | Ctrl + Shift + S |
-| 확대 / 축소 | + / - |
-| 이전 / 다음 프레임 | , / . |
-| 애니메이션 재생 / 정지 | Space |
-| 도움말 | Ctrl + / |
+| `palette` | one character → one colour. `.` is always transparent |
+| `sprites.<name>.rows` | one string per pixel row, all the same length |
+| `sprites.<name>.frames` | animation: a list of `rows` |
+| `w`, `h`, `fps` | size and playback speed |
+| `layers` | `[{"name", "visible", "frames": [[rows], ...]}]`, bottom first. `rows`/`frames` always hold the flattened picture, so tools that ignore layers still draw it right |
+| `tint`, `gold` | `x` takes the tint colour, `X` a 30% darker tint; `gold: true` maps every non-`o` colour onto a gold ramp |
+| `tilemaps.<name>` | `{"tw", "th", "cols", "rows", "layers": [{"name", "data": [[sprite name or null, ...], ...]}]}` |
+| `themes`, `theme` | palette themes: the same characters with other colours; `palette` is always the active theme |
+| `drawPalettes`, `ramps` | the project's drawing palettes and shade ramps (dark → light) |
+| `project` | project name |
 
-텍스트 입력 중에는 편집기 단축키가 실행되지 않습니다.
+A whole-gallery backup is `{"format": "pixel-json-gallery/1", "folders": [...], "projects": [{"name", "folder", "data"}]}`.
 
-## 샘플 에셋 및 라이선스
+### Asking an AI for art
 
-- **PIXEL ME 오리지널 샘플:** 프로젝트에 포함된 자체 제작 샘플 에셋입니다.
-- **Sprout Lands:** Cup Nooble의 에셋입니다. 제공된 라이선스 및 크레딧 조건을 확인하고 사용하세요. 현재 샘플 팩은 비상업적 사용 및 크레딧 표기 조건을 따릅니다. 자세한 내용은 `assets/sprout-lands/CREDITS.txt`를 확인하세요.
+In the export window, write what you want under *ask the AI* and press *copy AI prompt*. The prompt contains the active palette and flattened rows only, which keeps it small. A 32×32 sprite is about 1 KB of text. Ask for 16×16 first if a model keeps miscounting 32-character rows, then scale it up in the import window.
 
-## 개발
+## Development
 
-- 단일 페이지 웹 애플리케이션
-- HTML, CSS, JavaScript
-- GitHub Pages 배포
+```sh
+python tools/build.py   # draws the example art (examples/*.json) and builds index.html from src/index.template.html
+python tools/test.py    # runs the browser tests in headless Chrome or Edge (two screen widths)
+```
+
+`index.html` is generated: edit `src/index.template.html` and run the build.
+
+## Licence and credits
+
+- Code and example art: [MIT](LICENSE).
+- [Galmuri11](https://github.com/quiple/galmuri) font by Lee Minseo (quiple), SIL Open Font License, see `fonts/Galmuri-OFL.md`.
+- Built-in palettes: Endesga 32 by ENDESGA, Sweetie 16 by GrafxKid, PICO-8 by Lexaloffle, found on [Lospec](https://lospec.com/palette-list).
+- The earlier pixel-me (text-to-pixel and emoji tools) is kept at the tag `legacy-v1`.
