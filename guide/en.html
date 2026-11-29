@@ -67,10 +67,22 @@
   <tr><td>Pan</td><td><kbd>H</kbd> or <kbd>Space</kbd>+drag</td><td>Slides the canvas when zoomed in.</td></tr>
   <tr><td>Mirror</td><td><kbd>X</kbd></td><td>Draws on both halves at once.</td></tr>
 </table></div>
-<p>Undo is <kbd>Ctrl</kbd>+<kbd>Z</kbd>, redo <kbd>Ctrl</kbd>+<kbd>Y</kbd>, brush size <kbd>[</kbd> <kbd>]</kbd>.</p>
+<p>Undo is <kbd>Ctrl</kbd>+<kbd>Z</kbd>, redo <kbd>Ctrl</kbd>+<kbd>Y</kbd>, copy, cut and paste <kbd>Ctrl</kbd>+<kbd>C</kbd> <kbd>X</kbd> <kbd>V</kbd>, brush size <kbd>[</kbd> <kbd>]</kbd>.</p>
 <h3>Layers and animation</h3>
 <p>In the timeline, rows are layers and columns are frames; a filled dot means that cell has pixels. Duplicate a frame, change it a little, and turn on onion skin (앞 프레임 비추기) to see the previous frame underneath. <kbd>Enter</kbd> plays the animation.</p>
 <figure class="wide"><img src="img/screens/anim.png" alt="Four-frame slime animation and the timeline" loading="lazy"><figcaption>The slime's four frames, with the previous frame showing faintly.</figcaption></figure>
+
+<h2>Copy and paste</h2>
+<p>There is one clipboard. Whatever you copied, <b>paste</b> (붙여넣기) at the top, or <kbd>Ctrl</kbd>+<kbd>V</kbd>, puts it where it fits. The clipboard survives switching projects and reloading the page, so it is also how you <b>move things between projects</b>.</p>
+<div class="wrap-table"><table>
+  <tr><th>Copy</th><th>Where</th><th>Pasting gives</th></tr>
+  <tr><td>A whole sprite</td><td><b>Copy</b> (복사) next to the name at the top</td><td>A new sprite, with its layers and frames.</td></tr>
+  <tr><td>A whole map</td><td>Open the map, then <b>copy</b> at the top</td><td>A new map, together with the tile sprites it uses. An identical tile already in the project is reused; a different tile with the same name arrives as <code>grass_2</code>.</td></tr>
+  <tr><td>A sprite layer</td><td><b>Copy</b> in the timeline's layer group</td><td>A new layer above the current one in another sprite, frame by frame; a different size is cut or padded from the top-left.</td></tr>
+  <tr><td>A map layer</td><td><b>Copy</b> in the map layer bar (or <kbd>Ctrl</kbd>+<kbd>C</kbd> on a map)</td><td>A new layer above the current one in another map, fitted from the top-left.</td></tr>
+  <tr><td>Pixels</td><td>Select an area and press <kbd>Ctrl</kbd>+<kbd>C</kbd> (cut: <kbd>Ctrl</kbd>+<kbd>X</kbd>); with no selection, the whole current layer</td><td>A floating selection at the same spot. Drag it with the move tool; choosing another tool or pressing <kbd>Esc</kbd> sets it down.</td></tr>
+</table></div>
+<p class="note">Colours travel as real colours (hex), not characters, so pasting into a project with another palette keeps them; missing colours get new characters. Undo reverses a paste.</p>
 
 <h2>The shading helper</h2>
 <p>Shading is the hard part if you never studied art. Pixel artists rarely shade by adding black: shadows turn toward blue-violet and lights toward yellow. The helper does that colour math for you.</p>
@@ -95,7 +107,37 @@
 <figure class="wide"><img src="img/screens/lib.png" alt="The palette library with a colour strip per palette" loading="lazy"><figcaption>Endesga 32, Sweetie 16, PICO-8 and Pastel Farm 28 come built in.</figcaption></figure>
 
 <h2>Tilemaps</h2>
-<p><b>Map +</b> asks for a tile size (say 16×16) and a number of cells. Every sprite of that size shows up as a tile: stamp it with the pen, flood a region with fill, or drag a rectangle. Map layers keep ground and decoration apart. Editing a tile sprite updates every map that uses it.</p>
+<p>A map is made by <b>stamping sprites as tiles</b>. You don't draw tiles anywhere special: every sprite whose size equals the map's tile size (say 16×16) is a tile. Follow the numbers in the picture.</p>
+<figure class="wide"><div class="annot">
+  <img src="img/screens/map.png" alt="The map editor. 1 map list on the left, 2 tile panel on the right, 3 map layers at the bottom, 4 tool rail, 5 sprite list, 6 map size button at the top" loading="lazy">
+  <i style="left:19%;top:41.5%">1</i><i style="left:86.5%;top:7.8%">2</i><i style="left:21.6%;top:90.6%">3</i><i style="left:1.3%;top:9%">4</i><i style="left:15.5%;top:21%">5</i><i style="left:24.2%;top:1.6%">6</i>
+</div><figcaption>The meadow map from the field-tiles example. The numbers match the steps below.</figcaption></figure>
+<ol class="mapsteps">
+  <li><b>Make a map</b>: press <b>+</b> next to <b>Maps</b> (맵) on the left. Choose the tile size and the number of cells (columns × rows). Sizes of sprites you already have appear as buttons.</li>
+  <li><b>Pick a tile</b>: the <b>Tiles</b> (타일) panel on the right lists every usable tile. Click one: it gets a yellow border, and the option strip above the canvas shows it, for example "타일 grass".
+    <ul>
+      <li>An empty panel means no sprite has that size. Press the <b>+ 16×16 tile</b> button that appears to make one.</li>
+      <li>A sprite drawn at another size shows up once you resize it to the tile size with the size button at the top.</li>
+      <li>Clicking the map with no tile picked stamps the first tile.</li>
+    </ul></li>
+  <li><b>Pick a layer</b>: choose the layer to draw on under <b>Map layers</b> (맵 레이어) at the bottom; new maps have <b>ground</b> (바닥) and <b>decoration</b> (장식). Upper layers draw on top, and transparent tile pixels let the layer below show, so tiles like flowers go on the decoration layer.
+    <ul>
+      <li>The eye hides a layer, ↑ ↓ reorder, + adds one.</li>
+      <li><b>Dim other layers</b> (다른 레이어 흐리게) in the option strip keeps only the current layer sharp.</li>
+    </ul></li>
+  <li><b>Stamp</b>: the tools on the left work like this on a map.
+    <ul>
+      <li><b>Pen</b>: stamps the tile in a cell; drag to keep stamping.</li>
+      <li><b>Eraser</b> (or right click): empties cells on the current layer only.</li>
+      <li><b>Fill</b>: replaces a connected area of the same tile (or of empty cells) at once, handy for laying grass.</li>
+      <li><b>Rectangle</b>: fills every cell of the box you drag, for fields and ponds.</li>
+      <li><b>Eyedropper</b>: click a cell to pick its tile and switch back to the pen.</li>
+      <li><b>Pan</b>: slides a zoomed map; Space+drag does the same.</li>
+    </ul></li>
+  <li><b>Edit a tile</b>: click a tile sprite (say grass) in the sprite list on the left to draw on it. Click the map (meadow) again and every cell using that tile has changed. Renaming a tile updates the map too.</li>
+  <li><b>Map size</b>: the <b>12×8칸</b> button at the top adds or removes cells; the side away from the chosen anchor (centre, bottom centre, top left) grows or is cut.</li>
+</ol>
+<p>Export a finished map as one PNG, or as JSON that includes the tiles it uses. The map in JSON is a grid of sprite names, ready for game code to read.</p>
 <div class="tiles" aria-label="Example tiles"><img src="img/field/grass.png" alt="Grass"><img src="img/field/soil.png" alt="Soil"><img src="img/field/path.png" alt="Path"><img src="img/field/water.png" alt="Water"><img src="img/field/flower.png" alt="Flower decoration"></div>
 
 <h2>Example set: farm</h2>

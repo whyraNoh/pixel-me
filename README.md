@@ -23,6 +23,7 @@
   - *auto shade*: pick the light direction and get edge shadows, a lit rim and an outline, previewed live.
 - **Two kinds of palette**: drawing palettes (sets of colours to pick from, several per project) and the JSON palette (character → colour) with **themes** for palette swaps, such as day and night.
 - **Palette library** shared by all projects: load `.hex` (Lospec), `.gpl` (GIMP), `.pal`, Paint.NET `.txt`, `.json` or a `.png`; save or copy as `.hex` / `.gpl`. Ships with Endesga 32, Sweetie 16, PICO-8 and Pastel Farm 28.
+- **Copy and paste** sprites, maps, layers and pixels, also between projects; colours travel as hex.
 - **Tilemaps**: any sprite of the tile size becomes a tile; stamp, fill, rectangle and eyedropper on map layers.
 - **Photo to pixels**: crop any area of a photo; the output size follows the area's own ratio so nothing stretches; colours reduced by median cut + k-means, or snapped to your palette.
 - **AI prompt export**: copies the sprite as compact JSON with the exact rules an AI needs to answer in the same format. Paste the answer back (code fences are fine); wrong row lengths and unknown characters are listed.

@@ -139,6 +139,33 @@ setTimeout(async () => {
     $('#dlgLib').close();
     document.querySelector('[data-seg="expWhat"] [data-v="all"]').click(); const ex4 = JSON.parse(exportJSONText());
     ok('ramps exported, not in AI prompt', ex4.ramps && ex4.ramps.length >= 1 && !/"ramps"/.test(aiPrompt()));
+    // ---- clipboard: across projects, colours by hex
+    const fruitsId = store.projects.find(p => p.name === '과일과 애니메이션').id, fieldId = store.projects.find(p => p.name === '들판 타일').id;
+    openProject(fruitsId); await wait(20); selectAsset('s', 1);
+    const appleHex = JSON.stringify(toHex(flatten(S(), 0))); $('#copyAsset').click();
+    ok('copy sprite enables paste', !$('#pasteBtn').disabled && clip.kind === 'sprite');
+    openProject(fieldId); await wait(20); const ns = P.sprites.length; $('#pasteBtn').click();
+    ok('sprite pasted into another project, same colours', P.sprites.length === ns + 1 && S().name === 'apple' && JSON.stringify(toHex(flatten(S(), 0))) === appleHex && S().layers.length === 2);
+    $('#toastUndo').click(); ok('paste undo', P.sprites.length === ns);
+    selectAsset('m', 0); $('#copyAsset').click(); ok('copy map with its tiles', clip.kind === 'map' && Object.keys(clip.tiles).length >= 4);
+    openProject(fruitsId); await wait(20); const nsp = P.sprites.length; $('#pasteBtn').click();
+    ok('map pasted with tiles', isMap() && P.maps.length === 1 && P.sprites.length > nsp && M().layers[0].cells.every(c => !c || P.sprites.some(s => s.name === c)));
+    const nsp2 = P.sprites.length; $('#pasteBtn').click(); ok('same map again reuses tiles', P.maps.length === 2 && P.maps[1].name !== P.maps[0].name && P.sprites.length === nsp2);
+    // map layer -> another map, smaller map gets the top-left part
+    li = 1; copyLayer(); ok('copy map layer', clip.kind === 'mlayer');
+    $('#addMap').click(); $('#nmC').value = 4; $('#nmR').value = 3; $('#nmTW').value = 16; $('#nmTH').value = 16; $('#nmName').value = 'small'; $('#mapForm').requestSubmit(); await wait(10);
+    const nl = M().layers.length; paste(); ok('map layer pasted and fitted 4x3', M().layers.length === nl + 1 && M().layers[li].cells.length === 12);
+    // sprite layer -> another sprite (all frames, fitted)
+    selectAsset('s', 2); li = 0; copyLayer(); ok('copy sprite layer', clip.kind === 'slayer' && clip.layer.cels.length === 4);
+    selectAsset('s', 1); const nly = S().layers.length; paste(); ok('sprite layer pasted on top of current', S().layers.length === nly + 1 && li === 1 && S().layers[1].cels.length === nFrames(S()));
+    // pixels: selection copy -> paste floats -> move drops it
+    selectAsset('s', 0); li = 0; fi = 0; sel = { x: 0, y: 0, w: 4, h: 4 }; const srcPx = JSON.stringify(toHex(CEL().slice(0, 4).map(r => r.slice(0, 4))));
+    copyPixels(false); ok('copy pixels', clip.kind === 'pixels' && clip.g.length === 4);
+    selectAsset('s', 1); li = 0; paste(); ok('paste floats as a selection, move tool', !!float && tool === 'move' && sel.w === 4);
+    float.x = 6; float.y = 6; setTool('pen');
+    ok('switching tool drops the floating pixels', !float && JSON.stringify(toHex(CEL().slice(6, 10).map(r => r.slice(6, 10)))).replace(/null/g, 'n') !== '' );
+    sel = { x: 0, y: 0, w: 3, h: 3 }; const before3 = CEL()[0].slice(0, 3).join(''); copyPixels(true);
+    ok('cut clears the selection', CEL()[0].slice(0, 3).join('') === '...' && (before3 === '...' || clip.g.flat().some(Boolean)));
   } catch (e) { R.push('ERROR ' + e.message + '\n' + e.stack); }
   const pre = document.createElement('pre'); pre.id = 'TEST'; pre.textContent = R.join('\n'); document.body.append(pre);
 }, 400);

@@ -63,5 +63,11 @@ figure.art img { image-rendering: pixelated }
 .steps { counter-reset: s; list-style: none; padding: 0 }
 .steps li { counter-increment: s; position: relative; padding-left: 44px; margin: 12px 0 }
 .steps li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 30px; height: 30px; display: grid; place-items: center; background: var(--ink); color: var(--field); font-family: var(--f-pixel); font-weight: 700; clip-path: var(--notch) }
+.annot { position: relative }
+.annot i { position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: #2a1e2a; border: 2px solid #2a1e2a; font: 700 14px var(--f-pixel); font-style: normal; display: grid; place-items: center; box-shadow: 2px 2px 0 #2a1e2a }
+ol.mapsteps { counter-reset: s; list-style: none; padding: 0 }
+ol.mapsteps > li { counter-increment: s; position: relative; padding-left: 44px; margin: 18px 0 }
+ol.mapsteps > li::before { content: counter(s); position: absolute; left: 0; top: 2px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--gold); color: #2a1e2a; border: 2px solid #2a1e2a; font: 700 14px var(--f-pixel) }
+ol.mapsteps ul { margin: 6px 0; padding-left: 20px }
 .note { border-left: 6px solid var(--gold); background: var(--board); padding: 12px 16px; margin: 20px 0 }
 footer { max-width: 760px; margin: 80px auto 0; font-size: 14px; color: var(--ink-soft); border-top: 2px solid var(--furrow); padding-top: 16px }

@@ -139,6 +139,8 @@ canvas.px { image-rendering: pixelated }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 4px }
 .tilebtn { border: 2px solid var(--furrow); background: var(--board); padding: 3px; cursor: pointer; display: grid; place-items: center; aspect-ratio: 1; clip-path: var(--notch) }
 .tilebtn.on { border-color: var(--gold); background: var(--gold-wash) }
+#tileSec.nudge { animation: nudge .9s ease-out }
+@keyframes nudge { 0%, 60% { box-shadow: 0 0 0 4px var(--gold) } 100% { box-shadow: 0 0 0 0 transparent } }
 .tilebtn canvas { image-rendering: pixelated; width: 100%; height: auto }
 details > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; font-weight: 700 }
 details > summary::after { content: "+"; color: var(--ink-soft) }
@@ -265,6 +267,8 @@ dialog::backdrop { background: color-mix(in srgb, #19151c 55%, transparent) }
       <input id="assetName" type="text" aria-label="에셋 이름" spellcheck="false">
       <button class="btn" id="sizeBtn" title="크기 바꾸기"></button>
       <button class="btn" id="dupAsset">복제</button>
+      <button class="btn" id="copyAsset">복사</button>
+      <button class="btn" id="pasteBtn" disabled>붙여넣기</button>
     </div>
     <div class="grp">
       <button class="btn ghost" id="undoBtn" title="되돌리기 (Ctrl+Z)" aria-label="되돌리기"><span class="ico" data-i="undo"></span></button>
@@ -829,7 +833,7 @@ function openProject(id) {
   $('#gallery').hidden = true; $('#editor').hidden = false; galSel = null;
   setTool('pen'); zoomFit(); refresh(); requestAnimationFrame(() => { zoomFit(); render(); });
 }
-function closeProject() { asCancel(); flushSave(); stopPlay(); P = null; pid = null; $('#editor').hidden = true; $('#gallery').hidden = false; renderGallery(); }
+function closeProject() { asCancel(); dropFloat(); flushSave(); stopPlay(); P = null; pid = null; $('#editor').hidden = true; $('#gallery').hidden = false; renderGallery(); }
 $('#toGallery').onclick = closeProject;
 let saveT = 0;
 function save() { clearTimeout(saveT); saveT = setTimeout(flushSave, 500); }
@@ -1012,7 +1016,7 @@ function renderOpts() {
   if (['pen', 'eraser', 'line', 'rect', 'ellipse', 'fill'].includes(tool)) toggle(grp(), '좌우 대칭', mirror, v => mirror = v);
   if (tool === 'select' || tool === 'move' || sel) {
     const g = grp(); if (sel) g.append(el('span', 'hint', `${sel.w}×${sel.h}`));
-    [['좌우 뒤집기', () => flipSel(true)], ['상하 뒤집기', () => flipSel(false)], ['지우기', clearSel], ['선택 해제', () => { sel = null; renderOpts(); render(); }]].forEach(([t, f], i) => { if (i === 3 && !sel) return; const b = el('button', 'btn sm', t); b.type = 'button'; b.onclick = f; g.append(b); });
+    [['복사', () => copyPixels(false)], ['잘라내기', () => copyPixels(true)], ['좌우 뒤집기', () => flipSel(true)], ['상하 뒤집기', () => flipSel(false)], ['지우기', clearSel], ['선택 해제', () => { dropFloat(); sel = null; commit(); }]].forEach(([t, f], i) => { if (i === 5 && !sel) return; const b = el('button', 'btn sm', t); b.type = 'button'; b.onclick = f; g.append(b); });
   }
 }
 function renderTimeline() {
@@ -1024,6 +1028,7 @@ function renderTimeline() {
     const m = M(), g = grp(); g.append(el('b', null, '맵 레이어'));
     const g2 = grp();
     btn(g2, '+', () => { push(); m.layers.splice(li + 1, 0, { name: '레이어 ' + (m.layers.length + 1), visible: true, cells: Array(m.cols * m.rows).fill(null) }); li++; commit(); }, '레이어 추가');
+    btn(g2, '복사', copyLayer, '레이어 복사');
     btn(g2, '↑', () => moveLayer(1), '위로'); btn(g2, '↓', () => moveLayer(-1), '아래로');
     btn(g2, '삭제', () => { if (m.layers.length < 2) return toast('레이어가 하나뿐이라 지울 수 없어요'); const b = snap(); push(); const n = m.layers.splice(li, 1)[0].name; li = clamp(li, 0, m.layers.length - 1); commit(); toast(`${n} 레이어를 지웠어요`, b); }, '레이어 삭제', 'danger');
     grid.style.gridTemplateColumns = 'minmax(160px, 1fr)';
@@ -1043,6 +1048,7 @@ function renderTimeline() {
   btn(g3, '삭제', () => { if (F < 2) return toast('프레임이 하나뿐이라 지울 수 없어요'); const b = snap(); push(); sp.layers.forEach(l => l.cels.splice(fi, 1)); const n = fi + 1; fi = clamp(fi, 0, F - 2); commit(); toast(`프레임 ${n}을 지웠어요`, b); }, '프레임 삭제', 'danger');
   const g4 = grp(); g4.append(el('span', 'hint', '레이어'));
   btn(g4, '+', () => { push(); sp.layers.splice(li + 1, 0, { name: '레이어 ' + (sp.layers.length + 1), visible: true, cels: Array.from({ length: F }, () => blank(sp.w, sp.h)) }); li++; commit(); }, '레이어 추가');
+  btn(g4, '복사', copyLayer, '레이어 복사');
   btn(g4, '복제', () => { push(); const L = sp.layers[li]; sp.layers.splice(li + 1, 0, { name: L.name + ' 복사', visible: true, cels: L.cels.map(cloneG) }); li++; commit(); }, '레이어 복제');
   btn(g4, '↑', () => moveLayer(1), '위로'); btn(g4, '↓', () => moveLayer(-1), '아래로');
   btn(g4, '합치기', () => { if (li === 0) return toast('맨 아래 레이어는 아래로 합칠 수 없어요'); const b = snap(); push(); const up = sp.layers[li], dn = sp.layers[li - 1]; up.cels.forEach((g, f) => g.forEach((r, y) => r.forEach((c, x) => { if (c !== '.') dn.cels[f][y][x] = c; }))); sp.layers.splice(li, 1); li--; commit(); toast(`${up.name}을(를) ${dn.name}에 합쳤어요`, b); }, '아래 레이어에 합치기');
@@ -1092,7 +1098,7 @@ function zoomFit() {
 }
 
 // ===================================================================================== sprite tools
-function setTool(t) { dropFloat(); tool = t; $$('#rail [data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === t); b.setAttribute('aria-pressed', b.dataset.tool === t); }); cv.classList.toggle('hand', t === 'hand'); cv.classList.toggle('move', t === 'move'); if (P) { renderOpts(); render(); } }
+function setTool(t) { const held = !!float; dropFloat(); if (held && P) { ver++; save(); } tool = t; $$('#rail [data-tool]').forEach(b => { b.classList.toggle('on', b.dataset.tool === t); b.setAttribute('aria-pressed', b.dataset.tool === t); }); cv.classList.toggle('hand', t === 'hand'); cv.classList.toggle('move', t === 'move'); if (P) { renderOpts(); render(); } }
 $$('#rail [data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
 function cellOf(e, clampIt) {
   const r = cv.getBoundingClientRect();
@@ -1159,7 +1165,7 @@ cv.addEventListener('pointerdown', e => {
   cv.setPointerCapture(e.pointerId);
   if (t === 'select') { drag = { mode: 'select', start: p }; sel = { x: p[0], y: p[1], w: 1, h: 1 }; render(); return; }
   push();
-  if (t === 'move') { lift(); drag = { mode: 'move', start: p, fx: float.x, fy: float.y }; render(); return; }
+  if (t === 'move') { if (!float) lift(); drag = { mode: 'move', start: p, fx: float.x, fy: float.y }; render(); return; }
   if (t === 'fill') { const sp = S(); flood(CEL(), p, ch, sp.w, sp.h, inSel); if (mirror) flood(CEL(), [sp.w - 1 - p[0], p[1]], ch, sp.w, sp.h, inSel); commit(); return; }
   stroke = { pts: [], orig: new Map() }; drag = { mode: t, start: p, last: p, ch, tool: erase && t !== 'eraser' ? 'eraser' : t };
   if (t === 'shade' && e.button !== 2) { drag.mode = 'shade'; drag.cache = new Map(); shadePoint(p, drag); render(); return; }
@@ -1209,8 +1215,12 @@ $('#well').addEventListener('wheel', e => {
 function mapDown(e, t, erase) {
   const p = cellOf(e); if (!p) return; const m = M(), L = m.layers[li];
   if (t === 'picker') { let n = L.cells[p[1] * m.cols + p[0]]; if (!n) for (let i = m.layers.length - 1; i >= 0; i--) { if (m.layers[i].visible && m.layers[i].cells[p[1] * m.cols + p[0]]) { n = m.layers[i].cells[p[1] * m.cols + p[0]]; break; } } if (n) { tileSel = n; setTool('pen'); refresh(); } return; }
+  if (!erase && !mapTiles().some(s => s.name === tileSel)) { // no tile picked: take the first one, or point at the tile panel
+    const first = mapTiles()[0];
+    if (!first) { const sec = $('#tileSec'); sec.classList.remove('nudge'); void sec.offsetWidth; sec.classList.add('nudge'); $('#tileMake').focus(); return; }
+    tileSel = first.name; renderSide(); renderOpts();
+  }
   const val = erase ? null : tileSel;
-  if (!erase && !val) { toast('타일을 고르세요'); return; }
   cv.setPointerCapture(e.pointerId); push();
   if (t === 'fill') { const g = []; for (let y = 0; y < m.rows; y++) g.push(L.cells.slice(y * m.cols, (y + 1) * m.cols).map(v => v ?? '')); flood(g, p, val ?? '', m.cols, m.rows); L.cells = g.flat().map(v => v || null); commit(); return; }
   if (t === 'rect') { drag = { mode: 'mrect', start: p, val }; preview = { tile: val, cells: [p] }; render(); return; }
@@ -1317,6 +1327,55 @@ $('#thDelete').onclick = () => { if (P.themes.length < 2) return; const b = snap
 $('#cleanPal').onclick = () => { const used = new Set(); P.sprites.forEach(sp => sp.layers.forEach(l => l.cels.forEach(g => g.forEach(r => r.forEach(c => used.add(c)))))); const before = snap(); push(); const n = Object.keys(P.palette).length; Object.keys(P.palette).forEach(k => { if (!used.has(k)) delete P.palette[k]; }); if (!(color in P.palette)) color = '.'; commit(); toast(`안 쓰는 색 ${n - Object.keys(P.palette).length}개를 지웠어요`, before); };
 
 $('#tileMake').onclick = () => $('#addSprite').click();
+// ---- clipboard: sprites, maps, layers and pixels, shared by every project (colours travel as hex)
+let clip = null; try { clip = JSON.parse(ls.get('pj.clip') || 'null'); } catch (e) {}
+function setClip(c, label) { clip = { ...c, label }; ls.set('pj.clip', JSON.stringify(clip)); renderClip(); toast(`${label} 복사했어요`); }
+function renderClip() { const b = $('#pasteBtn'); b.disabled = !clip; b.title = clip ? clip.label : ''; }
+const toHex = g => g.map(r => r.map(c => c === '.' ? null : norm(P.palette[c] || (c === 'x' || c === 'X' ? '#4aa04a' : '#ff00ff'))));
+const fromHex = (hg, cache) => hg.map(r => r.map(h => { if (!h) return '.'; if (!cache.has(h)) cache.set(h, ensureChar(h) || '.'); return cache.get(h); }));
+const spriteToClip = sp => ({ name: sp.name, w: sp.w, h: sp.h, fps: sp.fps, gold: !!sp.gold, tint: sp.tint || null, layers: sp.layers.map(l => ({ name: l.name, visible: l.visible, cels: l.cels.map(toHex) })) });
+const spriteFromClip = (c, cache) => ({ name: c.name, w: c.w, h: c.h, fps: c.fps || 8, gold: !!c.gold, tint: c.tint || null, layers: c.layers.map(l => ({ name: l.name, visible: l.visible !== false, cels: l.cels.map(g => fromHex(g, cache)) })) });
+const tilesOf = names => Object.fromEntries([...names].map(n => [n, P.sprites.find(s => s.name === n)]).filter(([, s]) => s).map(([n, s]) => [n, spriteToClip(s)]));
+function addTiles(tiles, cache) { // a tile already here with the same picture is reused; anything else comes in under a free name
+  const ren = {};
+  Object.entries(tiles || {}).forEach(([n, c]) => {
+    const inc = spriteFromClip(c, cache), ex = P.sprites.find(s => s.name === n);
+    if (ex && ex.w === inc.w && ex.h === inc.h && JSON.stringify(flatten(ex, 0)) === JSON.stringify(flatten(inc, 0))) { ren[n] = n; return; }
+    inc.name = uniqName(n, P.sprites); P.sprites.push(inc); ren[n] = inc.name;
+  });
+  return ren;
+}
+function copyAsset() {
+  if (isMap()) { const m = M(); setClip({ kind: 'map', map: JSON.parse(JSON.stringify(m)), tiles: tilesOf(new Set(m.layers.flatMap(l => l.cells).filter(Boolean))) }, m.name); }
+  else setClip({ kind: 'sprite', sprite: spriteToClip(S()) }, S().name);
+}
+function copyLayer() {
+  if (isMap()) { const m = M(), L = m.layers[li]; setClip({ kind: 'mlayer', layer: { name: L.name, cols: m.cols, rows: m.rows, cells: L.cells.slice() }, tiles: tilesOf(new Set(L.cells.filter(Boolean))) }, `${m.name} / ${L.name}`); }
+  else { const sp = S(), L = sp.layers[li]; setClip({ kind: 'slayer', layer: { name: L.name, cels: L.cels.map(toHex) } }, `${sp.name} / ${L.name}`); }
+}
+function copyPixels(cut) {
+  if (isMap()) return;
+  dropFloat(); const sp = S(), c = CEL(), r = sel || { x: 0, y: 0, w: sp.w, h: sp.h };
+  const g = []; for (let y = r.y; y < r.y + r.h; y++) g.push(c[y].slice(r.x, r.x + r.w));
+  setClip({ kind: 'pixels', x: r.x, y: r.y, g: toHex(g) }, `${r.w}×${r.h}`);
+  if (cut) { push(); for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) c[y][x] = '.'; commit(); }
+}
+function paste() {
+  if (!clip || !P) return;
+  asCancel(); stopPlay(); dropFloat();
+  const fits = { sprite: true, map: true, slayer: !isMap(), pixels: !isMap(), mlayer: isMap() }[clip.kind];
+  if (!fits) return toast(isMap() ? '스프라이트에 붙여넣어요' : '맵에 붙여넣어요');
+  const cache = new Map(), before = snap(); push();
+  if (clip.kind === 'sprite') { const s = spriteFromClip(clip.sprite, cache); s.name = uniqName(s.name, P.sprites); P.sprites.push(s); A = { k: 's', i: P.sprites.length - 1 }; li = 0; fi = 0; sel = null; if (!SPRITE_TOOLS.includes(tool)) setTool('pen'); zoomFit(); }
+  if (clip.kind === 'map') { const ren = addTiles(clip.tiles, cache), m = JSON.parse(JSON.stringify(clip.map)); m.layers.forEach(l => l.cells = l.cells.map(c => c && (ren[c] || c))); m.name = uniqName(m.name, P.maps); P.maps.push(m); A = { k: 'm', i: P.maps.length - 1 }; li = 0; if (!MAP_TOOLS.includes(tool)) setTool('pen'); zoomFit(); }
+  if (clip.kind === 'slayer') { const sp = S(), L = clip.layer; sp.layers.splice(li + 1, 0, { name: L.name, visible: true, cels: [...Array(nFrames(sp)).keys()].map(f => L.cels[f] ? fit(fromHex(L.cels[f], cache), sp.w, sp.h, 'crop', 'topleft') : blank(sp.w, sp.h)) }); li++; }
+  if (clip.kind === 'mlayer') { const m = M(), L = clip.layer, ren = addTiles(clip.tiles, cache), g = []; for (let y = 0; y < L.rows; y++) g.push(L.cells.slice(y * L.cols, (y + 1) * L.cols).map(v => v ? (ren[v] || v) : '.')); m.layers.splice(li + 1, 0, { name: L.name, visible: true, cells: fit(g, m.cols, m.rows, 'crop', 'topleft').flat().map(v => v === '.' ? null : v) }); li++; }
+  if (clip.kind === 'pixels') { const g = fromHex(clip.g, cache), sp = S(), x = clamp(clip.x, 0, Math.max(0, sp.w - 1)), y = clamp(clip.y, 0, Math.max(0, sp.h - 1)); setTool('move'); float = { g, x, y }; sel = { x, y, w: g[0]?.length || 0, h: g.length }; }
+  commit(); toast(`${clip.label} 붙여넣었어요`, before);
+}
+$('#copyAsset').onclick = copyAsset;
+$('#pasteBtn').onclick = paste;
+renderClip();
 function pxHover(e) { // cursor says what a drag will do: resize at a corner, move inside, pan outside
   if (!px.img || px.picking) return; const p = pxPt(e), v = px.view, c = px.crop, hs = 14 * DPR();
   const X = v.x + c.x * v.s, Y = v.y + c.y * v.s, X2 = X + c.w * v.s, Y2 = Y + c.h * v.s;
@@ -1827,6 +1886,9 @@ document.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); redo(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'c') { e.preventDefault(); isMap() ? copyLayer() : copyPixels(false); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'x' && !isMap()) { e.preventDefault(); copyPixels(true); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'v') { e.preventDefault(); paste(); return; }
   if ((e.ctrlKey || e.metaKey) && k === 'd') { e.preventDefault(); sel = null; renderOpts(); render(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === ' ') { e.preventDefault(); if (!spaceHeld) { spaceHeld = true; cv.classList.add('hand'); } return; }
@@ -1837,7 +1899,7 @@ document.addEventListener('keydown', e => {
   else if (k === ']') { brush = Math.min(8, brush + 1); renderOpts(); }
   else if (k === '+' || k === '=') $('#zIn').click();
   else if (k === '-') $('#zOut').click();
-  else if (k === 'escape') { sel = null; renderOpts(); render(); }
+  else if (k === 'escape') { const held = !!float; dropFloat(); sel = null; held ? commit() : (renderOpts(), render()); }
   else if ((k === 'delete' || k === 'backspace') && !isMap()) clearSel();
   else if (k === 'enter' && !isMap()) togglePlay();
   else if (k === ',' && !isMap()) { fi = (fi - 1 + nFrames(S())) % nFrames(S()); refresh(); }
