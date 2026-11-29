@@ -100,6 +100,22 @@
 <p>왼쪽 <b>맵 +</b>로 타일 크기(예: 16×16)와 칸 수를 정해요. 그 크기의 스프라이트가 오른쪽에 타일로 나타나요. 펜으로 찍고, 채우기로 넓게 깔고, 사각형으로 한 번에 채워요. 맵 레이어는 바닥과 장식처럼 나눠요. 타일 스프라이트를 고치면 맵에도 바로 반영돼요.</p>
 <div class="tiles" aria-label="예시 타일"><img src="img/field/grass.png" alt="풀"><img src="img/field/soil.png" alt="흙"><img src="img/field/path.png" alt="길"><img src="img/field/water.png" alt="물"><img src="img/field/flower.png" alt="꽃 장식"></div>
 
+<h2>예시 세트: 농장</h2>
+<p>pixel-me로 만든 16×16 농장 세트예요. 타일, 작물 성장 단계, 아이템, 소품, 동물까지 한 프로젝트에 들어 있고, 이걸로 만든 맵과 낮·노을 테마도 같이 들어 있어요. MIT라서 게임에 그대로 써도 되고, 고쳐서 써도 돼요.</p>
+<figure class="art wide"><img src="img/farm/_sheet.png" alt="농장 세트 전체: 풀, 마른 밭, 젖은 밭, 길, 울타리, 밀·양배추·가지 성장 단계, 밀 다발, 양배추, 가지, 씨앗 자루, 물뿌리개, 괭이, 바구니, 나무 상자, 통, 건초 더미, 양" loading="lazy"><figcaption>윗줄: 바닥 타일과 울타리, 밀 4단계. 가운데: 양배추와 가지 4단계, 밀 다발. 아랫줄: 아이템, 소품, 양 2프레임.</figcaption></figure>
+<div class="shelf" aria-label="작물 성장과 양 애니메이션">
+  <figure><div class="sprite-anim wheat" role="img" aria-label="밀이 자라는 4단계"></div><figcaption>wheat</figcaption></figure>
+  <figure><div class="sprite-anim cabbage" role="img" aria-label="양배추가 자라는 4단계"></div><figcaption>cabbage</figcaption></figure>
+  <figure><div class="sprite-anim eggplant" role="img" aria-label="가지가 자라는 4단계"></div><figcaption>eggplant</figcaption></figure>
+  <figure><div class="sprite-anim sheep" role="img" aria-label="풀을 뜯는 양 2프레임"></div><figcaption>sheep</figcaption></figure>
+</div>
+<p>작물은 프레임 4개로 성장 단계를 담았어요. 타임라인에서 프레임을 넘기면 자라는 순서대로 보여요. 맵에 다 자란 모습을 찍을 수 있게 <code>wheat_ripe</code> 같은 한 장짜리 타일도 따로 있어요.</p>
+<div class="pair">
+  <figure class="art"><img src="img/farm/farm_map.png" alt="농장 맵, 낮 테마" loading="lazy"><figcaption>농장 맵, <b>낮</b> 테마. 바닥 레이어와 작물·소품 레이어 두 장이에요.</figcaption></figure>
+  <figure class="art"><img src="img/farm/farm_map_dusk.png" alt="같은 농장 맵, 노을 테마" loading="lazy"><figcaption>같은 맵, <b>노을</b> 테마. 그림은 그대로고 팔레트만 바뀌었어요.</figcaption></figure>
+</div>
+<p><b>쓰는 법:</b> <a href="../examples/farm.json" download>farm.json</a>을 받아서 갤러리의 <b>가져오기</b>에 넣고 <b>새 프로젝트로</b>를 누르면 돼요. 테마, 그리는 팔레트, 명암 단계까지 같이 들어와요. 명령줄에서는 <code>python tools/pixeljson.py render examples/farm.json</code>으로 스프라이트와 맵을 PNG로 뽑아요.</p>
+
 <h2>사진을 픽셀로</h2>
 <p><b>사진 픽셀화</b>에 사진을 넣고 노란 박스로 영역을 잡아요. 박스 안을 끌면 이동, 모서리를 끌면 크기 조절, 휠로 확대해요. 결과 크기는 <b>잡은 영역의 비율</b>을 따라가서 그림이 늘어나지 않아요. 긴 변만 정하면 되고, 비율이 딱 맞는 크기는 "딱 맞음"으로 추천해요. 색은 자동으로 줄이거나 지금 팔레트에 맞출 수 있고, 배경은 사진에서 콕 찍어서 투명하게 만들어요.</p>
 <figure class="wide"><img src="img/screens/photo.png" alt="사진 픽셀화 창. 왼쪽 사진과 영역 박스, 오른쪽 결과" loading="lazy"><figcaption>변환은 전부 페이지 안에서 해요. 사진은 어디로도 보내지 않아요.</figcaption></figure>

@@ -187,8 +187,34 @@ def write_svg(path, w, h, px):
 
 def safe(name): return re.sub(r'[^\w.-]+', '_', name)
 
+def render_maps(J, sprites, out, k, bg):
+    """tilemaps -> <name>_map.png: every visible layer, each cell drawn with frame 0 of its sprite"""
+    names = []
+    for mname, m in (J.get('tilemaps') or {}).items():
+        tw, th, cols, rws = m['tw'], m['th'], m['cols'], m['rows']
+        W, H = cols * tw, rws * th
+        px = [[(0, 0, 0, 0)] * W for _ in range(H)]
+        cache = {}
+        for layer in m.get('layers', []):
+            if layer.get('visible') is False: continue
+            for cy, row in enumerate(layer.get('data', [])[:rws]):
+                for cx, name in enumerate(row[:cols]):
+                    if not name: continue
+                    if name not in cache:
+                        s = sprites.get(name)
+                        cache[name] = frame_pixels(s['frames'][0], s)[0] if s else [[(255, 0, 255, 255)] * tw for _ in range(th)]
+                    for y, r in enumerate(cache[name][:th]):
+                        for x, c in enumerate(r[:tw]):
+                            if c[3]: px[cy * th + y][cx * tw + x] = c
+        fn = safe(mname) + '_map'
+        write_png(os.path.join(out, fn + '.png'), W * k, H * k, scaled(W, H, px, k, bg))
+        names.append((mname, fn, W, H))
+    return names
+
+
 def cmd_render(a):
-    _, sprites = normalize(load_json(a.json))
+    J = load_json(a.json)
+    _, sprites = normalize(J)
     out = a.out or os.path.splitext(a.json)[0] + '_preview'
     os.makedirs(out, exist_ok=True)
     bg = hex_rgba(a.bg) if a.bg else None
@@ -216,13 +242,15 @@ def cmd_render(a):
         for j, row in enumerate(scaled(w, h, px, k, bg)):
             sheet[oy + j][ox:ox + len(row)] = row
     write_png(os.path.join(out, '_sheet.png'), SW, SH, sheet)
+    maps = render_maps(J, sprites, out, a.scale, bg)
     cells = ''.join('<figure><img src="%s.png"><figcaption>%s <small>%dx%d</small></figcaption></figure>' % (fn, n, w, h) for n, fn, w, h, _ in items)
+    cells += ''.join('<figure><img src="%s.png"><figcaption>map %s <small>%dx%d px</small></figcaption></figure>' % (fn, n, w, h) for n, fn, w, h in maps)
     open(os.path.join(out, 'index.html'), 'w', encoding='utf-8').write(
         '<!doctype html><meta charset="utf-8"><title>%s</title><style>body{font:13px sans-serif;background:%s;margin:16px}'
         'figure{display:inline-block;margin:8px;text-align:center;vertical-align:top}img{image-rendering:pixelated;'
         'background:repeating-conic-gradient(#ddd 0 25%%,#fff 0 50%%) 0 0/16px 16px}small{color:#888}</style><h3>%s · %d sprites</h3>%s'
         % (os.path.basename(a.json), a.bg or '#f4f4f4', os.path.basename(a.json), len(items), cells))
-    print('%d sprites -> %s (%s problem%s)' % (len(items), out, problems or 'no', '' if problems == 1 else 's'))
+    print('%d sprites%s -> %s (%s problem%s)' % (len(items), ', %d map%s' % (len(maps), '' if len(maps) == 1 else 's') if maps else '', out, problems or 'no', '' if problems == 1 else 's'))
     print('open %s' % os.path.join(out, 'index.html'))
 
 def cmd_check(a):

@@ -28,6 +28,12 @@
 - **AI prompt export**: copies the sprite as compact JSON with the exact rules an AI needs to answer in the same format. Paste the answer back (code fences are fine); wrong row lengths and unknown characters are listed.
 - **PNG** export of a sprite strip, a sheet of all sprites, or a whole map.
 
+## Example art
+
+`examples/farm.json` is a free 16×16 farm set: ground tiles, fence, wheat, cabbage and eggplant in four growth stages, items, props, a sheep, and a farm map with day and dusk themes. Import it as a new project, or see it in the [guide](https://whyranoh.github.io/pixel-me/blog/en.html). `examples/fruits.json` and `examples/field.json` are the projects the editor opens with.
+
+![The farm map from examples/farm.json](blog/img/farm/farm_map.png)
+
 ## Use it locally
 
 Download or clone the repository and open `index.html`. No build step, no server, no install. The page works offline except for one web font used in the JSON boxes.
@@ -42,7 +48,7 @@ git clone https://github.com/whyraNoh/pixel-me.git
 `tools/pixeljson.py` (Python 3, standard library only) previews JSON without a browser:
 
 ```sh
-python tools/pixeljson.py render examples/fruits.json --scale 8 --grid   # PNG per sprite, _sheet.png, index.html
+python tools/pixeljson.py render examples/farm.json --scale 8 --grid     # PNG per sprite and per tilemap, _sheet.png, index.html
 python tools/pixeljson.py check  answer.txt                              # row lengths, unknown characters
 python tools/pixeljson.py fromimg drawing.png --cell 32x32 --key "#ff00ff"  # PNG -> JSON
 ```

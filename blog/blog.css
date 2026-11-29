@@ -48,7 +48,15 @@ figcaption { font-size: 14px; color: var(--ink-soft); margin-top: 12px }
 .sprite-anim { background-size: 400% 100%; animation: play 0.7s steps(4) infinite }
 .sprite-anim.slime { background-image: url("img/fruits/slime.png") }
 .sprite-anim.coin { background-image: url("img/fruits/coin.png"); animation-duration: .5s }
+.sprite-anim.wheat { background-image: url("img/farm/wheat.png"); animation-duration: 2.4s }
+.sprite-anim.cabbage { background-image: url("img/farm/cabbage.png"); animation-duration: 2.4s }
+.sprite-anim.eggplant { background-image: url("img/farm/eggplant.png"); animation-duration: 2.4s }
+.sprite-anim.sheep { background-image: url("img/farm/sheep.png"); background-size: 200% 100%; animation: play2 1.2s steps(2) infinite }
 @keyframes play { to { background-position: 133.333% 0 } }
+@keyframes play2 { to { background-position: 200% 0 } }
+figure.art img { image-rendering: pixelated }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+@media (max-width: 640px) { .pair { grid-template-columns: 1fr } }
 @media (prefers-reduced-motion: reduce) { .sprite-anim { animation: none } }
 .tiles { display: flex; gap: 6px; flex-wrap: wrap }
 .tiles img { width: 64px; height: 64px; image-rendering: pixelated; border: 2px solid var(--shadow) }

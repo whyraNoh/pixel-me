@@ -98,6 +98,22 @@
 <p><b>Map +</b> asks for a tile size (say 16×16) and a number of cells. Every sprite of that size shows up as a tile: stamp it with the pen, flood a region with fill, or drag a rectangle. Map layers keep ground and decoration apart. Editing a tile sprite updates every map that uses it.</p>
 <div class="tiles" aria-label="Example tiles"><img src="img/field/grass.png" alt="Grass"><img src="img/field/soil.png" alt="Soil"><img src="img/field/path.png" alt="Path"><img src="img/field/water.png" alt="Water"><img src="img/field/flower.png" alt="Flower decoration"></div>
 
+<h2>Example set: farm</h2>
+<p>A 16×16 farm set made with pixel-me: ground tiles, crops with growth stages, items, props and an animal in one project, plus a map built from them with a day and a dusk theme. It is MIT licensed, so use it in your game as it is or change it.</p>
+<figure class="art wide"><img src="img/farm/_sheet.png" alt="The whole farm set: grass, dry and wet soil, path, fence, wheat, cabbage and eggplant growth stages, wheat bundle, cabbage, eggplant, seed bag, watering can, hoe, basket, crate, barrel, haystack, sheep" loading="lazy"><figcaption>Top: ground tiles, fence, wheat in four stages. Middle: cabbage and eggplant stages, a wheat bundle. Bottom: items, props, a two-frame sheep.</figcaption></figure>
+<div class="shelf" aria-label="Crop growth and sheep animations">
+  <figure><div class="sprite-anim wheat" role="img" aria-label="Wheat growing in four stages"></div><figcaption>wheat</figcaption></figure>
+  <figure><div class="sprite-anim cabbage" role="img" aria-label="Cabbage growing in four stages"></div><figcaption>cabbage</figcaption></figure>
+  <figure><div class="sprite-anim eggplant" role="img" aria-label="Eggplant growing in four stages"></div><figcaption>eggplant</figcaption></figure>
+  <figure><div class="sprite-anim sheep" role="img" aria-label="Sheep grazing, two frames"></div><figcaption>sheep</figcaption></figure>
+</div>
+<p>Each crop keeps its growth stages as four frames, so stepping through the timeline shows it grow. Single-frame tiles such as <code>wheat_ripe</code> let you place the grown crop on a map.</p>
+<div class="pair">
+  <figure class="art"><img src="img/farm/farm_map.png" alt="The farm map in the day theme" loading="lazy"><figcaption>The farm map, <b>day</b> theme: a ground layer and a crops-and-props layer.</figcaption></figure>
+  <figure class="art"><img src="img/farm/farm_map_dusk.png" alt="The same farm map in the dusk theme" loading="lazy"><figcaption>The same map, <b>dusk</b> theme: only the palette changed.</figcaption></figure>
+</div>
+<p><b>To use it:</b> download <a href="../examples/farm.json" download>farm.json</a>, open <b>import</b> (가져오기) in the gallery and choose <b>as a new project</b> (새 프로젝트로). Themes, drawing palettes and shade ramps come along. From the command line, <code>python tools/pixeljson.py render examples/farm.json</code> writes every sprite and the map as PNG.</p>
+
 <h2>Photo to pixels</h2>
 <p>Drop a photo into <b>photo to pixels</b> (사진 픽셀화) and frame the part you want with the yellow box: drag inside to move, drag a corner to resize, scroll to zoom. The output size follows <b>the box's own ratio</b>, so nothing stretches: choose the long side and the tool suggests sizes that fit exactly. Colours are reduced automatically or snapped to your palette; click the photo to make its background transparent.</p>
 <figure class="wide"><img src="img/screens/photo.png" alt="Photo to pixels: the photo with its crop box on the left, the result on the right" loading="lazy"><figcaption>Everything runs inside the page; the photo is never uploaded.</figcaption></figure>

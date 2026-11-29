@@ -21,6 +21,12 @@
 - **AI 프롬프트 내보내기**: 같은 형식으로 답하라는 규칙과 함께 스프라이트를 짧은 JSON으로 복사해요. 답을 그대로 붙여넣으면 줄 길이가 틀린 곳과 모르는 글자를 알려줘요.
 - **PNG**: 스프라이트 프레임 띠, 전체 시트, 맵 전체.
 
+## 예시 그림
+
+`examples/farm.json`은 무료 16×16 농장 세트예요. 바닥 타일, 울타리, 밀·양배추·가지 성장 4단계, 아이템, 소품, 양, 그리고 낮/노을 테마가 있는 농장 맵이 들어 있어요. 새 프로젝트로 가져오거나 [설명서](https://whyranoh.github.io/pixel-me/blog/)에서 보세요. `examples/fruits.json`과 `examples/field.json`은 에디터를 처음 열 때 들어 있는 예시예요.
+
+![examples/farm.json의 농장 맵](blog/img/farm/farm_map.png)
+
 ## 내 컴퓨터에서 쓰기
 
 저장소를 받아서 `index.html`을 열면 끝이에요. 빌드도, 서버도, 설치도 없어요.
@@ -34,7 +40,7 @@ git clone https://github.com/whyraNoh/pixel-me.git
 `tools/pixeljson.py`(파이썬 3, 추가 설치 없음)로 브라우저 없이 미리 봐요.
 
 ```sh
-python tools/pixeljson.py render examples/fruits.json --scale 8 --grid
+python tools/pixeljson.py render examples/farm.json --scale 8 --grid    # 스프라이트와 타일맵마다 PNG
 python tools/pixeljson.py check  answer.txt
 python tools/pixeljson.py fromimg drawing.png --cell 32x32 --key "#ff00ff"
 ```
