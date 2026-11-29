@@ -20,7 +20,8 @@
 - **Shading helper** for people who are not sure how to shade:
   - *ramp maker*: one base colour becomes darker and lighter steps, with shadows turning toward blue-violet and lights toward yellow,
   - *shade brush*: rub a painted area to step it one shade darker or lighter, following your ramps,
-  - *auto shade*: pick the light direction and get edge shadows, a lit rim and an outline, previewed live.
+  - *auto shade*: pick the light direction; *volume* mode shades shapes round like a ball (with reflected light), *edge* mode puts shadows and a lit rim on the edges; previewed live.
+- **iPad ready**: Apple Pencil, pinch to zoom, two-finger pan, two-finger tap to undo; every shortcut also has a button.
 - **Two kinds of palette**: drawing palettes (sets of colours to pick from, several per project) and the JSON palette (character → colour) with **themes** for palette swaps, such as day and night.
 - **Palette library** shared by all projects: load `.hex` (Lospec), `.gpl` (GIMP), `.pal`, Paint.NET `.txt`, `.json` or a `.png`; save or copy as `.hex` / `.gpl`. Ships with Endesga 32, Sweetie 16, PICO-8 and Pastel Farm 28.
 - **Copy and paste** sprites, maps, layers and pixels, also between projects; colours travel as hex.

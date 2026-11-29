@@ -33,7 +33,7 @@
 
 <h2 id="s1">Features at a glance</h2>
 <div class="spec">
-  <section><h3>Everything a pixel-art tool needs</h3><ul><li><b>Layers and animation</b>frames, onion skin, playback with FPS, merge down</li><li><b>Pixel tools</b>pixel-perfect pen, dither, mirror, alpha lock, line, rectangle, ellipse, select and move</li><li><b>Shading helper</b>hue-shifted ramps, a shade brush that steps one shade per stroke, auto shade with outline</li><li><b>Palettes</b>several drawing palettes, load and save Lospec .hex and GIMP .gpl, palette themes such as day and night</li><li><b>Tilemaps</b>sprites are tiles, ground and decoration layers, stamp, fill and rectangle</li><li><b>Photo to pixels</b>crop the part you want at its own ratio, reduce colours, drop the background</li><li><b>Organise and export</b>folders and projects, copy and paste between projects, PNG sprite sheets and maps</li></ul></section>
+  <section><h3>Everything a pixel-art tool needs</h3><ul><li><b>Layers and animation</b>frames, onion skin, playback with FPS, merge down</li><li><b>iPad</b>Apple Pencil, two-finger zoom, pan and undo</li><li><b>Pixel tools</b>pixel-perfect pen, dither, mirror, alpha lock, line, rectangle, ellipse, select and move</li><li><b>Shading helper</b>hue-shifted ramps, a shade brush that steps one shade per stroke, round volume shading with outline</li><li><b>Palettes</b>several drawing palettes, load and save Lospec .hex and GIMP .gpl, palette themes such as day and night</li><li><b>Tilemaps</b>sprites are tiles, ground and decoration layers, stamp, fill and rectangle</li><li><b>Photo to pixels</b>crop the part you want at its own ratio, reduce colours, drop the background</li><li><b>Organise and export</b>folders and projects, copy and paste between projects, PNG sprite sheets and maps</li></ul></section>
   <section class="json"><h3>What JSON adds</h3><ul><li><b>Trade with an AI as text</b>a 32×32 sprite is about 1 KB; one click copies a prompt that asks for the same format back</li><li><b>Keep it in git</b>a diff shows which pixel in which row changed</li><li><b>Ready for games</b>sprites, maps and palettes are plain data; swap the palette for new colours</li><li><b>Render from the command line</b>one Python script turns JSON into PNG sheets and map images</li></ul></section>
 </div>
 
@@ -66,6 +66,15 @@
   <tr><td>Mirror</td><td><kbd>X</kbd></td><td>Draws on both halves at once.</td></tr>
 </table></div>
 <p>Undo is <kbd>Ctrl</kbd>+<kbd>Z</kbd>, redo <kbd>Ctrl</kbd>+<kbd>Y</kbd>, copy, cut and paste <kbd>Ctrl</kbd>+<kbd>C</kbd> <kbd>X</kbd> <kbd>V</kbd>, brush size <kbd>[</kbd> <kbd>]</kbd>.</p>
+<h3>iPad and touch</h3>
+<p>Draw with an Apple Pencil or a finger. Everything works without a keyboard.</p>
+<ul>
+  <li><b>Pinch</b> with two fingers to zoom.</li>
+  <li><b>Drag with two fingers</b> to pan.</li>
+  <li><b>Tap with two fingers</b> to undo. Putting a second finger down while drawing takes back the stroke in progress.</li>
+  <li>The option strip above the canvas starts with the current tool's name, and buttons and the tool rail grow larger on touch screens.</li>
+  <li>Everything that has a shortcut (undo, copy, cut, paste, deselect, play, previous and next frame, brush size) also has a button.</li>
+</ul>
 <h3>Layers and animation</h3>
 <p>In the timeline, rows are layers and columns are frames; a filled dot means that cell has pixels. Duplicate a frame, change it a little, and turn on onion skin (앞 프레임 비추기) to see the previous frame underneath. <kbd>Enter</kbd> plays the animation.</p>
 <figure class="wide"><img src="img/screens-en/anim.png" alt="Four-frame slime animation and the timeline" loading="lazy"><figcaption>The slime's four frames, with the previous frame showing faintly.</figcaption></figure>
@@ -90,8 +99,13 @@
 <h3>2. Shade brush</h3>
 <p>Rub over painted pixels to make them one step darker, or choose <b>lighter</b> (밝게). Each pixel changes once per stroke, so going over it again does not turn it black. Outline pixels are left alone.</p>
 <h3>3. Auto shade</h3>
-<p>Pick where the light comes from and press <b>preview</b>: edges facing away from the light get a shadow, edges facing it get a lit rim. Shadow width (1–3), the lit rim and an added outline update the canvas as you change them. With a selection, only the selection changes.</p>
-<p class="note">A good order: draw the shape in one flat colour, lay down auto shade, then refine with the shade brush. Auto shade works from the edges, so add the roundness with the brush.</p>
+<p>Fill a shape in one colour, pick where the light comes from and press <b>preview</b>; the shading appears on the canvas right away. There are two modes.</p>
+<ul>
+  <li><b>Volume</b> (default): each pixel's distance to the edge tells roughly which way that spot faces, so the shape gets round shading like a ball or an apple: lit on the light side, the base colour in the middle, and darker by up to three shadow steps on the far side. <b>Reflected light</b> brightens the very edge of the shadow by one step, like light bouncing off the ground. Several shapes on one layer are each shaded on their own.</li>
+  <li><b>Edge</b>: only a shadow along the edge facing away from the light and a lit rim on the edge facing it. Use it for flat things such as tiles, signs and lettering.</li>
+</ul>
+<p>Changing the shadow steps, lit rim, reflected light or outline redraws at once. With a selection only the selection changes, and outline-coloured pixels stay as they are. Press <b>apply</b> or <b>cancel</b>; undo still works after applying.</p>
+<p class="note">A good order: draw the shape in one flat colour, lay down auto shade in volume mode, then refine with the shade brush. A highlight pixel or two and a little texture added by hand bring it to life.</p>
 
 <h2 id="s7">Two kinds of palette</h2>
 <ul>

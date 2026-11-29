@@ -166,6 +166,37 @@ setTimeout(async () => {
     ok('switching tool drops the floating pixels', !float && JSON.stringify(toHex(CEL().slice(6, 10).map(r => r.slice(6, 10)))).replace(/null/g, 'n') !== '' );
     sel = { x: 0, y: 0, w: 3, h: 3 }; const before3 = CEL()[0].slice(0, 3).join(''); copyPixels(true);
     ok('cut clears the selection', CEL()[0].slice(0, 3).join('') === '...' && (before3 === '...' || clip.g.flat().some(Boolean)));
+    // ---- volume shading: a disc lit from the top-left gets a light side, a mid tone and a shaded side
+    $('#addSprite').click(); $('#nsW').value = 24; $('#nsH').value = 24; $('#nsName').value = 'ball'; $('#spForm').requestSubmit(); await wait(10);
+    const bc = ensureChar('#d54a5c'), BC = CEL(); for (let y = 0; y < 24; y++) for (let x = 0; x < 24; x++) if ((x - 11.5) ** 2 + (y - 11.5) ** 2 <= 81) BC[y][x] = bc;
+    document.querySelector('[data-seg="asMode"] [data-v="volume"]').click(); await wait(10);
+    lightDir = [-1, -1]; shadowW = 2; $('#asHi').checked = true; $('#asRim').checked = false; $('#asOut').checked = false; asStart();
+    const V = CEL(), vl = (x, y) => lum(P.palette[V[y][x]]);
+    ok('volume: centre keeps the base colour', V[11][11] === bc);
+    ok('volume: top-left lit, bottom-right shaded', vl(6, 6) > lum('#d54a5c') && vl(17, 17) < lum('#d54a5c'));
+    ok('volume: two shadow steps deep', new Set(V.flat().filter(c => c !== '.' && lum(P.palette[c]) < lum('#d54a5c'))).size === 2);
+    $('#asRim').checked = true; asRun(); const VR = CEL();
+    ok('volume: reflected light brightens the shadow edge', lum(P.palette[VR[18][18]]) >= lum(P.palette[V[18][18]]));
+    document.querySelector('[data-seg="asMode"] [data-v="edge"]').click(); await wait(10);
+    ok('edge mode hides reflected light', $('#asRimL').hidden && CEL()[11][11] === bc);
+    asCancel(); ok('cancel restores the flat disc', CEL()[6][6] === bc && CEL()[17][17] === bc);
+    // ---- touch: a second finger cancels the stroke, pinch zooms, a two-finger tap undoes
+    setTool('pen'); color = 'k'; const z0 = zoom, beforeT = JSON.stringify(CEL()), r = cv.getBoundingClientRect();
+    const pe = (type, id, x, y) => cv.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: 'touch', clientX: r.left + x, clientY: r.top + y, bubbles: true, cancelable: true, isPrimary: id === 11 }));
+    pe('pointerdown', 11, 10, 10); pe('pointermove', 11, 40, 40);
+    ok('one finger draws', JSON.stringify(CEL()) !== beforeT);
+    pe('pointerdown', 12, 60, 60);
+    ok('second finger takes the stroke back', JSON.stringify(CEL()) === beforeT && !drag);
+    pe('pointermove', 11, 0, 0); pe('pointermove', 12, 140, 140);
+    ok('pinch zooms in', zoom > z0);
+    pe('pointerup', 12, 140, 140); pe('pointerup', 11, 0, 0);
+    ok('pinch is not an undo, canvas unchanged', JSON.stringify(CEL()) === beforeT);
+    push(); CEL()[0][0] = 'k'; commit(); const nh = hist.length;
+    pe('pointerdown', 21, 30, 30); pe('pointerdown', 22, 50, 30); pe('pointerup', 22, 50, 30); pe('pointerup', 21, 30, 30);
+    ok('two-finger tap undoes', hist.length === nh - 1 && CEL()[0][0] !== 'k');
+    pe('pointerdown', 31, 20, 20); pe('pointerup', 31, 20, 20);
+    ok('single finger still draws after a gesture', hist.length === nh);
+    ok('tool name in the option strip', $('#opts .toolname').textContent === '펜');
   } catch (e) { R.push('ERROR ' + e.message + '\n' + e.stack); }
   const pre = document.createElement('pre'); pre.id = 'TEST'; pre.textContent = R.join('\n'); document.body.append(pre);
 }, 400);
